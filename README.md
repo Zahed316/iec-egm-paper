@@ -7,6 +7,7 @@
 - **English:** *Coupled Thermal, Diffusive, and Frictional Entropy Generation Minimization in Counter-Flow Regenerative M-Cycle Dew-Point Evaporative Coolers: Analytical KKT Conditions and Multi-Objective 4E Assessment*
 
 ## ساختار مخزن
+- `AGENTS.md` — قواعد همیشه-فعال مخزن (خطوط قرمز استاد، استانداردهای API/کد و سیاست ثبت فشرده `SESSION_LOG.md`)
 - `PHASE1_TOPIC_LOCK.md` — **سند نهایی بخش اول:** عنوان دوزبانه، اثبات اصالت، بیانیه نوآوری ۴بندی، جدول تمایز با رقبای ۲۰۱۹–۲۰۲۵ (با DOI) و معماری دولایه 4E
 - `DECISIONS.md` — تصمیم‌های علمی و فنی قفل‌شده پروژه و خطوط قرمز استاد
 - `GLOSSARY.md` — واژه‌نامه قفل‌شده اصطلاحات و شاخص‌های بی‌بعد ($\mathrm{Be}_{th}, \phi_m, N_s$)
