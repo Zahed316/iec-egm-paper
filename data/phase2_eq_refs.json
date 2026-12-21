@@ -1,0 +1,630 @@
+{
+  "total_references": 27,
+  "resolved_count": 27,
+  "author_verified_count": 27,
+  "failed_count": 0,
+  "author_mismatch_count": 0,
+  "crossref_fallback_count": 0,
+  "references": [
+    {
+      "doi": "10.1016/j.energy.2019.01.099",
+      "doi_url": "https://doi.org/10.1016/j.energy.2019.01.099",
+      "group": "Group 1",
+      "role": "Mother paper, Benchmark 4 cross-ref",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Lei Wang",
+        "Changhong Zhan",
+        "Jianli Zhang",
+        "Xudong Zhao"
+      ],
+      "year": 2019,
+      "title": "Optimization of the counter-flow heat and mass exchanger for M-Cycle indirect evaporative cooling assisted with entropy analysis",
+      "venue": "Energy",
+      "cited_by_count": 53,
+      "openalex_id": "https://openalex.org/W2911593512",
+      "abstract": "",
+      "expected_author": "wang",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.ijheatmasstransfer.2005.08.019",
+      "doi_url": "https://doi.org/10.1016/j.ijheatmasstransfer.2005.08.019",
+      "group": "Group 1",
+      "role": "Ren & Yang 2006 (Heat & mass transfer in channels)",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Ren Chengqin",
+        "Yang Hongxing"
+      ],
+      "year": 2005,
+      "title": "An analytical model for the heat and mass transfer processes in indirect evaporative cooling with parallel/counter flow configurations",
+      "venue": "International Journal of Heat and Mass Transfer",
+      "cited_by_count": 174,
+      "openalex_id": "https://openalex.org/W2030654255",
+      "abstract": "",
+      "expected_author": "ren",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.ijheatmasstransfer.2004.09.004",
+      "doi_url": "https://doi.org/10.1016/j.ijheatmasstransfer.2004.09.004",
+      "group": "Group 1",
+      "role": "Kloppers & Kroger 2005 (Lewis factor evaluation)",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Johannes C. Kloppers",
+        "Detlev G. Kroger"
+      ],
+      "year": 2004,
+      "title": "A critical investigation into the heat and mass transfer analysis of counterflow wet-cooling towers",
+      "venue": "International Journal of Heat and Mass Transfer",
+      "cited_by_count": 337,
+      "openalex_id": "https://openalex.org/W2126369549",
+      "abstract": "",
+      "expected_author": "kloppers",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.enconman.2014.08.056",
+      "doi_url": "https://doi.org/10.1016/j.enconman.2014.08.056",
+      "group": "Group 1",
+      "role": "Cui et al. 2014 (M-cycle analysis)",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Xin Yu Cui",
+        "Kian Jon Chua",
+        "M.R. Islam",
+        "Wanyou Yang"
+      ],
+      "year": 2014,
+      "title": "Fundamental formulation of a modified LMTD method to study indirect evaporative heat exchangers",
+      "venue": "Energy Conversion and Management",
+      "cited_by_count": 130,
+      "openalex_id": "https://openalex.org/W1994533687",
+      "abstract": "",
+      "expected_author": "cui",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.apenergy.2018.02.120",
+      "doi_url": "https://doi.org/10.1016/j.apenergy.2018.02.120",
+      "group": "Group 1",
+      "role": "Lin et al. 2018 (Indirect evaporative cooling optimization)",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Jie Lin",
+        "Duc Thuan Bui",
+        "R.Z. Wang",
+        "Kian Jon Chua"
+      ],
+      "year": 2018,
+      "title": "On the fundamental heat and mass transfer analysis of the counter-flow dew point evaporative cooler",
+      "venue": "Applied Energy",
+      "cited_by_count": 82,
+      "openalex_id": "https://openalex.org/W2792985188",
+      "abstract": "",
+      "expected_author": "lin",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.ijheatmasstransfer.2004.04.016",
+      "doi_url": "https://doi.org/10.1016/j.ijheatmasstransfer.2004.04.016",
+      "group": "Group 1",
+      "role": "Maranzana et al. 2004 (Axial conduction in channels)",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Gaël Maranzana",
+        "Isabelle Perry",
+        "Denis Maillet"
+      ],
+      "year": 2004,
+      "title": "Mini- and micro-channels: influence of axial conduction in the walls",
+      "venue": "International Journal of Heat and Mass Transfer",
+      "cited_by_count": 397,
+      "openalex_id": "https://openalex.org/W2027715319",
+      "abstract": "",
+      "expected_author": "maranzana",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2",
+      "doi_url": "https://doi.org/10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2",
+      "group": "Group 2",
+      "role": "Buck 1981 (Vapor pressure formulation)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Arden L. Buck"
+      ],
+      "year": 1981,
+      "title": "New Equations for Computing Vapor Pressure and Enhancement Factor",
+      "venue": "Journal of applied meteorology",
+      "cited_by_count": 1869,
+      "openalex_id": "https://openalex.org/W2172977821",
+      "abstract": "Equations are presented which relate saturation vapor pressure to temperature for moist air. The equations are designed to be easily implemented on a calculator or computer and can be used to convert in either direction. They are more accurate than the commonly used Goff-Gratch equations for the meteorologically interesting region of −80 to +50°C. Equations also are given for the enhancement factor.",
+      "expected_author": "buck",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.enconman.2007.09.015",
+      "doi_url": "https://doi.org/10.1016/j.enconman.2007.09.015",
+      "group": "Group 2",
+      "role": "Tsilingiris 2008 (Transport properties of moist air)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "P.T. Tsilingiris"
+      ],
+      "year": 2007,
+      "title": "Thermophysical and transport properties of humid air at temperature range between 0 and 100°C",
+      "venue": "Energy Conversion and Management",
+      "cited_by_count": 589,
+      "openalex_id": "https://openalex.org/W1975613888",
+      "abstract": "",
+      "expected_author": "tsilingiris",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.enbuild.2017.05.080",
+      "doi_url": "https://doi.org/10.1016/j.enbuild.2017.05.080",
+      "group": "Group 3",
+      "role": "Moshari & Heidarinejad 2017 (Benchmark 3b cross-ref)",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Shahab Moshari",
+        "Ghassem Heidarinejad"
+      ],
+      "year": 2017,
+      "title": "Analytical estimation of pressure drop in indirect evaporative coolers for power reduction",
+      "venue": "Energy and Buildings",
+      "cited_by_count": 41,
+      "openalex_id": "https://openalex.org/W2621198325",
+      "abstract": "",
+      "expected_author": "moshari",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1115/1.4000377",
+      "doi_url": "https://doi.org/10.1115/1.4000377",
+      "group": "Group 3",
+      "role": "Muzychka & Yovanovich 2009 (Pressure drop in laminar developing flow in noncircular ducts, J. Fluids Eng.)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Yuri S. Muzychka",
+        "M. M. Yovanovich"
+      ],
+      "year": 2009,
+      "title": "Pressure Drop in Laminar Developing Flow in Noncircular Ducts: A Scaling and Modeling Approach",
+      "venue": "Journal of Fluids Engineering",
+      "cited_by_count": 181,
+      "openalex_id": "https://openalex.org/W2042419732",
+      "abstract": "A detailed review and analysis of the hydrodynamic characteristics of laminar developing and fully developed flows in noncircular ducts is presented. New models are proposed, which simplify the prediction of the friction factor–Reynolds product f Re for developing and fully developed flows in most noncircular duct geometries found in heat exchanger applications. By means of scaling analysis it is shown that complete problem may be easily analyzed by combining the asymptotic results for the short and long ducts. Through the introduction of a new characteristic length scale, the square root of cross-sectional area, the effect of duct shape has been minimized. The new model has an accuracy of ±10% or better for most common duct shapes when nominal aspect ratios are used, and ±3% or better when effective aspect ratios are used. Both singly and doubly connected ducts are considered.",
+      "expected_author": "muzychka",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1115/1.1643752",
+      "doi_url": "https://doi.org/10.1115/1.1643752",
+      "group": "Group 3",
+      "role": "Muzychka & Yovanovich 2004 (Nusselt number in non-circular ducts, J. Heat Transfer)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Yuri S. Muzychka",
+        "M. M. Yovanovich"
+      ],
+      "year": 2004,
+      "title": "Laminar Forced Convection Heat Transfer in the Combined Entry Region of Non‐Circular Ducts",
+      "venue": "ASME Journal of Heat and Mass Transfer",
+      "cited_by_count": 287,
+      "openalex_id": "https://openalex.org/W1991911122",
+      "abstract": "A new model for predicting Nusselt numbers in the combined entrance region of non‐circular ducts and channels is developed. This model predicts both local and average Nusselt numbers and is valid for both isothermal and isoflux boundary conditions. The model is developed using the asymptotic results for convection from a flat plate, thermally developing flows in non‐circular ducts, and fully developed flow in non‐circular ducts. Through the use of a novel characteristic length scale, the square root of cross‐sectional area, the effect of duct shape on Nusselt number is minimized. Comparisons are made with several existing models for the circular tube and parallel plate channel and with numerical data for several non‐circular ducts. Agreement between the proposed model and numerical data is within or better for most duct shapes.",
+      "expected_author": "muzychka",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1002/9780470172605",
+      "doi_url": "https://doi.org/10.1002/9780470172605",
+      "group": "Group 3",
+      "role": "Shah & Sekulic 2003 (Fundamentals of Heat Exchanger Design, minor losses K_turn/K_c/K_e)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "R. K. Shah",
+        "Dušan P. Sekulić"
+      ],
+      "year": 2003,
+      "title": "Fundamentals of Heat Exchanger Design",
+      "venue": "Wiley eBooks",
+      "cited_by_count": 3423,
+      "openalex_id": "https://openalex.org/W1585973949",
+      "abstract": "Preface. Nomenclature. 1 Classification of Heat Exchangers. 1.1 Introduction. 1.2 Classification According to Transfer Processes. 1.3 Classification According to Number of Fluids. 1.4 Classification According to Surface Compactness. 1.5 Classification According to Construction Features. 1.6 Classification According to Flow Arrangements. 1.7 Classification According to Heat Transfer Mechanisms. Summary. References. Review Questions. 2 Overview of Heat Exchanger Design Methodology. 2.1 Heat Exchanger Design Methodology. 2.2 Interactions Among Design Considerations. Summary. References. Review Questions. Problems. 3 Basic Thermal Design Theory for Recuperators. 3.1 Formal Analogy between Thermal and Electrical Entities. 3.2 Heat Exchanger Variables and Thermal Circuit. 3.3 The ?(Epsilon)-NTU Method. 3.4 Effectiveness - Number of Transfer Unit Relationships. 3.5 The P-NTU Method. 3.6 P-N TU R elat ionships. 3.7 The Mean Temperature Difference Method. 3.8 F Factors for Various Flow Arran...",
+      "expected_author": "shah",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.energy.2016.02.019",
+      "doi_url": "https://doi.org/10.1016/j.energy.2016.02.019",
+      "group": "Group 3",
+      "role": "Ham & Jeong 2016 (Pressure drop / channel flow)",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Sang woo Ham",
+        "Jae‐Weon Jeong"
+      ],
+      "year": 2016,
+      "title": "DPHX (dew point evaporative heat exchanger): System design and performance analysis",
+      "venue": "Energy",
+      "cited_by_count": 22,
+      "openalex_id": "https://openalex.org/W2286982811",
+      "abstract": "",
+      "expected_author": "ham",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1063/1.362674",
+      "doi_url": "https://doi.org/10.1063/1.362674",
+      "group": "Group 4",
+      "role": "Bejan 1996 (Entropy generation minimization)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Adrian Bejan"
+      ],
+      "year": 1996,
+      "title": "Entropy generation minimization: The new thermodynamics of finite-size devices and finite-time processes",
+      "venue": "Journal of Applied Physics",
+      "cited_by_count": 2080,
+      "openalex_id": "https://openalex.org/W2058020634",
+      "abstract": "Entropy generation minimization (finite time thermodynamics, or thermodynamic optimization) is the method that combines into simple models the most basic concepts of heat transfer, fluid mechanics, and thermodynamics. These simple models are used in the optimization of real (irreversible) devices and processes, subject to finite-size and finite-time constraints. The review traces the development and adoption of the method in several sectors of mainstream thermal engineering and science: cryogenics, heat transfer, education, storage systems, solar power plants, nuclear and fossil power plants, and refrigerators. Emphasis is placed on the fundamental and technological importance of the optimization method and its results, the pedagogical merits of the method, and the chronological development of the field.",
+      "expected_author": "bejan",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1002/er.933",
+      "doi_url": "https://doi.org/10.1002/er.933",
+      "group": "Group 4",
+      "role": "Qureshi & Zubair 2003 (Exergy analysis of psychrometric processes, Int. J. Energy Res.)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Bilal Ahmed Qureshi",
+        "Syed M. Zubair"
+      ],
+      "year": 2003,
+      "title": "Application of exergy analysis to various psychrometric processes",
+      "venue": "International Journal of Energy Research",
+      "cited_by_count": 61,
+      "openalex_id": "https://openalex.org/W2095542620",
+      "abstract": "The relation between work and changes in entropy generation arises from the simultaneous treatment of the first and second laws referred to as exergy (or available energy) analysis. In this paper, we discuss thermodynamic analysis of various psychrometric processes using the concept of exergy. A parametric study of each of the processes is carried out to determine the variation of second-law efficiency as a function of mass flow rate, relative humidity and temperature. Other trends such as variation of temperature with relative humidity are also shown where applicable. Irreversible losses are calculated by applying an exergy balance on each system. In this regard, an engineering equation solver (EES) programme is used, which is unique because it has built-in functions for most thermodynamic and transport properties; removing the need for approximate equations. The concept of total exergy as the sum of thermomechanical and chemical parts is employed in calculating the flow exergies f...",
+      "expected_author": "qureshi",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/S0360-1323(01)00104-4",
+      "doi_url": "https://doi.org/10.1016/S0360-1323(01)00104-4",
+      "group": "Group 4",
+      "role": "Chengqin et al. 2002 (Exergy analysis in HVAC & evaporative cooling)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Ren Chengqin",
+        "Nianping Li",
+        "Tang Guangfa"
+      ],
+      "year": 2002,
+      "title": "Principles of exergy analysis in HVAC and evaluation of evaporative cooling schemes",
+      "venue": "Building and Environment",
+      "cited_by_count": 166,
+      "openalex_id": "https://openalex.org/W1999943842",
+      "abstract": "",
+      "expected_author": "chengqin",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1115/1.4065740",
+      "doi_url": "https://doi.org/10.1115/1.4065740",
+      "group": "Group 4",
+      "role": "Yang et al. 2024a (Local entropy generation analysis / EGM)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Cheng Yang",
+        "Haonan Chen",
+        "Takahiko Miyazaki",
+        "Young‐Deuk Kim",
+        "Rohit Khargotra",
+        "Kyaw Thu"
+      ],
+      "year": 2024,
+      "title": "Local Entropy Generation Analysis of the Counter-Flow Dew-Point Evaporative Coolers",
+      "venue": "ASME Journal of Engineering for Sustainable Buildings and Cities",
+      "cited_by_count": 5,
+      "openalex_id": "https://openalex.org/W4399765273",
+      "abstract": "A comfortable indoor working circumstance can be accomplished by a ventilation and air conditioning system. There are several factors influencing the quality of indoor air, with the insufficiency of ventilation accounting for over 50% of the overall considerations. While traditional air conditioner is able to fulfill the needs of ventilation and indoor temperature control, low-efficiency and high energy consumption no longer align with the current sustainable and energy-efficiency goals. Thus, the development of energy-saving and high-efficiency air conditioning systems is crucial for realizing green and efficient building practices. Evaporative cooling technology, specifically dew-point evaporative cooling, has garnered extensive attention as an efficient cooling method and a candidate for environmentally friendly and high-performance alternatives to traditional air conditioning systems. This article investigates the thermodynamic losses involved in a dew-point evaporative cooling ...",
+      "expected_author": "yang",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.jobe.2021.103466",
+      "doi_url": "https://doi.org/10.1016/j.jobe.2021.103466",
+      "group": "Group 5",
+      "role": "Kousar et al. 2022 (4E analysis of cooling systems)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Rubeena Kousar",
+        "Muzaffar Ali",
+        "Muhammad Kamal Amjad",
+        "Waqas Ahmad"
+      ],
+      "year": 2021,
+      "title": "Energy, Exergy, Economic, Environmental (4Es) comparative performance evaluation of dewpoint evaporative cooler configurations",
+      "venue": "Journal of Building Engineering",
+      "cited_by_count": 23,
+      "openalex_id": "https://openalex.org/W3206132435",
+      "abstract": "",
+      "expected_author": "kousar",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.enbuild.2012.03.024",
+      "doi_url": "https://doi.org/10.1016/j.enbuild.2012.03.024",
+      "group": "Group 5",
+      "role": "Caliskan et al. 2012 (Exergoeconomic, enviroeconomic & sustainability, Energy Build.)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Hakan Çalışkan",
+        "İbrahim Dinçer",
+        "Arif Hepbaşlı"
+      ],
+      "year": 2012,
+      "title": "Exergoeconomic, enviroeconomic and sustainability analyses of a novel air cooler",
+      "venue": "Energy and Buildings",
+      "cited_by_count": 174,
+      "openalex_id": "https://openalex.org/W2071428820",
+      "abstract": "",
+      "expected_author": "caliskan",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.energy.2012.01.075",
+      "doi_url": "https://doi.org/10.1016/j.energy.2012.01.075",
+      "group": "Group 5",
+      "role": "Farmahini Farahani et al. 2012 (Exergy analysis of evaporative cooling, Energy)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Moien Farmahini Farahani",
+        "Shahram Delfani",
+        "Jafar Esmaeelian"
+      ],
+      "year": 2012,
+      "title": "Exergy analysis of evaporative cooling to select the optimum system in diverse climates",
+      "venue": "Energy",
+      "cited_by_count": 79,
+      "openalex_id": "https://openalex.org/W1970877900",
+      "abstract": "",
+      "expected_author": "farahani",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.ijrefrig.2011.02.001",
+      "doi_url": "https://doi.org/10.1016/j.ijrefrig.2011.02.001",
+      "group": "Group 5",
+      "role": "Caliskan et al. 2011 (Thermodynamic performance assessment of M-cycle, Int. J. Refrig.)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Hakan Çalışkan",
+        "Arif Hepbaşlı",
+        "İbrahim Dinçer",
+        "Valeriy S. Maisotsenko"
+      ],
+      "year": 2011,
+      "title": "Thermodynamic performance assessment of a novel air cooling cycle: Maisotsenko cycle",
+      "venue": "International Journal of Refrigeration",
+      "cited_by_count": 156,
+      "openalex_id": "https://openalex.org/W2097087443",
+      "abstract": "",
+      "expected_author": "caliskan",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.energy.2017.08.053",
+      "doi_url": "https://doi.org/10.1016/j.energy.2017.08.053",
+      "group": "Group 5",
+      "role": "Jamil & Zubair 2017 (CEPCI cost normalization & thermoeconomic evaluation)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Muhammad Ahmad Jamil",
+        "Syed M. Zubair"
+      ],
+      "year": 2017,
+      "title": "Design and analysis of a forward feed multi-effect mechanical vapor compression desalination system: An exergo-economic approach",
+      "venue": "Energy",
+      "cited_by_count": 83,
+      "openalex_id": "https://openalex.org/W2743917737",
+      "abstract": "",
+      "expected_author": "jamil",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.ijft.2025.101292",
+      "doi_url": "https://doi.org/10.1016/j.ijft.2025.101292",
+      "group": "Group 5",
+      "role": "Zare et al. 2025 (Exergy, economic, and water consumption assessment)",
+      "n_sides": null,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Mohammad Zare",
+        "Ahmad Hajinezhad",
+        "Seyed Farhan Moosavian",
+        "Reza Fattahi"
+      ],
+      "year": 2025,
+      "title": "Exergy, economic, and water consumption perspectives in the comparative assessment of inlet air cooling methods",
+      "venue": "International Journal of Thermofluids",
+      "cited_by_count": 17,
+      "openalex_id": "https://openalex.org/W4411140170",
+      "abstract": "This study investigates the impact of three inlet air cooling techniques, media evaporative cooling, fogging systems, and absorption chillers, on the performance of a three-block combined cycle power plant with a total capacity of 1434 MW in Iran. The analysis specifically focuses on a single block comprising two gas turbines coupled with one steam turbine. Thermodynamic and economic evaluations were conducted using the ThermoFlow and EES software platforms. The exergy efficiency was evaluated at two ambient temperatures, 20 °C and 30 °C, under a constant relative humidity of 25%. Higher efficiency improvements were observed at 30 °C, with values of 0.6%, 1.7%, and 2.6% for media evaporative cooling, fogging, and absorption chillers, respectively. Under the design conditions of 40 °C ambient temperature and 25% relative humidity, all three cooling systems also enhanced power generation efficiency and capacity. The absorption chiller achieved the highest net output increase, 45 MW, f...",
+      "expected_author": "zare",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.enbuild.2009.10.034",
+      "doi_url": "https://doi.org/10.1016/j.enbuild.2009.10.034",
+      "group": "Group 6",
+      "role": "Benchmark 1 (Riangvilaikul & Kumar 2010)",
+      "n_sides": 1,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "B. Riangvilaikul",
+        "S. Kumar"
+      ],
+      "year": 2009,
+      "title": "An experimental study of a novel dew point evaporative cooling system",
+      "venue": "Energy and Buildings",
+      "cited_by_count": 473,
+      "openalex_id": "https://openalex.org/W2000549623",
+      "abstract": "",
+      "expected_author": "riangvilaikul",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.enconman.2015.11.059",
+      "doi_url": "https://doi.org/10.1016/j.enconman.2015.11.059",
+      "group": "Group 6",
+      "role": "Benchmark 2a (Lin et al. 2016)",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Jie Lin",
+        "Kyaw Thu",
+        "T.D. Bui",
+        "R.Z. Wang",
+        "Kim Choon Ng",
+        "Kian Jon Chua"
+      ],
+      "year": 2015,
+      "title": "Study on dew point evaporative cooling system with counter-flow configuration",
+      "venue": "Energy Conversion and Management",
+      "cited_by_count": 131,
+      "openalex_id": "https://openalex.org/W2200890020",
+      "abstract": "",
+      "expected_author": "lin",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.ijrefrig.2019.01.013",
+      "doi_url": "https://doi.org/10.1016/j.ijrefrig.2019.01.013",
+      "group": "Group 6",
+      "role": "Benchmark 2b (Pakari & Ghani 2019)",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Ali Pakari",
+        "Saud Abdul Ghani"
+      ],
+      "year": 2019,
+      "title": "Comparison of 1D and 3D heat and mass transfer models of a counter flow dew point evaporative cooling system: Numerical and experimental study",
+      "venue": "International Journal of Refrigeration",
+      "cited_by_count": 69,
+      "openalex_id": "https://openalex.org/W2909535407",
+      "abstract": "",
+      "expected_author": "pakari",
+      "author_verified": true
+    },
+    {
+      "doi": "10.1016/j.apenergy.2017.06.095",
+      "doi_url": "https://doi.org/10.1016/j.apenergy.2017.06.095",
+      "group": "Group 6",
+      "role": "Benchmark 3a (Xu et al. 2017)",
+      "n_sides": 2,
+      "source": "openalex",
+      "status": "resolved",
+      "authors": [
+        "Peng Xu",
+        "Xiaoli Ma",
+        "Xudong Zhao",
+        "Kevin S. Fancey"
+      ],
+      "year": 2017,
+      "title": "Experimental investigation of a super performance dew point air cooler",
+      "venue": "Applied Energy",
+      "cited_by_count": 166,
+      "openalex_id": "https://openalex.org/W2730438246",
+      "abstract": "",
+      "expected_author": "xu",
+      "author_verified": true
+    }
+  ],
+  "benchmark_cross_refs": [
+    {
+      "benchmark": "Benchmark 3b",
+      "doi": "10.1016/j.enbuild.2017.05.080",
+      "n_sides": 2,
+      "description": "Moshari & Heidarinejad 2017"
+    },
+    {
+      "benchmark": "Benchmark 4",
+      "doi": "10.1016/j.energy.2019.01.099",
+      "n_sides": 2,
+      "description": "Wang et al. 2019 (Mother paper)"
+    }
+  ],
+  "historical_non_doi_refs": [
+    {
+      "citation": "Wepfer, W. J., Gaggioli, R. A., & Obert, E. F. (1979). Proper Evaluation of Available Energy for HVAC. ASHRAE Transactions, 85(1), 214-230.",
+      "group": "Group 4",
+      "note": "Historical primary reference for moist-air & liquid-water chemical exergy; no DOI registered in OpenAlex/CrossRef. Paired with Qureshi & Zubair (2003, 10.1002/er.933) and Chengqin et al. (2002, 10.1016/S0360-1323(01)00104-4)."
+    }
+  ],
+  "keyword_scan_findings": {
+    "k_turn": [],
+    "cepci": [],
+    "discount rate": [],
+    "electricity": [],
+    "water price": [],
+    "co2": [],
+    "carbon": []
+  }
+}

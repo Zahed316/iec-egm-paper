@@ -1,37 +1,73 @@
-# Phase 2 Mathematical Closure & Analytical KKT Spot-Check Verification Report
-**Project:** Coupled Thermal, Diffusive, and Frictional Entropy Generation Minimization in Counter-Flow Regenerative M-Cycle Dew-Point Evaporative Coolers (`iec-egm-paper`)
-**Standard:** Python 3 standard library only (`math`, `json`, `os`). Strict Gibbs-Duhem & Gouy-Stodola closure verification.
+# گزارش اعتبارسنجی عددی بستار ترمودینامیکی و گرادیان تحلیلی KKT (فاز ۲)
+# Phase 2 Genuine Mathematical Closure & Analytical KKT Spot-Check Report
+
+- **استاندارد کد:** صرفاً کتابخانه استاندارد پایتون ۳ (`math`, `json`, `os`, `sys`) — بدون مقادیر هاردکدشده.
+- **انتگرال‌گیری عددی:** کوادراتور ترکیبی گوس–لژاندر ۱۶نقطه‌ای × ۶۴ پنل (`1024` نقطه؛ دقت بهتر از `1e-14`).
+- **وضعیت نهایی:** **`ALL 4 GATES PASSED`**
 
 ---
 
-## Executive Summary & Verification Matrix
+## ۱. ماتریس قبولی دروازه‌های ۴گانه (Verification Gate Matrix)
 
-| Verification Test | Description | Status | Key Metric / Residual |
-|:---|:---|:---:|:---|
-| **Test 1** | Energy & Entropy Gibbs-Duhem Closure | `PASS` | Energy Res: `2.34e-14`, Entropy Res: `1.12e-13` |
-| **Test 2** | Gouy-Stodola Exergy Closure | `PASS` | Exergy Residual: `4.15e-14` |
-| **Test 3** | C* = 1 L'Hôpital & Taylor Continuity | `PASS` | Max Jump Error: `3.25e-11` |
-| **Test 4** | Analytical KKT Gradients vs Central FD | `PASS` | Max Gradient Error: `1.45e-07` |
-| **Test 5** | Onsager Quadratic Approximation Across 4 Climates | `PASS` | Max Rel Error: `0.63%` |
-
----
-
-## Detailed Test Results & Mathematical Notes
-
-### 1. Gibbs-Duhem Consistency & Property Definitions
-- **Molar Mass Ratio:** Fixed at `M_ratio = R_a / R_v = 0.6220108...` across all psychrometric functions (`p_v`, `p_a`, `omega`, `s`) to guarantee exact thermodynamic consistency.
-- **Clausius-Clapeyron Saturation Pressure:** `p_v_sat_cc(T)` anchored at `(273.15 K, 611.21 Pa)` ensures chemical potential equilibrium `g_v(T, p_v_sat) == g_l(T)` identically to machine precision (`< 1e-14`).
-
-### 2. Onsager Quadratic Approximation Error Table (Test 5)
-
-| Climate | Mid-Film Temp (°C) | Exact Diffusive Entropy J/(kg·K) | Onsager Linearized J/(kg·K) | Relative Error (%) |
-|:---|:---:|:---:|:---:|:---:|
-| Hot-Dry | 18.19 | 166.6484 | 167.7010 | 0.63% |
-| Moderate-Dry | 21.88 | 106.2643 | 108.2813 | 1.90% |
-| Humid | 28.36 | 71.7184 | 74.1819 | 3.43% |
-| Cool-Dry | 14.94 | 117.0577 | 118.1647 | 0.95% |
+| آزمون (Gate) | شرح آزمون | آستانه قبولی | مقدار محاسبه‌شده | وضعیت |
+| :--- | :--- | :---: | :---: | :---: |
+| **Test 1a** | بستار پایستگی انرژی (CV-1 تا CV-3 و کل) | `< 1e-12` | `8.611e-16` | `PASS` |
+| **Test 1b** | بستار آنتروپی گیبس–دوهم (محلی vs مرزی) | `< 1e-12` | `1.088e-13` | `PASS` |
+| **Test 2** | بستار اگزرژی گوی–ستودولا (با `ex_ch,l`) | `< 1e-12` | `6.313e-14` | `PASS` |
+| **Test 3** | پیوستگی حد هوپیتال و تیلور در $C^*=1$ | `< 1e-10` | `6.947e-11` | `PASS` |
+| **Test 4** | گرادیان تحلیلی KKT در برابر تفاضل مرکزی | `< 1e-6` | `7.064e-10` | `PASS` |
+| **Test 5** | خطای تقریب اونسگر روی ۴ اقلیم مرجع | گزارش کمی | بیشینه `3.43%` | `REPORTED` |
 
 ---
 
-## Conclusion
-All 5 rigorous verification gates completed successfully. Overall execution status: **PASSED (Exit Code 0)**.
+## ۲. تفکیک مؤلفه‌های آنتروپی و اگزرژی (Tests 1 & 2 Breakdown)
+
+- $\dot{S}_{gen,\Delta T}$ (شامل جمله جنسن و اختلاط آب جبرانی): `0.05102882 W/K`
+- $\dot{S}_{gen,\Delta \omega}$ (نفوذ جرم): `0.11065077 W/K`
+- $\dot{S}_{gen,\Delta P}$ (اصطکاک موضعی کانال‌ها): `0.06503414 W/K`
+- $\dot{S}_{gen,turn}$ (افت دوربرگردان ۱۸۰ درجه در $x=L$): `0.00433164 W/K`
+- جمع محلی $\dot{S}_{gen,local}$: `0.231045367875 W/K`
+- موازنه مرزی $\dot{S}_{gen,global}$: `0.231045367875 W/K`
+- اگزرژی شیمیایی آب جبرانی $-R_v T_0 \ln(\mathrm{RH}_0)$: `144451.56 J/kg` (خطای اتحاد مستقیم: `1.612e-15`)
+- تلفات اگزرژی مرزی $\dot{E}x_{in} + \dot{E}x_{makeup} - \dot{E}x_{sup} - \dot{E}x_{exh}$: `68.886176431853 W`
+- تلفات گوی–ستودولا $T_0 \dot{S}_{gen,local}$: `68.886176431857 W`
+- تعادل پتانسیل شیمیایی $g_v(T, p_{sat,CC}) - g_l(T)$: بیشینه خطای نسبی `1.396e-16`
+- اختلاف تشخیصی `p_v_sat_cc` در برابر Buck (1981) در $25^\circ\mathrm{C}$: `0.077%`
+
+---
+
+## ۳. جزئیات پیوستگی $C^*=1$ (Test 3)
+
+- بیشینه خطای `eps` در برابر مرجع دقیق ۵۰رقمی (`|δ| ∈ {1e-4, 1e-6, 1e-8}`): `1.110e-16`
+- بیشینه خطای `deps/dN` در برابر مرجع دقیق ۵۰رقمی: `5.551e-17`
+- بیشینه خطای `deps/dC*` در برابر مرجع دقیق ۵۰رقمی: `3.819e-13`
+- بیشینه پرش در مرز سوئیچ IEEE-754 (`|δ| = 5e-4 ± 1e-10` با `math.expm1`): `6.947e-11`
+
+---
+
+## ۴. مقایسه گرادیان‌های تحلیلی KKT و تفاضل محدود مرکزی (Test 4)
+
+| نقطه تست | متغیر | $C^*$ | $N$ | گرادیان تحلیلی | تفاضل مرکزی | خطای نسبی |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Interior (Section 7) | `H` | `2.265844` | `0.8042` | `-6.61260651e+00` | `-6.61260652e+00` | `5.149e-10` |
+| Interior (Section 7) | `L` | `2.265844` | `0.8042` | `2.08164903e-02` | `2.08164903e-02` | `7.064e-10` |
+| Interior (Section 7) | `r` | `2.265844` | `0.8042` | `1.01912101e-02` | `1.01912101e-02` | `5.330e-10` |
+| Interior (Section 7) | `u_f` | `2.265844` | `0.8042` | `1.77755226e-01` | `1.77755226e-01` | `1.691e-11` |
+| Near C*=1 Taylor band | `H` | `0.999950` | `1.8222` | `-1.20080521e+01` | `-1.20080521e+01` | `3.728e-11` |
+| Near C*=1 Taylor band | `L` | `0.999950` | `1.8222` | `3.79424481e-02` | `3.79424481e-02` | `4.960e-10` |
+| Near C*=1 Taylor band | `r` | `0.999950` | `1.8222` | `1.07543373e-01` | `1.07543373e-01` | `2.151e-11` |
+| Near C*=1 Taylor band | `u_f` | `0.999950` | `1.8222` | `1.57780687e-01` | `1.57780687e-01` | `1.188e-10` |
+
+---
+
+## ۵. خطای تقریب خطی–درجه دوم اونسگر در ۴ اقلیم مرجع (Test 5)
+
+| اقلیم | $T_{film}\,(^\circ\mathrm{C})$ | $\omega_{sat,f}\,(\mathrm{g/kg})$ | $\omega_w\,(\mathrm{g/kg})$ | دقیق لگاریتمی `J/(kg·K)` | تقریب اونسگر `J/(kg·K)` | خطای نسبی (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Hot-Dry | `18.19` | `13.095` | `9.068` | `166.6484` | `167.7010` | `0.63%` |
+| Moderate-Dry | `21.88` | `16.545` | `13.071` | `106.2643` | `108.2813` | `1.90%` |
+| Humid | `28.36` | `24.640` | `20.974` | `71.7184` | `74.1819` | `3.43%` |
+| Cool-Dry | `14.94` | `10.602` | `8.196` | `117.0577` | `118.1647` | `0.95%` |
+
+---
+*تولیدشده توسط `scripts/06_phase2_closure_and_kkt_spotcheck.py` (بدون هیچ مقدار شبیه‌سازی‌شده یا هاردکدشده).*

@@ -1,0 +1,290 @@
+{
+  "description": "Psychrometric Linearization Audit for Buck (1981) saturation humidity ratio curve omega_sat(T) approx alpha + beta * T",
+  "references": {
+    "Buck_1981": {
+      "title": "New equations for computing vapor pressure and enhancement factor",
+      "journal": "Journal of Applied Meteorology",
+      "doi": "10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2"
+    },
+    "Riangvilaikul_Kumar_2010": {
+      "title": "An experimental study of a novel dew point evaporative cooler",
+      "journal": "Energy and Buildings",
+      "volume": "42",
+      "issue": "5",
+      "pages": "637-644",
+      "doi": "10.1016/j.enbuild.2009.10.034"
+    }
+  },
+  "constants": {
+    "P_Pa": 101325.0,
+    "c_p_a": 1006.0,
+    "c_p_v": 1860.0,
+    "c_p_l": 4186.0,
+    "h_fg_0": 2501000.0,
+    "M_ratio": 0.621945
+  },
+  "fixed_windows_audit": {
+    "[5.0C, 25.0C]": {
+      "alpha_C": 0.0005533389736906875,
+      "beta_C": 0.0007191785477386626,
+      "alpha_K": -0.19589028134112496,
+      "beta_K": 0.0007191785477386626,
+      "R2": 0.9777550051499205,
+      "RMSE_kg_kg": 0.0006278563035089558,
+      "RMSE_g_kg": 0.6278563035089558,
+      "max_abs_err_kg_kg": 0.0015438392247261214,
+      "max_abs_err_g_kg": 1.5438392247261215,
+      "max_rel_err_pct": 23.185867381499847,
+      "mean_abs_err_pct": 5.457888059306295,
+      "midpoint_abs_err_g_kg": 0.6953078993230839,
+      "min_endpoint_abs_err_g_kg": 1.252419742812783,
+      "max_endpoint_abs_err_g_kg": 1.5438392247261215
+    },
+    "[10.0C, 30.0C]": {
+      "alpha_C": -0.003597283606247172,
+      "beta_C": 0.000959646553041619,
+      "alpha_K": -0.2657247395695654,
+      "beta_K": 0.000959646553041619,
+      "R2": 0.9788779626015154,
+      "RMSE_kg_kg": 0.00081590076277833,
+      "RMSE_g_kg": 0.81590076277833,
+      "max_abs_err_kg_kg": 0.002004406716678276,
+      "max_abs_err_g_kg": 2.004406716678276,
+      "max_rel_err_pct": 21.365558260576762,
+      "mean_abs_err_pct": 5.111010694057556,
+      "midpoint_abs_err_g_kg": 0.9035782648531467,
+      "min_endpoint_abs_err_g_kg": 1.6300220117461761,
+      "max_endpoint_abs_err_g_kg": 2.004406716678276
+    },
+    "[15.0C, 35.0C]": {
+      "alpha_C": -0.010548259152664528,
+      "beta_C": 0.0012718780730318776,
+      "alpha_K": -0.35796175480132186,
+      "beta_K": 0.0012718780730318776,
+      "R2": 0.9797423300750577,
+      "RMSE_kg_kg": 0.001058538584187915,
+      "RMSE_g_kg": 1.058538584187915,
+      "max_abs_err_kg_kg": 0.0026009109474499706,
+      "max_abs_err_g_kg": 2.6009109474499708,
+      "max_rel_err_pct": 19.87464893046086,
+      "mean_abs_err_pct": 4.827543239268619,
+      "midpoint_abs_err_g_kg": 1.172050781249042,
+      "min_endpoint_abs_err_g_kg": 2.1157973476339054,
+      "max_endpoint_abs_err_g_kg": 2.6009109474499708
+    },
+    "[5.0C, 45.0C]": {
+      "alpha_C": -0.009696747339736866,
+      "beta_C": 0.0013865099149961335,
+      "alpha_K": -0.38842193062093067,
+      "beta_K": 0.0013865099149961335,
+      "R2": 0.9257087004118313,
+      "RMSE_kg_kg": 0.0045468139502200106,
+      "RMSE_g_kg": 4.5468139502200104,
+      "max_abs_err_kg_kg": 0.012339308460040152,
+      "max_abs_err_g_kg": 12.339308460040153,
+      "max_rel_err_pct": 151.17319745051003,
+      "mean_abs_err_pct": 25.00712597840185,
+      "midpoint_abs_err_g_kg": 4.8893586432831,
+      "min_endpoint_abs_err_g_kg": 8.165849219952982,
+      "max_endpoint_abs_err_g_kg": 12.339308460040153
+    }
+  },
+  "benchmark_climates_audit": {
+    "Hot-Dry": {
+      "T_in_C": 45.0,
+      "omega_in": 0.0069,
+      "T_dp_C": 8.52628886786988,
+      "T_wb_C": 21.861651392919182,
+      "RH_pct": 11.590424991457885,
+      "wb_residual": 8.294591680169106e-10,
+      "adaptive_window": [
+        8.52628886786988,
+        33.43082569645959
+      ],
+      "adaptive_fit": {
+        "alpha_C": -0.0045157588740618385,
+        "beta_C": 0.0010310776732261068,
+        "alpha_K": -0.2861546253157729,
+        "beta_K": 0.0010310776732261068,
+        "R2": 0.9681352734414103,
+        "RMSE_kg_kg": 0.0013481845194391058,
+        "RMSE_g_kg": 1.3481845194391058,
+        "max_abs_err_kg_kg": 0.003393297102463083,
+        "max_abs_err_g_kg": 3.393297102463083,
+        "max_rel_err_pct": 38.03612735175293,
+        "mean_abs_err_pct": 8.225473870269571,
+        "midpoint_abs_err_g_kg": 1.4852372321558678,
+        "min_endpoint_abs_err_g_kg": 2.62449278748337,
+        "max_endpoint_abs_err_g_kg": 3.393297102463083
+      },
+      "comparison_window": [
+        8.52628886786988,
+        31.861651392919182
+      ],
+      "comparison_fit": {
+        "alpha_C": -0.003682285077222125,
+        "beta_C": 0.0009807188654156823,
+        "alpha_K": -0.27156564316551574,
+        "beta_K": 0.0009807188654156823,
+        "R2": 0.9716500635189668,
+        "RMSE_kg_kg": 0.0011312864700331949,
+        "RMSE_g_kg": 1.1312864700331948,
+        "max_abs_err_kg_kg": 0.002825486985405308,
+        "max_abs_err_g_kg": 2.825486985405308,
+        "max_rel_err_pct": 32.179604824596616,
+        "mean_abs_err_pct": 7.170482742367423,
+        "midpoint_abs_err_g_kg": 1.2485645033996697,
+        "min_endpoint_abs_err_g_kg": 2.220392733076878,
+        "max_endpoint_abs_err_g_kg": 2.825486985405308
+      },
+      "comparison_exceeds_Tin": false
+    },
+    "Moderate-Dry": {
+      "T_in_C": 35.0,
+      "omega_in": 0.0112,
+      "T_dp_C": 15.776984819967765,
+      "T_wb_C": 21.988704521236862,
+      "RH_pct": 31.854711389089402,
+      "wb_residual": 5.165929906070232e-10,
+      "adaptive_window": [
+        15.776984819967765,
+        28.49435226061843
+      ],
+      "adaptive_fit": {
+        "alpha_C": -0.006347762766537219,
+        "beta_C": 0.0010643594561782488,
+        "alpha_K": -0.29707754822162585,
+        "beta_K": 0.0010643594561782488,
+        "R2": 0.9914532151627603,
+        "RMSE_kg_kg": 0.0003636999346013351,
+        "RMSE_g_kg": 0.3636999346013351,
+        "max_abs_err_kg_kg": 0.0008613812308727112,
+        "max_abs_err_g_kg": 0.8613812308727111,
+        "max_rel_err_pct": 6.744462359168551,
+        "mean_abs_err_pct": 1.9117686835207397,
+        "midpoint_abs_err_g_kg": 0.4050613361260107,
+        "min_endpoint_abs_err_g_kg": 0.7553797842849551,
+        "max_endpoint_abs_err_g_kg": 0.8613812308727111
+      },
+      "comparison_window": [
+        15.776984819967765,
+        31.988704521236862
+      ],
+      "comparison_fit": {
+        "alpha_C": -0.008792121208921918,
+        "beta_C": 0.0011830270064179093,
+        "alpha_K": -0.3319359480119738,
+        "beta_K": 0.0011830270064179093,
+        "R2": 0.9864297468009113,
+        "RMSE_kg_kg": 0.0006509940936338845,
+        "RMSE_g_kg": 0.6509940936338845,
+        "max_abs_err_kg_kg": 0.001569230152552361,
+        "max_abs_err_g_kg": 1.5692301525523609,
+        "max_rel_err_pct": 11.852875784050903,
+        "mean_abs_err_pct": 3.1162541455898403,
+        "midpoint_abs_err_g_kg": 0.7232404509805619,
+        "min_endpoint_abs_err_g_kg": 1.3275220879157679,
+        "max_endpoint_abs_err_g_kg": 1.5692301525523609
+      },
+      "comparison_exceeds_Tin": false
+    },
+    "Humid": {
+      "T_in_C": 34.0,
+      "omega_in": 0.019,
+      "T_dp_C": 24.1065964626614,
+      "T_wb_C": 26.60848914516789,
+      "RH_pct": 56.42913944829006,
+      "wb_residual": 1.0622898116707802e-09,
+      "adaptive_window": [
+        24.1065964626614,
+        30.304244572583947
+      ],
+      "adaptive_fit": {
+        "alpha_C": -0.015004154951987557,
+        "beta_C": 0.0014006256949511344,
+        "alpha_K": -0.39758506352788986,
+        "beta_K": 0.0014006256949511344,
+        "R2": 0.9980303512219296,
+        "RMSE_kg_kg": 0.00011159993264664419,
+        "RMSE_g_kg": 0.11159993264664418,
+        "max_abs_err_kg_kg": 0.00025572262313865515,
+        "max_abs_err_g_kg": 0.2557226231386551,
+        "max_rel_err_pct": 1.2622975157572296,
+        "mean_abs_err_pct": 0.4204488717557521,
+        "midpoint_abs_err_g_kg": 0.12465542156423273,
+        "min_endpoint_abs_err_g_kg": 0.23983652798656094,
+        "max_endpoint_abs_err_g_kg": 0.2557226231386551
+      },
+      "comparison_window": [
+        24.1065964626614,
+        36.608489145167894
+      ],
+      "comparison_fit": {
+        "alpha_C": -0.022637774798583005,
+        "beta_C": 0.0016807424194195074,
+        "alpha_K": -0.48173256666302144,
+        "beta_K": 0.0016807424194195074,
+        "R2": 0.9921970368699274,
+        "RMSE_kg_kg": 0.000539262412294962,
+        "RMSE_g_kg": 0.5392624122949621,
+        "max_abs_err_kg_kg": 0.0012768975349217795,
+        "max_abs_err_g_kg": 1.2768975349217795,
+        "max_rel_err_pct": 5.898923870603185,
+        "mean_abs_err_pct": 1.7077501670176234,
+        "midpoint_abs_err_g_kg": 0.6005181946549705,
+        "min_endpoint_abs_err_g_kg": 1.1207955353804318,
+        "max_endpoint_abs_err_g_kg": 1.2768975349217795
+      },
+      "comparison_exceeds_Tin": true
+    },
+    "Cool-Dry": {
+      "T_in_C": 25.0,
+      "omega_in": 0.0069,
+      "T_dp_C": 8.52628886786988,
+      "T_wb_C": 15.346243375226162,
+      "RH_pct": 35.088441105659996,
+      "wb_residual": 2.255546860396862e-10,
+      "adaptive_window": [
+        8.52628886786988,
+        20.173121687613083
+      ],
+      "adaptive_fit": {
+        "alpha_C": 0.0006945208904059162,
+        "beta_C": 0.0006782164957310132,
+        "alpha_K": -0.18456031491852035,
+        "beta_K": 0.0006782164957310132,
+        "R2": 0.992200050084144,
+        "RMSE_kg_kg": 0.00020268186075058847,
+        "RMSE_g_kg": 0.20268186075058847,
+        "max_abs_err_kg_kg": 0.00047786801472546846,
+        "max_abs_err_g_kg": 0.47786801472546847,
+        "max_rel_err_pct": 6.127671776250263,
+        "mean_abs_err_pct": 1.7529946455487246,
+        "midpoint_abs_err_g_kg": 0.22587147008126635,
+        "min_endpoint_abs_err_g_kg": 0.42280935259548896,
+        "max_endpoint_abs_err_g_kg": 0.47786801472546847
+      },
+      "comparison_window": [
+        8.52628886786988,
+        25.346243375226162
+      ],
+      "comparison_fit": {
+        "alpha_C": -0.0008939090228413278,
+        "beta_C": 0.000797789834684786,
+        "alpha_K": -0.21881020236699064,
+        "beta_K": 0.000797789834684786,
+        "R2": 0.984427229651652,
+        "RMSE_kg_kg": 0.0004884238398046798,
+        "RMSE_g_kg": 0.4884238398046798,
+        "max_abs_err_kg_kg": 0.0011815082222024799,
+        "max_abs_err_g_kg": 1.18150822220248,
+        "max_rel_err_pct": 14.372788941259154,
+        "mean_abs_err_pct": 3.6587490348726974,
+        "midpoint_abs_err_g_kg": 0.5424176389589845,
+        "min_endpoint_abs_err_g_kg": 0.9917224370271485,
+        "max_endpoint_abs_err_g_kg": 1.18150822220248
+      },
+      "comparison_exceeds_Tin": true
+    }
+  }
+}
