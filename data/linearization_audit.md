@@ -1,7 +1,7 @@
 # Psychrometric Linearization Audit Report (Buck 1981)
 **Project:** Coupled Thermal, Diffusive, and Frictional Entropy Generation Minimization in Counter-Flow Regenerative M-Cycle Dew-Point Evaporative Coolers (`iec-egm-paper`)
 **References:**
-- Buck, A. L. (1981). New equations for computing vapor pressure and enhancement factor. *Journal of Applied Meteorology*, 20(12), 1527-1532. DOI: [10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2](https://doi.org/10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2)
+- Buck, A. L. (1981). New equations for computing vapor pressure and enhancement factor. *Journal of Applied Meteorology*, 20(12), 1527-1532. DOI: [10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2](https://doi.org/10.1175/1520-0450%281981%29020%3C1527:NEFCVP%3E2.0.CO;2)
 - Riangvilaikul, B., & Kumar, S. (2010). An experimental study of a novel dew point evaporative cooler. *Energy and Buildings*, 42(5), 637–644 (online 2009). DOI: [10.1016/j.enbuild.2009.10.034](https://doi.org/10.1016/j.enbuild.2009.10.034)
 
 ---

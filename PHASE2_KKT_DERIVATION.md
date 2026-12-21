@@ -1,7 +1,7 @@
 # استخراج تحلیلی شرایط بهینگی کاروش–کون–تاکر (KKT) و قوانین مقیاس‌بندی مجانبی (فاز ۲ — نسخه قفل‌شده)
 # Analytical Karush–Kuhn–Tucker (KKT) Optimality Conditions & Asymptotic Scaling Laws
 
-> **پیوند بالادستی:** [`PHASE2_PLAN.md`](PHASE2_PLAN.md) (`v4`)، [`PHASE2_MATHEMATICAL_MODEL.md`](PHASE2_MATHEMATICAL_MODEL.md)، [`data/phase2_eq_refs.md`](data/phase2_eq_refs.md)، و [`data/linearization_audit.md`](data/linearization_audit.md).
+> **پیوند بالادستی:** [`archive/PHASE2_PLAN.md`](archive/PHASE2_PLAN.md) (`v4`)، [`PHASE2_MATHEMATICAL_MODEL.md`](PHASE2_MATHEMATICAL_MODEL.md)، [`data/phase2_eq_refs.md`](data/phase2_eq_refs.md)، و [`data/linearization_audit.md`](data/linearization_audit.md).
 > **هدف:** استخراج دقیق و شفاف شرایط بهینگی KKT روی مدل خطی‌شده بلوک-مثلثی بدون معادله مشخصه درجه سوم، رفع تکینگی برداشتنی در $C^* = 1$، تقریب اونسگر–بیژن، دسته‌بندی کامل ۳ رژیم بهینگی، و تفکیک صادقانه **سطح ۱ (KKT نیمه‌تحلیلی دقیق)** از **سطح ۲ (قوانین مقیاس‌بندی مجانبی فرم بسته)**.
 
 ---
@@ -32,7 +32,7 @@ $$\text{Eq. (K6)}: \quad \dot{Q}_{cool}(H, L, r, u_f) = (1 - r)\rho_{da} A_f u_f
 ## ۲. خطی‌سازی اشباع و کاهش بلوک-مثلثی بدون معادله درجه سوم ($\mathrm{Le}_f = 1$)
 ## 2. Linearization & Block-Triangular ODE Reduction
 
-### ۲.۱. خلاصه عددی ممیزی خطی‌سازی ([`data/linearization_audit.md`](data/linearization_audit.md) — Buck 1981 [`10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2`](https://doi.org/10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2))
+### ۲.۱. خلاصه عددی ممیزی خطی‌سازی ([`data/linearization_audit.md`](data/linearization_audit.md) — Buck 1981 [`10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2`](https://doi.org/10.1175/1520-0450%281981%29020%3C1527:NEFCVP%3E2.0.CO;2))
 
 $$\text{Eq. (K7)}: \quad \omega_{sat}(T_{film}) \approx \alpha_\omega + \beta_\omega T_{film}$$
 

@@ -545,7 +545,8 @@ def main():
         title_author_cell = f"**{title_snippet}**<br>_{authors_str}_"
 
         n_sides_str = str(ref["n_sides"]) if ref["n_sides"] is not None else "-"
-        doi_link = f"[{ref['doi']}](https://doi.org/{ref['doi']})"
+        safe_doi_url = f"https://doi.org/{urllib.parse.quote(ref['doi'], safe='/:._-')}"
+        doi_link = f"[{ref['doi']}]({safe_doi_url})"
         year_str = str(ref["year"]) if ref["year"] else "-"
         verified_str = "PASS" if ref.get("author_verified") else "FAIL"
 
@@ -561,7 +562,8 @@ def main():
         "|---|---|---|---|",
     ])
     for bc in BENCHMARK_CROSS_REFS:
-        md_lines.append(f"| {bc['benchmark']} | [{bc['doi']}](https://doi.org/{bc['doi']}) | {bc['n_sides']} | {bc['description']} |")
+        safe_bc_url = f"https://doi.org/{urllib.parse.quote(bc['doi'], safe='/:._-')}"
+        md_lines.append(f"| {bc['benchmark']} | [{bc['doi']}]({safe_bc_url}) | {bc['n_sides']} | {bc['description']} |")
 
     md_lines.extend([
         "",

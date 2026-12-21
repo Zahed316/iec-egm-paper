@@ -54,7 +54,7 @@ flowchart LR
 | فیلم آب نازک، راکد و یکنواخت | $\delta_f \ll H$؛ پوشش کامل دیواره؛ تبخیر با آب جبرانی در $T_{makeup}$ | [Riangvilaikul & Kumar (2010)](https://doi.org/10.1016/j.enbuild.2009.10.034) |
 | دیواره‌های خارجی عایق | $\dot{q}_{ext} = 0$؛ دمای سطح خارجی متقارن برای $N_{sides}=2$ | [Wang et al. (2019)](https://doi.org/10.1016/j.energy.2019.01.099) |
 | هدایت محوری ناچیز دیواره | $M = \frac{k_w t_w}{\rho_{in} c_{p,a} H u_{in} L} < 10^{-2}$ | [Maranzana et al. (2004)](https://doi.org/10.1016/j.ijheatmasstransfer.2004.04.016) |
-| مخلوط گاز ایده‌آل هوا–بخار | $P = p_a + p_v$، $R_a = 287.058$, $R_v = 461.5\,\mathrm{J/(kg\cdot K)}$ | [Buck (1981)](https://doi.org/10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2) |
+| مخلوط گاز ایده‌آل هوا–بخار | $P = p_a + p_v$، $R_a = 287.058$, $R_v = 461.5\,\mathrm{J/(kg\cdot K)}$ | [Buck (1981)](https://doi.org/10.1175/1520-0450%281981%29020%3C1527:NEFCVP%3E2.0.CO;2) |
 | نفوذ محوری ناچیز در هوا | $\mathrm{Pe} = \mathrm{Re}\cdot\mathrm{Pr} \gg 1$ در طول کانال | [Cui et al. (2014)](https://doi.org/10.1016/j.enconman.2014.08.056) |
 
 ---
@@ -69,12 +69,12 @@ flowchart LR
   $$\text{Eq. (4)}: \quad \dot{m}_{da,d} = \dot{m}_{da,in} = \text{const}, \qquad \dot{m}_{da,sup} = (1-r)\dot{m}_{da,in}, \qquad \dot{m}_{da,w} = r\,\dot{m}_{da,in} \qquad [\mathrm{kg_{da}/s}]$$
 - **ثوابت ترمودینامیکی مرجع (دمای مرجع $T_{ref,0} = 273.15\,\mathrm{K}$ و فشار مرجع $P_{ref,0} = 101325\,\mathrm{Pa}$):**
   $$\text{Eq. (5)}: \quad c_{p,a} = 1006,\quad c_{p,v} = 1860,\quad c_{p,l} = 4186\;[\mathrm{J/(kg\cdot K)}],\quad h_{fg,0} = 2501000\;[\mathrm{J/kg}],\quad \frac{M_v}{M_a} = 0.621945$$
-- **آنتالپی و آنتروپی هوای مرطوب بر واحد جرم هوای خشک** ([Qureshi & Zubair, 2003](https://doi.org/10.1002/er.933); [Chengqin et al., 2002](https://doi.org/10.1016/S0360-1323(01)00104-4); Wepfer et al., 1979 [ASHRAE Trans., no DOI]):
+- **آنتالپی و آنتروپی هوای مرطوب بر واحد جرم هوای خشک** ([Qureshi & Zubair, 2003](https://doi.org/10.1002/er.933); [Chengqin et al., 2002](https://doi.org/10.1016/S0360-1323%2801%2900104-4); Wepfer et al., 1979 [ASHRAE Trans., no DOI]):
   $$\text{Eq. (6)}: \quad h(T,\omega) = c_{p,a}(T - T_{ref,0}) + \omega\big[h_{fg,0} + c_{p,v}(T - T_{ref,0})\big] \qquad [\mathrm{J/kg_{da}}]$$
   $$\text{Eq. (7)}: \quad s(T,\omega,P) = \left(c_{p,a} + \omega c_{p,v}\right)\ln\!\left(\frac{T}{T_{ref,0}}\right) - R_a \ln\!\left(\frac{p_a}{P_{ref,0}}\right) - \omega R_v \ln\!\left(\frac{p_v}{P_{ref,0}}\right) + \omega s_{fg,0} \qquad [\mathrm{J/(kg_{da}\cdot K)}]$$
   که در آن $p_v = \frac{\omega P}{0.621945 + \omega}$، $p_a = P - p_v$، و $s_{fg,0} = s_{v,0}(T_{ref,0}, P_{ref,0}) - s_{l,0}(T_{ref,0}) = h_{fg,0}/T_{ref,0}$ (بسته به مرجع آب مایع در $T_{ref,0}$، به طوری که $s_l(T) = c_{p,l}\ln(T/T_{ref,0})$ و $h_l(T) = c_{p,l}(T - T_{ref,0})$).
   *(یادداشت بستار: برای آنکه اختلاف آنتروپی تبخیر در دمای $T_{film}$ دقیقاً با $h_v(T_{film}) - h_l(T_{film}) = h_{fg,0} + (c_{p,v}-c_{p,l})(T_{film}-T_{ref,0})$ سازگار باشد، مقدار مرجع $s_{fg,0} \equiv h_{fg,0}/T_{ref,0}$ به‌همراه مرجع بخار $p_{v,ref} = p_{v,sat}(T_{ref,0})$ انتخاب می‌شود تا $s_v(T_{film}, p_{v,sat}) - s_l(T_{film}) = \frac{h_{fg,0}}{T_{ref,0}} + (c_{p,v}-c_{p,l})\ln(T_{film}/T_{ref,0}) - R_v\ln(p_{v,sat}(T_{film})/p_{v,ref})$ دقیقاً با اتحاد کلازیوس–کلاپیرون/گیبس–دوهم هم‌تراز بماند.)*
-- **فشار بخار اشباع و نسبت رطوبت اشباع (Buck 1981)** ([`10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2`](https://doi.org/10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2)):
+- **فشار بخار اشباع و نسبت رطوبت اشباع (Buck 1981)** ([`10.1175/1520-0450(1981)020<1527:NEFCVP>2.0.CO;2`](https://doi.org/10.1175/1520-0450%281981%29020%3C1527:NEFCVP%3E2.0.CO;2)):
   $$\text{Eq. (8)}: \quad p_{v,sat}(T_C) = 611.21 \exp\!\left[\left(18.678 - \frac{T_C}{234.5}\right)\frac{T_C}{257.14 + T_C}\right] \; [\mathrm{Pa}], \qquad \omega_{sat}(T,P) = 0.621945\,\frac{p_{v,sat}(T_C)}{P - p_{v,sat}(T_C)} \; [\mathrm{kg_v/kg_{da}}]$$
 - **خواص انتقال (ممنوع در $h, s$):**
   $$\text{Eq. (9)}: \quad \mu(T,\omega),\; k(T,\omega),\; D_{va}(T,P),\; \rho(T,\omega,P) = f_{\text{Tsilingiris}}(T,\omega,P) \qquad \text{([Tsilingiris, 2008](https://doi.org/10.1016/j.enconman.2007.09.015))}$$
@@ -123,7 +123,7 @@ flowchart LR
 ## ۷. تولید آنتروپی سه‌گانه دقیق، اتحاد گوی–استودولا و شاخص‌های بی‌بعد
 ## 7. Exact Three-Component Entropy Generation, Gouy–Stodola Closure & Second-Law Metrics
 
-با مراجع [Bejan (1996)](https://doi.org/10.1063/1.362674)، [Yang et al. (2024a)](https://doi.org/10.1115/1.4065740)، [Qureshi & Zubair (2003)](https://doi.org/10.1002/er.933)، [Chengqin et al. (2002)](https://doi.org/10.1016/S0360-1323(01)00104-4)، و Wepfer, Gaggioli & Obert (1979, *ASHRAE Trans.*, 85(1), 214–230 `[No DOI registered]`):
+با مراجع [Bejan (1996)](https://doi.org/10.1063/1.362674)، [Yang et al. (2024a)](https://doi.org/10.1115/1.4065740)، [Qureshi & Zubair (2003)](https://doi.org/10.1002/er.933)، [Chengqin et al. (2002)](https://doi.org/10.1016/S0360-1323%2801%2900104-4)، و Wepfer, Gaggioli & Obert (1979, *ASHRAE Trans.*, 85(1), 214–230 `[No DOI registered]`):
 
 - **مؤلفه اول — تولید آنتروپی حرارتی (شامل جمله نامنفی جنسن برای بخار نفوذی):**
   $$\text{Eq. (23)}: \quad \dot{S}'_{gen,\Delta T}(x) = \dot{q}'_d\left(\frac{1}{T_{film}} - \frac{1}{T_d}\right) + \dot{q}'_{sens,w}\left(\frac{1}{T_w} - \frac{1}{T_{film}}\right) + \dot{m}'_{evap}\,c_{p,v}\left[\ln\!\left(\frac{T_w}{T_{film}}\right) + \frac{T_{film} - T_w}{T_w}\right] \ge 0 \qquad [\mathrm{W/(m\cdot K)}]$$
