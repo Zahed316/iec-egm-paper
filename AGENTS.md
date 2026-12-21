@@ -11,7 +11,7 @@ description: Project-wide rules, professor red lines, locked Phase 1 scope, API/
 - **Locked Optimization & Metrics:** Analytical KKT conditions on the linearized model + nonlinear 1D BVP Pareto front; three-component EGM ($\dot{S}_{gen,\Delta T} + \dot{S}_{gen,\Delta \omega} + \dot{S}_{gen,\Delta P}$); generalized thermo-hydraulic Bejan number ($\mathrm{Be}_{th}$), diffusive ratio ($\phi_m$), and $N_s$.
 - **Two-Tier 4E Architecture:** Keep core KKT/Pareto optimization purely thermo-hydraulic (no arbitrary economic weights inside governing physics); evaluate Pareto-optimal points post-optimality across Energy, Exergy, Environmental ($\mathrm{CO_2}$ mitigation), and Economic (UCC) indicators.
 - **Out of Scope:** 3D heavy CFD (Fluent/OpenFOAM), experimental rig fabrication, black-box ML surrogates, indoor thermal comfort (PMV/IAQ).
-- **Source of Truth:** Always check `PHASE1_TOPIC_LOCK.md`, `DECISIONS.md`, and `GLOSSARY.md` before introducing new terminology, symbols, or assumptions.
+- **Source of Truth:** Always check `PHASE1_TOPIC_LOCK.md`, `PHASE2_PLAN.md`, `DECISIONS.md`, and `GLOSSARY.md` before introducing new terminology, symbols, or assumptions.
 
 ## 2. Professor's Four Non-Negotiable Red Lines
 1. **Explicit Differentiation from Wang et al. (2019, *Energy*, `10.1016/j.energy.2019.01.099`):** Every modeling and discussion section must highlight the substantive Q1-level leap (frictional entropy term $\dot{S}_{gen,\Delta P}$, closed-form KKT optimality, $(\mathrm{Be}_{th}, \phi_m)$, and 4E assessment).
@@ -20,10 +20,12 @@ description: Project-wide rules, professor red lines, locked Phase 1 scope, API/
 4. **4E Categorized Indicators & Python Sensitivity Analysis:** Structure outputs so univariate and multivariate sensitivity analyses over $(T_{in}, \mathrm{RH}_{in}, H, L, r, u_{in})$ run cleanly across all four 4E pillars.
 
 ## 3. Data Collection, API & Coding Standards
-- **Data/Literature Scripts (`scripts/01_*.py`–`03_*.py`):** Use Python 3 standard library only (`os`, `sys`, `json`, `re`, `urllib.*`); no third-party dependencies.
-- **OpenAlex Queries:**
+- **Data, Reference & Phase 2 Spot-Check Scripts (`scripts/01_*.py`–`06_*.py`):** Use Python 3 standard library only (`os`, `sys`, `json`, `re`, `math`, `urllib.*`); no third-party dependencies.
+- **OpenAlex / CrossRef Queries & Citation Integrity:**
   - Authenticate exclusively via `OPENALEX_API_KEY` env var (never print or hardcode the key; never use deprecated `mailto`).
   - Always use `filter=title_and_abstract.search:...` with explicit Boolean parentheses around `OR` groups (avoid unfiltered `search=` which pulls off-domain high-citation papers).
+  - Always URL-encode DOIs with `urllib.parse.quote(doi, safe="")` (handles special characters such as `<`, `>` in Buck 1981) and implement an `OpenAlex → CrossRef API` fallback.
+  - Never write author names, publication years, or titles from memory; verify every citation directly against OpenAlex/CrossRef API metadata.
 - **Language & Bilingual Outputs:** Communicate with the user in Persian unless asked otherwise; maintain bilingual (FA + EN) scientific precision for manuscript artifacts.
 
 ## 4. `SESSION_LOG.md` Compact Logging Policy
@@ -33,3 +35,8 @@ description: Project-wide rules, professor red lines, locked Phase 1 scope, API/
   2. Key user instructions, overrides, and locked decisions.
   3. Pivotal fixes (what failed → what fixed it) and summary quantitative metrics.
   4. Generated artifacts/scripts and Git commit/push checkpoints (link to `data/*` instead of duplicating tables).
+
+## 5. Mathematical, Thermodynamic & Verification Guardrails (Phase 2–3)
+- **Well-Posed KKT Packaging & Regimes:** Formulate KKT on fixed frontal area $A_f = W H_{stack}$ and core volume $V_{core} = A_f L \le V_{max}$ with adaptive $N_{ch}(H) = H_{stack}/[2(H+t_w)]$; explicitly classify all three KKT regimes (unconstrained interior, $\Delta P_{max}$-limited, and laminar $\mathrm{Re}_{D_h} \le 2300$-limited).
+- **Exact Gibbs–Duhem & Gouy–Stodola Closure:** Write all 1D conservation/entropy ODEs on constant dry-air mass flow basis ($\dot{m}_{da}$); keep reference $(c_{p,a}, c_{p,v}, c_{p,l}, h_{fg,0})$ constant in $(h, s)$ definitions so local-vs-global entropy closure holds to `< 1e-12`, restricting Tsilingiris (2008) strictly to transport properties $(\mu, k, D_{va}, \rho)$. Always include diffusing-vapor sensible entropy, local $(T(x), P(x))$ in frictional entropy, makeup-water enthalpy & chemical exergy ($-R_v T_0 \ln\mathrm{RH}_0$), and explicit wall-symmetry factor $N_{sides} \in \{1, 2\}$ per benchmark.
+- **Analytical KKT Rigor & Spot-Check Gate:** Always handle removable singularities ($C^* = 1$ L'Hôpital/Taylor limit), separate exact semi-analytical transcendental KKT from asymptotic closed-form scaling laws, normalize multi-year 4E costs to one base year via DOI-cited `CEPCI`, and verify conservation closure (`< 1e-12`) and analytical KKT gradients vs. central finite differences (`< 1e-6`) numerically before full solver coding.
