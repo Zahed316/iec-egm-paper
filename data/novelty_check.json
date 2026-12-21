@@ -1,0 +1,284 @@
+{
+  "locked_title": {
+    "en": "Coupled Thermal, Diffusive, and Frictional Entropy Generation Minimization in Counter-Flow Regenerative M-Cycle Dew-Point Evaporative Coolers: Analytical KKT Conditions and Multi-Objective 4E Assessment",
+    "fa": "کمینه‌سازی تولید آنتروپی جفت‌شده حرارتی، نفوذی و اصطکاکی در خنک‌کننده‌های تبخیری نقطه شبنم چرخه مایسوتسنکو جریان مخالف: استخراج تحلیلی شرایط بهینگی KKT و ارزیابی چندهدفه 4E"
+  },
+  "boolean_probes": [
+    {
+      "name": "probe_1_full_intersection",
+      "description": "IEC/M-Cycle/Dew-Point + Entropy/Bejan + Pressure Drop/Friction + KKT/Analytical Optimality",
+      "filter": "title_and_abstract.search:(\"indirect evaporative\" OR \"dew-point\" OR \"dew point\" OR \"M-cycle\" OR \"Maisotsenko\") AND (\"entropy generation\" OR \"Bejan\") AND (\"pressure drop\" OR \"friction\" OR \"frictional\") AND (\"KKT\" OR \"Karush-Kuhn-Tucker\" OR \"Lagrange\" OR \"closed-form\")",
+      "count": 0,
+      "results": []
+    },
+    {
+      "name": "probe_2_three_component_egm_mcycle",
+      "description": "Counter-flow M-Cycle/Dew-Point + Entropy Generation + Frictional/Pressure Drop + Mass/Diffusive",
+      "filter": "title_and_abstract.search:(\"counter-flow\" OR \"counter flow\") AND (\"dew-point\" OR \"dew point\" OR \"M-cycle\" OR \"Maisotsenko\") AND (\"entropy generation\" OR \"Bejan\") AND (\"pressure drop\" OR \"friction\" OR \"frictional\")",
+      "count": 0,
+      "results": []
+    },
+    {
+      "name": "probe_3_generalized_bejan_iec",
+      "description": "IEC/M-Cycle/Dew-Point + Bejan Number",
+      "filter": "title_and_abstract.search:(\"indirect evaporative\" OR \"dew-point\" OR \"dew point\" OR \"M-cycle\" OR \"Maisotsenko\") AND (\"Bejan number\" OR \"generalized Bejan\")",
+      "count": 0,
+      "results": []
+    },
+    {
+      "name": "probe_4_egm_plus_4e_iec",
+      "description": "IEC/M-Cycle/Dew-Point + Entropy Generation + 4E Assessment",
+      "filter": "title_and_abstract.search:(\"indirect evaporative\" OR \"dew-point\" OR \"dew point\" OR \"M-cycle\" OR \"Maisotsenko\") AND (\"entropy generation\") AND (\"4E\" OR \"exergoeconomic\" OR \"enviroeconomic\")",
+      "count": 0,
+      "results": []
+    }
+  ],
+  "candidate_checks": [
+    {
+      "id": "C1_LOCKED",
+      "status": "LOCKED",
+      "title_en": "Coupled Thermal, Diffusive, and Frictional Entropy Generation Minimization in Counter-Flow Regenerative M-Cycle Dew-Point Evaporative Coolers: Analytical KKT Conditions and Multi-Objective 4E Assessment",
+      "title_fa": "کمینه‌سازی تولید آنتروپی جفت‌شده حرارتی، نفوذی و اصطکاکی در خنک‌کننده‌های تبخیری نقطه شبنم چرخه مایسوتسنکو جریان مخالف: استخراج تحلیلی شرایط بهینگی KKT و ارزیابی چندهدفه 4E",
+      "max_jaccard": 0.333,
+      "openalex_exact_count": 0,
+      "openalex_nearest": [
+        {
+          "id": "W2073218630",
+          "year": 2009,
+          "citations": 53,
+          "doi": "https://doi.org/10.1016/j.ijhydene.2009.11.080",
+          "title": "Analysis of entropy generation in counter-flow premixed hydrogen–air combustion",
+          "jaccard": 0.148
+        },
+        {
+          "id": "W2006097085",
+          "year": 2010,
+          "citations": 53,
+          "doi": "https://doi.org/10.1016/j.ijhydene.2010.01.120",
+          "title": "Effects of hydrogen addition on entropy generation in ultra-lean counter-flow methane-air premixed combustion",
+          "jaccard": 0.129
+        },
+        {
+          "id": "W2097087443",
+          "year": 2011,
+          "citations": 156,
+          "doi": "https://doi.org/10.1016/j.ijrefrig.2011.02.001",
+          "title": "Thermodynamic performance assessment of a novel air cooling cycle: Maisotsenko cycle",
+          "jaccard": 0.071
+        },
+        {
+          "id": "W2735984585",
+          "year": 2017,
+          "citations": 62,
+          "doi": "https://doi.org/10.1016/j.applthermaleng.2017.07.090",
+          "title": "A comprehensive analysis of a laboratory scale counter flow wet cooling tower using the first and the second laws of thermodynamics",
+          "jaccard": 0.061
+        },
+        {
+          "id": "W1989823952",
+          "year": 2011,
+          "citations": 47,
+          "doi": "https://doi.org/10.1016/j.ijhydene.2011.12.039",
+          "title": "First and second thermodynamic-law analyses of hydrogen-air counter-flow diffusion combustion in various combustion modes",
+          "jaccard": 0.061
+        }
+      ],
+      "crossref_top": [
+        {
+          "year": 2024,
+          "doi": "https://doi.org/10.1115/1.4065740",
+          "title": "Local Entropy Generation Analysis of the Counter-Flow Dew-Point Evaporative Coolers",
+          "jaccard": 0.333
+        },
+        {
+          "year": 2024,
+          "doi": "https://doi.org/10.1016/j.applthermaleng.2024.124443",
+          "title": "Unsteady-state entropy generation analysis of the counter-flow dew-point evaporative coolers",
+          "jaccard": 0.32
+        },
+        {
+          "year": 2025,
+          "doi": "https://doi.org/10.1016/j.applthermaleng.2024.125292",
+          "title": "Multi-objective optimization of counter-flow dew-point evaporative coolers for multi-scenario applications using non-dominated sorting genetic algorithm II",
+          "jaccard": 0.258
+        },
+        {
+          "year": 2024,
+          "doi": "https://doi.org/10.1016/j.applthermaleng.2024.122425",
+          "title": "Multi-objective optimization of dew point indirect evaporative coolers for data centers",
+          "jaccard": 0.231
+        },
+        {
+          "year": 2025,
+          "doi": "https://doi.org/10.1016/j.energy.2025.135084",
+          "title": "Geometric optimization of multi-perforated dew-point indirect evaporative coolers: A multi-objective approach",
+          "jaccard": 0.222
+        }
+      ]
+    },
+    {
+      "id": "C2_ALT",
+      "status": "ALTERNATIVE",
+      "title_en": "Three-Component Thermo-Hydraulic Entropy Generation Minimization and KKT-Pareto Optimization of Counter-Flow Maisotsenko-Cycle Indirect Evaporative Coolers with 4E Assessment",
+      "title_fa": "کمینه‌سازی سه‌مولفه‌ای تولید آنتروپی ترموهیدرولیکی و بهینه‌سازی KKT-پارتو در مبدل‌های تبخیری غیرمستقیم چرخه مایسوتسنکو جریان مخالف همراه با ارزیابی 4E",
+      "max_jaccard": 0.261,
+      "openalex_exact_count": 0,
+      "openalex_nearest": [
+        {
+          "id": "W2073218630",
+          "year": 2009,
+          "citations": 53,
+          "doi": "https://doi.org/10.1016/j.ijhydene.2009.11.080",
+          "title": "Analysis of entropy generation in counter-flow premixed hydrogen–air combustion",
+          "jaccard": 0.167
+        },
+        {
+          "id": "W2006097085",
+          "year": 2010,
+          "citations": 53,
+          "doi": "https://doi.org/10.1016/j.ijhydene.2010.01.120",
+          "title": "Effects of hydrogen addition on entropy generation in ultra-lean counter-flow methane-air premixed combustion",
+          "jaccard": 0.143
+        },
+        {
+          "id": "W2097087443",
+          "year": 2011,
+          "citations": 156,
+          "doi": "https://doi.org/10.1016/j.ijrefrig.2011.02.001",
+          "title": "Thermodynamic performance assessment of a novel air cooling cycle: Maisotsenko cycle",
+          "jaccard": 0.125
+        },
+        {
+          "id": "W2116588179",
+          "year": 2009,
+          "citations": 111,
+          "doi": "https://doi.org/10.1007/s11434-009-0299-8",
+          "title": "Optimization for entransy dissipation minimization in heat exchanger",
+          "jaccard": 0.087
+        },
+        {
+          "id": "W2735984585",
+          "year": 2017,
+          "citations": 62,
+          "doi": "https://doi.org/10.1016/j.applthermaleng.2017.07.090",
+          "title": "A comprehensive analysis of a laboratory scale counter flow wet cooling tower using the first and the second laws of thermodynamics",
+          "jaccard": 0.067
+        }
+      ],
+      "crossref_top": [
+        {
+          "year": 2015,
+          "doi": "https://doi.org/10.1016/j.enbuild.2015.10.004",
+          "title": "Performance study of counter-flow indirect evaporative air coolers",
+          "jaccard": 0.227
+        },
+        {
+          "year": 2024,
+          "doi": "https://doi.org/10.1115/1.4065740",
+          "title": "Local Entropy Generation Analysis of the Counter-Flow Dew-Point Evaporative Coolers",
+          "jaccard": 0.261
+        },
+        {
+          "year": 2024,
+          "doi": "https://doi.org/10.1016/j.applthermaleng.2024.124443",
+          "title": "Unsteady-state entropy generation analysis of the counter-flow dew-point evaporative coolers",
+          "jaccard": 0.25
+        },
+        {
+          "year": 2016,
+          "doi": "https://doi.org/10.1016/j.ijheatmasstransfer.2016.08.014",
+          "title": "Numerical study and optimization of the cross-flow Maisotsenko cycle indirect evaporative air cooler",
+          "jaccard": 0.25
+        },
+        {
+          "year": 2017,
+          "doi": "https://doi.org/10.1016/j.ijheatmasstransfer.2017.07.109",
+          "title": "Numerical study and performance correlation development on counter-flow indirect evaporative air coolers",
+          "jaccard": 0.2
+        }
+      ]
+    },
+    {
+      "id": "C3_ALT",
+      "status": "ALTERNATIVE",
+      "title_en": "Analytical KKT Optimality and Generalized Bejan-Number Analysis of Counter-Flow Dew-Point M-Cycle Evaporative Coolers: Coupled Heat, Mass, and Fluid-Friction Irreversibility",
+      "title_fa": "بهینگی تحلیلی KKT و تحلیل عدد بیژن تعمیم‌یافته در خنک‌کننده‌های تبخیری نقطه شبنم چرخه M جریان مخالف: برگشت‌ناپذیری توأمان گرما، جرم و اصطکاک سیال",
+      "max_jaccard": 0.304,
+      "openalex_exact_count": 0,
+      "openalex_nearest": [
+        {
+          "id": "W2073218630",
+          "year": 2009,
+          "citations": 53,
+          "doi": "https://doi.org/10.1016/j.ijhydene.2009.11.080",
+          "title": "Analysis of entropy generation in counter-flow premixed hydrogen–air combustion",
+          "jaccard": 0.115
+        },
+        {
+          "id": "W2735984585",
+          "year": 2017,
+          "citations": 62,
+          "doi": "https://doi.org/10.1016/j.applthermaleng.2017.07.090",
+          "title": "A comprehensive analysis of a laboratory scale counter flow wet cooling tower using the first and the second laws of thermodynamics",
+          "jaccard": 0.1
+        },
+        {
+          "id": "W2018155731",
+          "year": 2013,
+          "citations": 47,
+          "doi": "https://doi.org/10.1115/1.4025431",
+          "title": "Performance Augmentation and Optimization of Aluminum Oxide‐Water Nanofluid Flow in a Two‐Fluid Microchannel Heat Exchanger",
+          "jaccard": 0.1
+        },
+        {
+          "id": "W2006097085",
+          "year": 2010,
+          "citations": 53,
+          "doi": "https://doi.org/10.1016/j.ijhydene.2010.01.120",
+          "title": "Effects of hydrogen addition on entropy generation in ultra-lean counter-flow methane-air premixed combustion",
+          "jaccard": 0.065
+        },
+        {
+          "id": "W1989823952",
+          "year": 2011,
+          "citations": 47,
+          "doi": "https://doi.org/10.1016/j.ijhydene.2011.12.039",
+          "title": "First and second thermodynamic-law analyses of hydrogen-air counter-flow diffusion combustion in various combustion modes",
+          "jaccard": 0.065
+        }
+      ],
+      "crossref_top": [
+        {
+          "year": 2024,
+          "doi": "https://doi.org/10.1115/1.4065740",
+          "title": "Local Entropy Generation Analysis of the Counter-Flow Dew-Point Evaporative Coolers",
+          "jaccard": 0.304
+        },
+        {
+          "year": 2024,
+          "doi": "https://doi.org/10.1016/j.applthermaleng.2024.124443",
+          "title": "Unsteady-state entropy generation analysis of the counter-flow dew-point evaporative coolers",
+          "jaccard": 0.292
+        },
+        {
+          "year": 2023,
+          "doi": "https://doi.org/10.1007/978-3-031-30758-4_4",
+          "title": "Modeling of Dew-Point Evaporative Coolers",
+          "jaccard": 0.19
+        },
+        {
+          "year": 2023,
+          "doi": "https://doi.org/10.1007/978-3-031-30758-4_3",
+          "title": "Engineering of Dew-Point Evaporative Coolers",
+          "jaccard": 0.19
+        },
+        {
+          "year": 2017,
+          "doi": "https://doi.org/10.1016/j.egypro.2017.12.280",
+          "title": "The heat and mass transfer process of the counter-flow dew point evaporative cooler",
+          "jaccard": 0.304
+        }
+      ]
+    }
+  ]
+}
