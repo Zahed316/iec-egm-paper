@@ -142,7 +142,8 @@ All governing equations are written on a \emph{constant dry-air mass flow rate} 
 For a representative single channel pair with symmetry factor $N_{sides}$, steady-state mass and energy balances over differential length $dx$ yield \cite{Ren2006,Lin2016,Lin2018}:
 \begin{align}
 \frac{d\omega_d}{dx} &= 0, \qquad \dot{m}_{da,in}\frac{dh_d}{dx} = -q'_d(x), \label{eq:4_5} \\
-\dot{m}_{da,w}\frac{d\omega_w}{dx} &= -\dot{m}'_{evap}(x), \qquad \dot{m}_{da,w}\frac{dh_w}{dx} = -q'_{sens,w}(x) - \dot{m}'_{evap}(x)h_v(T_{film}), \label{eq:6_7}
+\dot{m}_{da,w}\frac{d\omega_w}{dx} &= -\dot{m}'_{evap}(x), \nonumber\\
+\dot{m}_{da,w}\frac{dh_w}{dx} &= -q'_{sens,w}(x) - \dot{m}'_{evap}(x)h_v(T_{film}), \label{eq:6_7}
 \end{align}
 with interfacial fluxes defined per unit axial length:
 \begin{align}
@@ -194,7 +195,8 @@ Local entropy generation rates per unit axial length decompose into thermal ($\D
 \begin{align}
 \dot{s}'_{gen,\Delta T} &= q'_d\!\left(\frac{1}{T_{film}} - \frac{1}{T_d}\right) + q'_{sens,w}\!\left(\frac{1}{T_w} - \frac{1}{T_{film}}\right), \label{eq:23} \\
 \dot{s}'_{gen,\Delta\omega} &= \dot{m}'_{evap}\!\left[R_v \ln\!\left(\frac{\omega_{sat}(T_{film},P_w)}{\omega_w}\cdot\frac{\omega_w+0.622}{\omega_{sat}(T_{film},P_w)+0.622}\right)\right] \nonumber \\
-&\quad + \dot{m}'_{evap}\!\left[s_v(T_{film},p_{v,sat}) - s_l(T_{makeup}) - \frac{h_v(T_{film}) - h_l(T_{makeup})}{T_{film}}\right], \label{eq:24} \\
+&\quad + \dot{m}'_{evap}\!\bigg[s_v(T_{film},p_{v,sat}) - s_l(T_{makeup}) \nonumber \\
+&\qquad\qquad - \frac{h_v(T_{film}) - h_l(T_{makeup})}{T_{film}}\bigg], \label{eq:24} \\
 \dot{s}'_{gen,\Delta P} &= \frac{\dot{m}_{da,in}}{\rho_d T_d}\left|\frac{dP_d}{dx}\right| + \frac{\dot{m}_{da,w}}{\rho_w T_w}\left|\frac{dP_w}{dx}\right|. \label{eq:25}
 \end{align}
 Integrating over $[0,L]$ and scaling to the full stack gives $\dot{S}_{gen,tot} = \dot{S}_{gen,\Delta T} + \dot{S}_{gen,\Delta\omega} + \dot{S}_{gen,\Delta P}$ and the dimensionless second-law triad:
@@ -214,7 +216,8 @@ To eliminate any double-counting between flow-exergy pressure work and shaft wor
 \begin{align}
 \dot{W}_{elec} &= \frac{\dot{V}_{in}(\Delta P_{branch,w} + \Delta P_{ext})}{\eta_{fan}\eta_{motor}} + \dot{W}_{aux}, \label{eq:28} \\
 \dot{E}x_{dest,\mathrm{sys}} &= \dot{E}x_{dest,\mathrm{core}} + \big(\dot{W}_{elec} - \dot{W}_{hyd,\mathrm{core}}\big), \label{eq:29} \\
-\eta_{ex,\mathrm{core}} &= \frac{\dot{E}x_{sup}}{\dot{E}x_{in} + \dot{E}x_{makeup}}, \qquad \eta_{ex,\mathrm{sys}} = \frac{\dot{E}x_{sup}}{\dot{E}x_{in} + \dot{E}x_{makeup} + \dot{W}_{elec}}. \label{eq:30}
+\eta_{ex,\mathrm{core}} &= \frac{\dot{E}x_{sup}}{\dot{E}x_{in} + \dot{E}x_{makeup}}, \nonumber\\
+\eta_{ex,\mathrm{sys}} &= \frac{\dot{E}x_{sup}}{\dot{E}x_{in} + \dot{E}x_{makeup} + \dot{W}_{elec}}. \label{eq:30}
 \end{align}
 \end{itemize}
 Note that Eqs.~(\ref{eq:27})--(\ref{eq:30}) distinguish \emph{functional} exergy efficiency ($\dot{E}x_{product}/\dot{E}x_{fuel}$) from the complete Gouy--Stodola balance retaining effluent exergy $\dot{E}x_{exh}$.

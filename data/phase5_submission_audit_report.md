@@ -1,14 +1,14 @@
 # Phase 5 Submission Consistency Audit Report
 
 - **LaTeX Source:** `manuscript/main_en.tex`
-- **Compiled PDF:** `manuscript/main_en.pdf` (399,374 bytes)
+- **Compiled PDF:** `manuscript/main_en.pdf` (399,676 bytes)
 - **English Markdown Mirror:** `manuscript/manuscript_en.md`
 - **Persian Thesis Counterpart:** `manuscript/manuscript_fa.md`
 - **Verified BibTeX:** `manuscript/references.bib` (32 DOI-verified + 1 `[No DOI]`)
 
 | Check | Status | Details |
 | :--- | :---: | :--- |
-| Compiled main_en.pdf exists (>100 KB) | **PASS** | 399,374 bytes |
+| Compiled main_en.pdf exists (>100 KB) | **PASS** | 399,676 bytes |
 | All \cite keys present in references.bib | **PASS** | 33 cited / 33 in bib; missing=[] |
 | All \cite keys verified in manuscript_refs_manifest.json | **PASS** | 32 DOI-verified + 1 [No DOI] |
 | Elsevier Energy Highlights (3-5 bullets, <= 85 chars) | **PASS** | count=5, rendered_lens=[77, 77, 69, 66, 69] |
