@@ -59,6 +59,9 @@ def main() -> int:
     # 1. PDF existence and non-trivial size
     pdf_bytes = PDF_PATH.stat().st_size if PDF_PATH.exists() else 0
     checks.append(("Compiled main_en.pdf exists (>100 KB)", pdf_bytes > 100_000, f"{pdf_bytes:,} bytes"))
+    pdf_fa_path = ROOT / "manuscript" / "main_fa.pdf"
+    pdf_fa_bytes = pdf_fa_path.stat().st_size if pdf_fa_path.exists() else 0
+    checks.append(("Compiled main_fa.pdf exists (>100 KB)", pdf_fa_bytes > 100_000, f"{pdf_fa_bytes:,} bytes"))
 
     # 2. Citation & BibTeX integrity
     cite_keys: set[str] = set()
