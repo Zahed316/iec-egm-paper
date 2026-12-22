@@ -87,4 +87,19 @@
   - **لایه ۲ 4E و حساسیت سوبول (`scripts/09_4e_and_sensitivity.py` → `data/phase3_4e_sensitivity_report.md`):** در نقطه زانویی `COP_e = 153.1`، `WUR = 1.88 kg/kWh`، `eta_ex = 20.63%`، `CO2 = 987.0 kg/yr` و `UCC = 0.0833 USD/kWh` (`2024 USD`)؛ حساسیت سراسری سوبول (`128` اجرای BVP) نشان داد `RH_in` بر $N_s$ (`S_Ti=1.075`)، $H$ بر $\mathrm{Be}_{th}$ (`S_Ti=0.933`)، و $(H, \mathrm{RH}_{in}, \mathrm{CEPCI})$ بر $\mathrm{UCC}$ حاکم‌اند.
 - **شکل‌های برداری تراز Q1 (`figures/fig1` تا `fig6`, `PDF + PNG 300 DPI`)** تولید و `HANDOFF.md` فاز ۲ به `archive/HANDOFF_PHASE2.md` منتقل شد.
 
+### ممیزی مستقل علمی و عددی فاز ۳.۵–۳.۸ (`2026-12-22` — رفع ۱۴ ایراد `review.md` در ۳ موج Helium)
+- **محرک و معماری:** ممیزی مستقل پیش از فاز ۴ (`review.md`) ۱۴ ایراد بحرانی/اصلی را شناسایی کرد؛ رفع آن‌ها در ۳ موج پیاپی با ساب‌ایجنت‌های تازه Helium و بازبینی مستقیم دیسک/تست‌ها توسط جلسه ارکستراتور اجرا شد.
+- **موج ۱ — حلگر FVM، بستار دوحجم‌کنترلی، حفاظ‌ها و `GCI` (`bvp_solver.py`, `four_e.py`, `PHASE2_MATHEMATICAL_MODEL.md`):**
+  - رفع باگ عدم همگرایی در $r=0.15$ (قبلاً `energy_rel_res=0.086` در `Hot-Dry`) با حلگر جفت‌شده سلول مرطوب + شتاب اندرسون ایمن (`n_iter=14–15`، `energy_rel_res <= 4.8e-16`، ۵ پسماند محلی پس از پروجکشن `< 1e-10`).
+  - تفکیک دقیق `CV-Core` (حذف $+\dot{W}_{hyd}$ تکراری در `Eq. 27`) از `CV-System`، استفاده از `res.T_makeup` واقعی در `four_e.py` (`cv_core/cv_sys_exergy_rel_res < 1e-12` در `cc` و `< 1e-11` در `buck` تعدیل‌شده)، گزارش هم‌زمان پسماند خام و تعدیل‌شده Buck، تله‌متری حفاظ‌های عددی (`guard_counts`/`guards_active`)، و `run_grid_convergence_study` ($N=50..400$: $p_{obs,fine}=2.000$، $\mathrm{GCI}_{fine} \le 9.55\times 10^{-6}\%$).
+- **موج ۲ — ۶ رژیم KKT مستقل، پارتوی واقعی $\varepsilon$-Constraint و بنچمارک OA (`kkt_analytical.py`, `PHASE2_KKT_DERIVATION.md`, `benchmarks_verified.json`, `07`, `08`):**
+  - شمارش کامل مجموعه‌های فعال KKT + پرچم صریح `is_slsqp_fallback` + تست مستقل هر ۶ رژیم I–VI (`0/81` fallback در نقشه `9x9`) + تصریح ۵ فرض قضیه شرطی سطح ۲ $\mathrm{Be}_{th}^*=0.50$.
+  - جایگزینی پارتوی نمونه‌برداری با بهینه‌سازی مقید $\varepsilon$-Constraint تحت قیود سخت دقیق (`17` نقطه در `n_cells=120, tol=1e-13`، مغلوب‌کردن `100%` جبهه سوبول با `+37.68%` افزایش ابرحجم؛ هم‌مکانی `Utopia-Distance Compromise` و `Max-Curvature Knee` در `idx=13`: $\varepsilon_{dp}=0.980, N_s=0.00046, \mathrm{Be}_{th}=0.676$).
+  - حفظ صادقانه `PENDING_PDF_TABLE` برای `BM1–BM4` + افزودن بنچمارک دسترس‌باز `BM5_OA` (`Liu et al., 2019`, `10.1016/j.enbuild.2019.05.038`: ۱۷ ردیف Table 2 با بایاس فیلم ریزشی گرم `MAE=3.22°C` + نقطه فیلم نازک Table 3 Test 8 با خطای `1.23°C` و `1.30%` روی $\dot{Q}_{cool}$) + مقایسه Ceteris-Paribus `Wang 2019` روی ۴ اقلیم و تحت $\dot{Q}_{cool}=1500\,\mathrm{W}$.
+- **موج ۳ — همگرایی آماری سوبول و سناریوهای واقع‌گرایانه 4E (`four_e.py`, `phase3_params.json`, `09`):**
+  - نردبان سوبول `N_base = 16, 64, 256, 512` (`4,096` اجرای BVP، `0` ناموفق/حفاظ‌دار، مقادیر خام بدون برش + CI 95% بوت‌استرپ `B=1000` + پایداری رتبه‌بندی ۳ بذر مستقل $\rho_s=1.0000$): $S_{Ti}(N_s)$ با حاکمیت `RH_in=0.700 [0.609, 0.806]`، $S_{Ti}(\mathrm{Be}_{th})$ با حاکمیت `H=0.645 [0.545, 0.762]`، $S_{Ti}(\mathrm{UCC})$ با حاکمیت `u_f=0.363 [0.289, 0.453]`.
+  - تفکیک `COP_e,core = 161.3` از واحد پکیج‌شده واقع‌گرایانه (`80 Pa, 15 W` → `COP_e,sys = 38.2, eta_ex = 29.66%`) و کانالی (`150 Pa, 25 W` → `COP_e,sys = 24.0`) + ماتریس تعرفه آب/برق (`1.5–10 USD/m³`, `0.08–0.25 USD/kWh`) و مقایسه مستقیم با چیلر مرجع (`COP_vc=3.0`, `UCC_vc,tot=0.0657` در برابر `UCC_pkg=0.4333 USD/kWh`).
+- **تأیید نهایی ارکستراتور:** `scripts/05` PASS، `scripts/06` 4/4 PASS، `pytest -v tests/test_phase3_verification.py` **`11/11 PASSED`** (`35.61s`).
+
+
 

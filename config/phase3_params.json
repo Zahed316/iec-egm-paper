@@ -107,5 +107,38 @@
       "10.1016/j.energy.2017.08.053",
       "10.1016/j.ijft.2025.101292"
     ]
+  },
+  "packaged_unit_parasitic_scenarios": {
+    "verification_status": "ASSUMED_SCENARIO_BASELINE",
+    "description": "Separates bare-core aerodynamic baseline from realistic packaged-unit parasitic fan/filter/pump loads.",
+    "bare_core_baseline": {
+      "label": "Bare-Core Aerodynamic Baseline",
+      "dP_ext_Pa": 0.0,
+      "W_aux_W": 0.0,
+      "K_minor_ext_sum": 0.0
+    },
+    "realistic_packaged_unit": {
+      "label": "Realistic Packaged Unit (G4 Filter + Headers + Pump/Ctrl)",
+      "dP_ext_Pa": 80.0,
+      "W_aux_W": 15.0,
+      "K_minor_ext_sum": 0.0
+    },
+    "high_static_ducted_unit": {
+      "label": "High-Static Ducted Unit (Ductwork + Filter + Continuous Pump)",
+      "dP_ext_Pa": 150.0,
+      "W_aux_W": 25.0,
+      "K_minor_ext_sum": 0.0
+    }
+  },
+  "economic_water_energy_scenarios": {
+    "verification_status": "ASSUMED_SCENARIO_BASELINE",
+    "description": "Water-stressed/arid water tariff and electricity tariff grid plus reference vapor-compression chiller baseline (COP_vc_ref = 3.0).",
+    "tariff_water_USD_m3_grid": [1.50, 5.00, 10.00],
+    "tariff_elec_USD_kWh_grid": [0.08, 0.12, 0.25],
+    "vc_chiller_reference": {
+      "COP_vc_ref": 3.0,
+      "c_vc_USD_kW_2024": 350.0,
+      "om_vc_fraction": 0.03
+    }
   }
 }

@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .bvp_solver import BVPResult
-from .properties import DeadState, ex_stream_l, ex_stream_ma
+from .properties import DeadState, ex_stream_l, ex_stream_ma, moist_air_transport, p_v_sat, pv_pa_from_omega
 
 
 @dataclass(frozen=True)
@@ -32,6 +32,13 @@ class FourEConfig:
     tariff_elec_USD_kWh: float = 0.12
     tariff_water_USD_m3: float = 1.50
     rho_water_kg_m3: float = 997.0
+    # Packaged-unit parasitic extensions (0.0 defaults preserve bare-core aerodynamic baseline)
+    dP_ext_Pa: float = 0.0
+    W_aux_W: float = 0.0
+    K_minor_ext_sum: float = 0.0
+    # Optional reference vapor-compression chiller specific capital cost [2024 USD/kW_cool]
+    c_vc_USD_kW_2024: float = 0.0
+    om_vc_fraction: float = 0.03
 
     @property
     def crf(self) -> float:
@@ -48,28 +55,65 @@ def evaluate_four_e(res: BVPResult, A_s_stack: float, cfg: FourEConfig | None = 
     if cfg is None:
         cfg = FourEConfig()
 
-    # 1. ENERGY
-    W_fan_elec = res.W_hyd / (cfg.eta_fan * cfg.eta_motor)
-    COP_e = res.Q_cool / max(W_fan_elec, 1e-12)
+    # 1. ENERGY (bare-core vs packaged-unit system with external filter/header + pump/controller losses)
+    P_amb = float(res.P_d[0])
+    tr_in = moist_air_transport(res.T_in, res.omega_in, P_amb)
+    rho_da_in = tr_in["rho_da"]
+    Vdot_in = res.m_da_in / rho_da_in
+
+    # Optional external header/turning minor-loss pressure drop referenced to frontal/inlet velocity
+    u_ref = float(res.extra.get("u_f", res.extra.get("u_in", 0.0)))
+    dP_minor_ext = cfg.K_minor_ext_sum * 0.5 * tr_in["rho"] * (u_ref ** 2)
+    W_hyd_ext = Vdot_in * (cfg.dP_ext_Pa + dP_minor_ext)
+
+    W_fan_elec_core = res.W_hyd / (cfg.eta_fan * cfg.eta_motor)
+    COP_e_core = res.Q_cool / max(W_fan_elec_core, 1e-12)
+
+    W_fan_elec_sys = (res.W_hyd + W_hyd_ext) / (cfg.eta_fan * cfg.eta_motor) + cfg.W_aux_W
+    W_elec_sys = W_fan_elec_sys
+    COP_e_sys = res.Q_cool / max(W_elec_sys, 1e-12)
+
+    # Backward-compatible aliases equal bare-core values when dP_ext_Pa == 0, W_aux_W == 0, K_minor_ext_sum == 0
+    W_fan_elec = W_elec_sys
+    COP_e = COP_e_sys
     # Water Usage Ratio [L / kWh_cool] and [kg / kWh_cool]
     WUR_kg_kWh = (res.m_makeup * 3600.0) / max(res.Q_cool / 1000.0, 1e-12)
 
     # 2. EXERGY (Caliskan et al. 2011; Farmahini Farahani et al. 2012: ambient inlet air = dead state)
-    P_amb = float(res.P_d[0])
-    from .properties import p_v_sat, pv_pa_from_omega
-
     pv_amb, _ = pv_pa_from_omega(res.omega_in, P_amb)
     RH_amb = max(1e-4, min(0.9999, pv_amb / p_v_sat(res.T_in, sat_mode=res.sat_mode)))
     dead_amb = DeadState(T_0=res.T_in, P_0=P_amb, RH_0=RH_amb, sat_mode=res.sat_mode)
 
     ex_in_spec = ex_stream_ma(res.T_in, res.omega_in, P_amb, dead_amb)  # == 0 identically
     ex_sup_spec = ex_stream_ma(res.T_sup, res.omega_in, float(res.P_d[-1]), dead_amb)
-    ex_mu_spec = ex_stream_l(res.T_in, dead_amb)  # ambient-temperature makeup water chemical exergy
+    ex_exh_spec = ex_stream_ma(res.T_exh, res.omega_exh, float(res.P_w[0]), dead_amb)
+    ex_mu_spec = ex_stream_l(res.T_makeup, dead_amb)  # actual makeup-water temperature + chemical exergy
 
-    Ex_product = max(0.0, res.m_da_sup * (ex_sup_spec - ex_in_spec))
-    Ex_fuel = res.m_makeup * ex_mu_spec + W_fan_elec
+    Ex_in_core = res.m_da_in * ex_in_spec
+    Ex_sup_core = res.m_da_sup * ex_sup_spec
+    Ex_exh_loss = res.m_da_w * ex_exh_spec
+    Ex_mu = res.m_makeup * ex_mu_spec
+
+    # CV-Core Gouy-Stodola at ambient dead state (S_gen_local_tot is independent of T_0)
+    S_gen_core_adj = (
+        res.S_gen_local_tot - res.buck_cc_entropy_offset
+        if res.sat_mode == "buck"
+        else res.S_gen_local_tot
+    )
+    Ex_dest_core_amb = res.T_in * S_gen_core_adj
+    cv_core_exergy_bal = Ex_in_core + Ex_mu - Ex_sup_core - Ex_exh_loss
+    cv_core_exergy_rel_res_amb = abs(cv_core_exergy_bal - Ex_dest_core_amb) / max(abs(Ex_dest_core_amb), 1e-30)
+
+    # CV-System (CV-Core + Fan + Motor + external filter/pump): W_elec_sys = W_hyd + W_fan_loss
+    # Fan delivers W_hyd to overcome core pressure drops and dissipates W_fan_loss (external + motor + aux) to T_0 = T_in
     W_fan_loss = W_fan_elec - res.W_hyd
-    Ex_dest_total = res.T_in * res.S_gen_local_tot + W_fan_loss
+    Ex_dest_total = Ex_dest_core_amb + W_fan_loss
+    cv_sys_exergy_bal = Ex_in_core + Ex_mu + W_fan_elec - res.W_hyd - Ex_sup_core - Ex_exh_loss
+    cv_sys_exergy_rel_res = abs(cv_sys_exergy_bal - Ex_dest_total) / max(abs(Ex_dest_total), 1e-30)
+
+    # Functional exergy efficiency (treating exhaust stream exergy Ex_exh_loss as effluent loss)
+    Ex_product = max(0.0, res.m_da_sup * (ex_sup_spec - ex_in_spec))
+    Ex_fuel = Ex_mu + W_fan_elec
     eta_ex = Ex_product / max(Ex_fuel, 1e-12)
 
     # 3. ENVIRONMENTAL (Eq. 29: annual CO2 mitigation vs vapor-compression chiller)
@@ -94,12 +138,26 @@ def evaluate_four_e(res: BVPResult, A_s_stack: float, cfg: FourEConfig | None = 
         "eps_wb": res.eps_wb,
         "Q_cool_W": res.Q_cool,
         "W_hyd_W": res.W_hyd,
+        "W_hyd_ext_W": W_hyd_ext,
+        "W_aux_W": cfg.W_aux_W,
+        "W_fan_elec_core_W": W_fan_elec_core,
         "W_fan_elec_W": W_fan_elec,
+        "W_elec_sys_W": W_elec_sys,
+        "W_fan_loss_W": W_fan_loss,
+        "COP_e_core": COP_e_core,
         "COP_e": COP_e,
+        "COP_e_sys": COP_e_sys,
         "WUR_kg_kWh": WUR_kg_kWh,
+        "T_makeup_K": res.T_makeup,
+        "Ex_mu_W": Ex_mu,
+        "Ex_sup_core_W": Ex_sup_core,
+        "Ex_exh_loss_W": Ex_exh_loss,
+        "Ex_dest_core_amb_W": Ex_dest_core_amb,
         "Ex_product_W": Ex_product,
         "Ex_fuel_W": Ex_fuel,
         "Ex_dest_total_W": Ex_dest_total,
+        "cv_core_exergy_rel_res_amb": cv_core_exergy_rel_res_amb,
+        "cv_sys_exergy_rel_res": cv_sys_exergy_rel_res,
         "eta_ex": eta_ex,
         "Be_th": res.Be_th,
         "phi_m": res.phi_m,
@@ -109,3 +167,51 @@ def evaluate_four_e(res: BVPResult, A_s_stack: float, cfg: FourEConfig | None = 
         "C_tot_ann_USD_yr": C_tot_ann,
         "UCC_USD_kWh": UCC_USD_kWh,
     }
+
+
+def evaluate_vc_chiller_reference(
+    Q_cool_W: float,
+    cfg: FourEConfig | None = None,
+    c_vc_USD_kW: float | None = None,
+) -> dict[str, float | str]:
+    """Reference vapor-compression chiller baseline under identical cooling load & operating hours.
+
+    Clearly flagged as ASSUMED_SCENARIO_BASELINE for Tier-2 post-optimality economic/CO2 benchmarking.
+    """
+    if cfg is None:
+        cfg = FourEConfig()
+
+    Q_cool_kW = Q_cool_W / 1000.0
+    Q_cool_kWh_yr = cfg.tau_op_hr_yr * Q_cool_kW
+    W_vc_elec_W = Q_cool_W / cfg.COP_vc_ref
+    W_vc_elec_kW = W_vc_elec_W / 1000.0
+    E_vc_ann_kWh = cfg.tau_op_hr_yr * W_vc_elec_kW
+    M_CO2_vc_ann_kg_yr = E_vc_ann_kWh * cfg.EF_CO2_kg_kWh
+
+    C_elec_vc_ann_USD_yr = E_vc_ann_kWh * cfg.tariff_elec_USD_kWh
+    UCC_vc_op_USD_kWh = cfg.tariff_elec_USD_kWh / cfg.COP_vc_ref
+
+    c_vc = cfg.c_vc_USD_kW_2024 if c_vc_USD_kW is None else float(c_vc_USD_kW)
+    C_inv_vc_2024_USD = c_vc * Q_cool_kW
+    C_cap_vc_ann_USD_yr = cfg.crf * C_inv_vc_2024_USD
+    C_om_vc_ann_USD_yr = cfg.om_vc_fraction * C_inv_vc_2024_USD
+    C_tot_vc_ann_USD_yr = C_elec_vc_ann_USD_yr + C_cap_vc_ann_USD_yr + C_om_vc_ann_USD_yr
+    UCC_vc_tot_USD_kWh = C_tot_vc_ann_USD_yr / max(Q_cool_kWh_yr, 1e-12)
+
+    return {
+        "verification_status": "ASSUMED_SCENARIO_BASELINE",
+        "COP_vc_ref": cfg.COP_vc_ref,
+        "Q_cool_W": Q_cool_W,
+        "W_vc_elec_W": W_vc_elec_W,
+        "E_vc_ann_kWh": E_vc_ann_kWh,
+        "M_CO2_vc_ann_kg_yr": M_CO2_vc_ann_kg_yr,
+        "c_vc_USD_kW_2024": c_vc,
+        "C_inv_vc_2024_USD": C_inv_vc_2024_USD,
+        "C_elec_vc_ann_USD_yr": C_elec_vc_ann_USD_yr,
+        "C_cap_vc_ann_USD_yr": C_cap_vc_ann_USD_yr,
+        "C_om_vc_ann_USD_yr": C_om_vc_ann_USD_yr,
+        "C_tot_vc_ann_USD_yr": C_tot_vc_ann_USD_yr,
+        "UCC_vc_op_USD_kWh": UCC_vc_op_USD_kWh,
+        "UCC_vc_tot_USD_kWh": UCC_vc_tot_USD_kWh,
+    }
+

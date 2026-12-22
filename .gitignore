@@ -21,3 +21,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Local numerical caches
+data/.sobol_cache/
+
