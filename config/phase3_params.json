@@ -1,0 +1,111 @@
+{
+  "schema_version": "phase3_v2",
+  "description": "Central parametric configuration for Phase 3 (iec-egm-paper). Strictly separates DOI-verified physics constants from PDF-gated constants and ASSUMED_BASELINE_SENSITIVITY_SWEPT Tier-2 4E parameters.",
+  "reference_stack": {
+    "A_f_m2": 0.25,
+    "H_stack_m": 0.5,
+    "W_m": 0.5,
+    "t_w_m": 1.0e-4,
+    "k_w_W_mK": 0.2,
+    "delta_f_m": 5.0e-5,
+    "k_l_W_mK": 0.6,
+    "N_sides": 2,
+    "H_min_m": 0.0015,
+    "H_max_m": 0.012,
+    "L_min_m": 0.2,
+    "L_max_m": 1.2,
+    "r_min": 0.15,
+    "r_max": 0.70,
+    "u_f_min_m_s": 0.2,
+    "u_f_max_m_s": 4.0,
+    "P_in_Pa": 101325.0,
+    "T_0_K": 298.15,
+    "P_0_Pa": 101325.0,
+    "RH_0": 0.35,
+    "T_makeup_K": 298.15
+  },
+  "hydrodynamics": {
+    "active_mode": "baseline_fd",
+    "verified_fd_constants": {
+      "fF_Re_fd": 24.0,
+      "Nu_fd_T": 7.54,
+      "Nu_fd_H": 8.235,
+      "boundary_condition": "constant_T",
+      "source_doi": "10.1115/1.4000377"
+    },
+    "pdf_gated_developing_and_minor": {
+      "verification_status": "PENDING_PDF_VERIFICATION",
+      "C4": null,
+      "m_blend": null,
+      "K_c": 0.0,
+      "K_turn": 0.0,
+      "K_e": 0.0,
+      "required_dois": [
+        "10.1115/1.1643752",
+        "10.1002/9780470172605",
+        "10.1016/j.enbuild.2017.05.080",
+        "10.1016/j.energy.2016.02.019"
+      ]
+    }
+  },
+  "benchmark_climates": {
+    "Hot-Dry": {
+      "T_in_C": 45.0,
+      "omega_in": 0.0069,
+      "alpha_C": -0.0045157588740618385,
+      "beta_C": 0.0010310776732261068,
+      "T_dp_C": 8.52628886786988,
+      "T_wb_C": 21.861651392919182
+    },
+    "Moderate-Dry": {
+      "T_in_C": 35.0,
+      "omega_in": 0.0112,
+      "alpha_C": -0.006347762766537219,
+      "beta_C": 0.0010643594561782488,
+      "T_dp_C": 15.776984819967765,
+      "T_wb_C": 21.988704521236862
+    },
+    "Humid": {
+      "T_in_C": 34.0,
+      "omega_in": 0.0190,
+      "alpha_C": -0.025852580066696354,
+      "beta_C": 0.0018573501130315206,
+      "T_dp_C": 24.1065964626614,
+      "T_wb_C": 26.60848914516789
+    },
+    "Cool-Dry": {
+      "T_in_C": 25.0,
+      "omega_in": 0.0069,
+      "alpha_C": -0.0007338042580340774,
+      "beta_C": 0.0007703418357620791,
+      "T_dp_C": 8.52628886786988,
+      "T_wb_C": 15.320496461586016
+    }
+  },
+  "tier2_4e_baseline": {
+    "verification_status": "ASSUMED_BASELINE_SENSITIVITY_SWEPT",
+    "region": "International Baseline (2024 USD)",
+    "eta_fan": 0.65,
+    "eta_motor": 0.85,
+    "COP_vc_ref": 3.0,
+    "tau_op_hr_yr": 2000.0,
+    "EF_CO2_kg_kWh": 0.45,
+    "discount_rate_i": 0.08,
+    "lifetime_n_yr": 15,
+    "CEPCI_base_2017": 567.5,
+    "CEPCI_target_2024": 800.0,
+    "c_hx_USD_m2_base": 45.0,
+    "c_fan_USD_W_base": 0.8,
+    "c_fixed_USD_base": 150.0,
+    "om_fraction": 0.03,
+    "tariff_elec_USD_kWh": 0.12,
+    "tariff_water_USD_m3": 1.50,
+    "sensitivity_band_pct": 50.0,
+    "reference_dois": [
+      "10.1016/j.jobe.2021.103466",
+      "10.1016/j.enbuild.2012.03.024",
+      "10.1016/j.energy.2017.08.053",
+      "10.1016/j.ijft.2025.101292"
+    ]
+  }
+}

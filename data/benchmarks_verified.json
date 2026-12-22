@@ -1,0 +1,72 @@
+{
+  "schema_version": "phase3_benchmarks_v1",
+  "policy": "Red Line #2 strict gate: NEVER insert guessed or unverified experimental numbers. Each benchmark remains PENDING_PDF_TABLE until exact Table/Figure points are transcribed from the primary DOI PDF.",
+  "benchmarks": [
+    {
+      "id": "BM1",
+      "name": "Riangvilaikul & Kumar (2010)",
+      "doi": "10.1016/j.enbuild.2009.10.034",
+      "N_sides": 1,
+      "status": "PENDING_PDF_TABLE",
+      "source_table_or_fig": "Awaiting primary PDF transcription",
+      "geometry_diagnostic": {
+        "H_m": 0.005,
+        "L_m": 1.2,
+        "W_m": 0.08,
+        "r": 0.33,
+        "u_in_m_s": 2.4
+      },
+      "points": []
+    },
+    {
+      "id": "BM2",
+      "name": "Lin et al. (2016) / Pakari & Ghani (2019)",
+      "doi": "10.1016/j.enconman.2015.11.059",
+      "secondary_doi": "10.1016/j.ijrefrig.2019.01.013",
+      "N_sides": 2,
+      "status": "PENDING_PDF_TABLE",
+      "source_table_or_fig": "Awaiting primary PDF transcription",
+      "geometry_diagnostic": {
+        "H_m": 0.005,
+        "L_m": 0.6,
+        "W_m": 0.2,
+        "r": 0.40,
+        "u_in_m_s": 2.0
+      },
+      "points": []
+    },
+    {
+      "id": "BM3",
+      "name": "Xu et al. (2017) / Moshari & Heidarinejad (2017)",
+      "doi": "10.1016/j.apenergy.2017.06.095",
+      "secondary_doi": "10.1016/j.enbuild.2017.05.080",
+      "N_sides": 2,
+      "status": "PENDING_PDF_TABLE",
+      "source_table_or_fig": "Awaiting primary PDF transcription",
+      "geometry_diagnostic": {
+        "H_m": 0.004,
+        "L_m": 0.8,
+        "W_m": 0.3,
+        "r": 0.35,
+        "u_in_m_s": 1.8
+      },
+      "points": []
+    },
+    {
+      "id": "BM4",
+      "name": "Wang et al. (2019) — Mother Paper Second-Law Comparison",
+      "doi": "10.1016/j.energy.2019.01.099",
+      "N_sides": 2,
+      "status": "PENDING_PDF_TABLE",
+      "source_table_or_fig": "Awaiting primary PDF transcription (Second-Law ablation with vs without S_gen,dP runs on reference stack)",
+      "geometry_diagnostic": {
+        "H_m": 0.004,
+        "L_m": 0.8,
+        "W_m": 0.5,
+        "r": 0.40,
+        "u_in_m_s": 2.0
+      },
+      "points": []
+    }
+  ]
+}
