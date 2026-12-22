@@ -25,3 +25,16 @@ Thumbs.db
 # Local numerical caches
 data/.sobol_cache/
 
+# LaTeX build intermediates (keep .tex, .bib, .pdf, .md tracked)
+manuscript/*.aux
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.log
+manuscript/*.out
+manuscript/*.spl
+manuscript/*.toc
+manuscript/*.synctex.gz
+manuscript/*.fls
+manuscript/*.fdb_latexmk
+
+

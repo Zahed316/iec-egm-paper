@@ -103,3 +103,8 @@
 
 
 
+
+## 2026-12-22 — Phases 4–5 Completed (Bilingual Q1 *Energy* Manuscript & Submission Audit)
+- **User Decision:** Confirmed Option 1 (`elsarticle` LaTeX for Elsevier *Energy* + English Markdown mirror + Persian thesis-aligned Markdown) using audited Phase 3.8 results (`BM5_OA` open-access validation + transparent `PENDING_PDF_TABLE` gates for `BM1–BM4` after verifying the 6 user-uploaded PDFs were ScienceDirect Article Previews saved only to Google Drive `iec-egm-paper-backup/benchmark_previews_NOT_FULLTEXT/`).
+- **Key Artifacts Added:** `scripts/10_build_verified_bib.py`, `manuscript/references.bib` (`32` DOI-verified + `1` `[No DOI]`), `data/manuscript_refs_manifest.json`, `manuscript/highlights_en.tex`, `manuscript/main_en.tex`, `manuscript/main_en.pdf` (`399 KB`, zero BibTeX/LaTeX undefined refs), `manuscript/manuscript_en.md`, `manuscript/manuscript_fa.md`, `scripts/11_audit_manuscript_consistency.py`, `data/phase5_submission_audit_report.md` (`10/10 PASS`, `24/24` numeric anchors synced).
+- **Archival & Hygiene:** Copied previous handoff to `archive/HANDOFF_PHASE3_8.md`, updated `HANDOFF.md`, and added LaTeX intermediates to `.gitignore`.
