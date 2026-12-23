@@ -2,7 +2,7 @@
 %% Persian Academic Manuscript / Thesis-Aligned Paper (XeLaTeX + xepersian)
 %% Exact counterpart of manuscript/main_en.tex (Elsevier Energy)
 
-\documentclass[10.5pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 
 \usepackage[top=2.3cm,bottom=2.3cm,left=2.1cm,right=2.1cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,bm}
@@ -37,10 +37,10 @@
 \titlespacing*{\subsection}{0pt}{12pt}{5pt}
 
 %% Running header/footer
-\pagestyle{fancy}
+\pagestyle{plain}
 \fancyhf{}
 \fancyhead[R]{\scriptsize\color{slate}کمینه‌سازی آنتروپی سه‌گانه در خنک‌کننده نقطه شبنم چرخه \lr{M-Cycle}}
-\fancyhead[L]{\scriptsize\color{slate}\lr{iec-egm-paper} --- همتای فارسی مرجع}
+\fancyhead[L]{\scriptsize\color{slate}پیش‌نویس پژوهشی}
 \fancyfoot[C]{\small\color{slate}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulecol}\leaders\hrule height \headrulewidth\hfill}}
@@ -66,36 +66,12 @@
 Coupled Thermal, Diffusive, and Frictional Entropy Generation Minimization in Counter-Flow Regenerative M-Cycle Dew-Point Evaporative Coolers: Analytical KKT Conditions and Multi-Objective 4E Assessment
 \end{latin}
 \vspace{6pt}
-{\small\bfseries نام نویسنده (جایگزین شود پیش از ارسال نهایی)}\\[2pt]
-{\footnotesize\color{slate} گروه مهندسی مکانیک، دانشگاه / مؤسسه پژوهشی \quad|\quad مجله مرجع نسخه انگلیسی: \lr{\textit{Energy} (Elsevier)}}\\[6pt]
 {\color{navy}\rule{\textwidth}{0.9pt}}
 \end{center}
-
-\vspace{6pt}
-
-%% HIGHLIGHTS BOX
-\noindent\fcolorbox{teal}{boxbg}{%
-\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
-\vspace{3pt}
-{\bfseries\color{teal} نکات برجسته پژوهش (\lr{Highlights})}
-\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\topsep}{3pt}
-\item فرمول‌بندی \lr{EGM} جفت‌شده سه‌مؤلفه‌ای (حرارتی، نفوذی و اصطکاکی) برای خنک‌کننده چرخه \lr{M} جریان مخالف.
-\item استخراج تحلیلی شرایط بهینگی \lr{KKT} و حل مستقیم ۶ رژیم فعال بدون خطای بازگشت (\lr{0/81 fallback}).
-\item اثبات قضیه مجانبی شرطی $\mathrm{Be}_{th}^*=0.50$ تحت ۵ فرض صریح مدل‌سازی.
-\item بهینه‌سازی دقیق پارتوی $\varepsilon$-Constraint با افزایش \lr{+37.68\%} ابرحجم نسبت به سوبول.
-\item ارزیابی دولایه \lr{4E} و تحلیل سوبول همگرا ($N_{base}=512$) در مقایسه واحد پکیج‌شده با چیلر تراکمی مرجع.
-\end{itemize}
-\vspace{2pt}
-\end{minipage}
-}
-
-\vspace{8pt}
-
 %% ABSTRACT
 \noindent\textbf{\color{navy} چکیده:}
-خنک‌کننده‌های تبخیری غیرمستقیم نقطه شبنم چرخه بازیافتی مایسوتسنکو (\lr{M-Cycle}) با آرایش جریان مخالف، سرمایش محسوس زیر دمای حباب مرطوب را بدون مبردهای تراکمی فراهم می‌کنند؛ با این حال، مدل‌های قانون دوم که برگشت‌ناپذیری اصطکاکی ($\dot{S}_{gen,\Delta P}$) را نادیده می‌گیرند یا از بسته‌بندی نامقید استفاده می‌کنند، به‌سمت کانال‌های غیرواقعی باریک با افت فشار بالا سقوط می‌کنند. در این پژوهش، یک چارچوب کاملاً بسته سه‌مؤلفه‌ای کمینه‌سازی تولید آنتروپی شامل ترم‌های حرارتی ($\dot{S}_{gen,\Delta T}$)، نفوذی ($\dot{S}_{gen,\Delta\omega}$) و اصطکاکی موضعی ($\dot{S}_{gen,\Delta P}$) برای کانال‌های صفحه‌ای موازی در سطح پیشانی ثابت ($A_f$) و حجم هسته محدود ($V_{core}\le V_{max}$) تدوین شده است. روی مدل خطی‌شده بلوک-مثلثی ($\mathrm{Le}_f=1$)، شرایط بهینگی کاروش--کون--تاکر (\lr{KKT}) در ۶ رژیم فعال مستقل (\lr{0/81 fallback}) همراه با یک قضیه مجانبی شرطی ($\mathrm{Be}_{th}^*=0.50$ تحت ۵ فرض صریح) استخراج شده‌اند. حلگر غیرخطی حجم محدود کرانک--نیکلسون با شتاب اندرسون ایمن به بستار ماشین ($<10^{-12}$ در حالت \lr{cc}، $p_{obs,fine}=2.000$ و $\mathrm{GCI}_{fine}\le 9.55\times 10^{-6}\%$) می‌رسد و در برابر ۱۸ نقطه تجربی دسترس‌باز \lr{Liu et al. (2019)} اعتبارسنجی شده است. مقایسه \lr{Ceteris-Paribus} با الگوی دومؤلفه‌ای \lr{Wang et al. (2019)} نشان می‌دهد افزودن اصطکاک، فاصله بهینه کانال را از کران پایین \lr{1.50~mm} به بهینه‌های داخلی (\lr{1.75--8.00~mm}) منتقل می‌کند. بهینه‌سازی مقید پارتوی $\varepsilon$-Constraint ($\max\varepsilon_{dp}$ در برابر $\min N_s$) صددرصد ابر پایه سوبول را مغلوب می‌کند (\lr{+37.68\%} ابرحجم) و نقطه زانویی و مصالحه هم‌مکان را در $\varepsilon_{dp}=0.9804$، $N_s=0.000459$ و $\mathrm{Be}_{th}=0.676$ تعیین می‌کند. ارزیابی \lr{4E} لایه دوم، هسته ناب ($\mathrm{COP}_{e,\mathrm{core}}=161.3$) را از واحد پکیج‌شده واقعی ($\mathrm{COP}_{e,\mathrm{sys}}=38.2$، $\mathrm{UCC}=0.4333\;\mathrm{USD/kWh}$ در برابر $\mathrm{UCC}_{vc,\mathrm{tot}}=0.0657\;\mathrm{USD/kWh}$) تفکیک کرده و تحلیل سوبول همگرا ($N_{base}=512$، $\rho_s=1.0000$)، متغیرهای $\mathrm{RH}_{in}$، $H$ و $u_f$ را به‌عنوان محرک‌های اصلی $N_s$، $\mathrm{Be}_{th}$ و $\mathrm{UCC}$ معرفی می‌کند.
-
-\noindent\textbf{\color{navy} واژه‌های کلیدی:} سرمایش تبخیری نقطه شبنم، چرخه مایسوتسنکو، کمینه‌سازی تولید آنتروپی، شرایط بهینگی \lr{KKT}، عدد بیژن تعمیم‌یافته، ارزیابی \lr{4E}.
+آیا طرح‌های ایستای مدل خطی‌شده بار سرمایشی را در مدل غیرخطی جریان مخالف تأمین می‌کنند؟ ارزیابی چهار طرح پیشین کسری ظرفیت ۳٫۴۲ تا ۱۶٫۴۵ درصد را نشان داد. در مقایسه‌ای جداگانه با ۱۷ آزمایش فیلم ریزشی، میانگین سوگیری دمای هوای تأمین منفی ۳٫۲۲۳۴ کلوین بود. بستار عددی، تطابق تجربی و شدنی بودن طرح را جداگانه ارزیابی می‌کنیم. فقط سه برآورد ظرفیت آزمون‌های عددی را گذراندند. برابری سهم انتقال و اصطکاک فقط در تقریب درجه دوم و معکوس آن استنتاج می‌شود. در بار برابر و با فرض‌های این مطالعه، هزینهٔ طرح منتخب $0.3029$ و هزینهٔ سرمایش تراکمی $0.0657$ دلار بر کیلووات‌ساعت بود.
+\noindent\textbf{\color{navy} واژه‌های کلیدی:} سرمایش تبخیری نقطه شبنم، چرخه مایسوتسنکو، کمینه‌سازی تولید آنتروپی، شرایط بهینگی \lr{KKT}، عدد بژان تعمیم‌یافته، ارزیابی \lr{4E}.
 
 \vspace{4pt}
 \hrule
@@ -106,15 +82,15 @@ Coupled Thermal, Diffusive, and Frictional Entropy Generation Minimization in Co
 \section*{فهرست نمادهای اصلی (\lr{SI})}
 \begin{small}
 \begin{center}
-\begin{tabular}{@{}clc@{\qquad}clc@{}}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}clc@{\qquad}clc@{}}
 \toprule
 نماد & تعریف & واحد & نماد & تعریف & واحد \\
 \midrule
-$A_f, A_s$ & سطح پیشانی ثابت / سطح انتقال حرارت & $\mathrm{m^2}$ & $\mathrm{Be}_{th}$ & عدد بیژن ترموهیدرولیکی تعمیم‌یافته & $-$ \\
+$A_f, A_s$ & سطح پیشانی ثابت / سطح انتقال حرارت & $\mathrm{m^2}$ & $\mathrm{Be}_{th}$ & عدد بژان ترموهیدرولیکی تعمیم‌یافته & $-$ \\
 $C^*, N$ & نسبت ظرفیت مؤثر / \lr{NTU} مؤثر & $-$ & $c_{p,a}, c_{p,v}, c_{p,l}$ & ظرفیت‌های گرمایی ویژه مرجع & $\mathrm{J/(kg\cdot K)}$ \\
 $D_h=2H$ & قطر هیدرولیکی کانال موازی & $\mathrm{m}$ & $\dot{E}x$ & نرخ اگزرژی جریان & $\mathrm{W}$ \\
 $f_F\mathrm{Re}$ & ضریب اصطکاک فانینگ $\times$ رینولدز & $-$ & $H, L$ & فاصله صفحات / طول کانال & $\mathrm{m}$ \\
-$h_d, h_w$ & ضریب انتقال حرارت جابه‌جایی & $\mathrm{W/(m^2\cdot K)}$ & $h_m$ & ضریب انتقال جرم & $\mathrm{kg_{da}/(m^2\cdot s)}$ \\
+$\alpha_d, \alpha_w$ & ضریب انتقال حرارت جابه‌جایی & $\mathrm{W/(m^2\cdot K)}$ & $h_m$ & ضریب انتقال جرم & $\mathrm{kg_{da}/(m^2\cdot s)}$ \\
 $\mathrm{Le}_f$ & ضریب لوئیس & $-$ & $\dot{m}_{da}$ & دبی جرمی هوای خشک (ثابت) & $\mathrm{kg_{da}/s}$ \\
 $N_{ch}, N_{sides}$ & تعداد جفت‌کانال / عامل تقارن & $-$ & $N_s$ & عدد تولید آنتروپی بی‌بعد & $-$ \\
 $P_d, P_w$ & فشار کل کانال خشک / مرطوب & $\mathrm{Pa}$ & $\dot{Q}_{cool}, \dot{Q}_{req}$ & ظرفیت سرمایشی مفید / موردنیاز & $\mathrm{W}$ \\
@@ -127,7 +103,7 @@ $\varepsilon_{dp}, \varepsilon_{wb}$ & اثربخشی نقطه شبنم / حبا
 $\sigma$ & تخلخل استک $H/(H+t_w)$ & $-$ & $\phi_m$ & نسبت برگشت‌ناپذیری نفوذی & $-$ \\
 $\omega$ & نسبت رطوبت & $\mathrm{kg_v/kg_{da}}$ & $\lambda_Q, \mu_j$ & ضرایب لاگرانژ \lr{KKT} & $-$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{center}
 \end{small}
 
@@ -138,32 +114,7 @@ $\omega$ & نسبت رطوبت & $\mathrm{kg_v/kg_{da}}$ & $\lambda_Q, \mu_j$ & 
 
 سرمایش فضاهای ساختمانی سهم روبه‌رشدی از مصرف برق جهانی دارد و فشار برای جایگزینی چیلرهای تراکمی پرمصرف با سامانه‌های سرمایش محسوس کم‌کربن در اقلیم‌های گرم و خشک را افزایش داده است \cite{Sajjad2021,Caliskan2011}. خنک‌کننده‌های تبخیری غیرمستقیم بازیافتی مبتنی بر چرخه مایسوتسنکو (\lr{M-Cycle}) با آرایش جریان مخالف، با انحراف کسری از هوای خنک‌شده خشک ($r$) به کانال مرطوب مجاور، دمای هوای تأمین را به زیر دمای حباب مرطوب ($T_{wb}$) و نزدیک به نقطه شبنم ($T_{dp}$) می‌رسانند \cite{Riangvilaikul2010,Anisimov2014,Sajjad2021}.
 
-مطالعات قانون اول و تجربی گسترده‌ای توانمندی این چرخه را تثبیت کرده‌اند \cite{Riangvilaikul2010,Cui2014,Lin2016,Xu2017,Lin2018,Pakari2019,Liu2019} و مدل‌های افت فشار آرام نقش هندسه کانال را در توان فن نشان داده‌اند \cite{Ham2016,Moshari2017}. با گسترش روش کمینه‌سازی تولید آنتروپی (\lr{EGM}) بژان \cite{Bejan1996} در فرآیندهای سایکرومتریک \cite{Wepfer1979,Chengqin2002,Qureshi2003,Caliskan2011,Farahani2012}، مقاله مادر \lr{Wang et al. (2019)} \cite{Wang2019} تحلیل آنتروپی را برای مبدل \lr{M-Cycle} جریان مخالف معرفی کرد و پژوهش‌های جدیدتر آنتروپی موضعی \cite{Yang2024a}، ناپایا \cite{Yang2024b}، بهینه‌سازی چندهدفه \lr{NSGA-II} \cite{Li2025} و شاخص‌های \lr{4E} \cite{Caliskan2012,Kousar2022,Zare2025} را بررسی کرده‌اند.
-
-غربالگری ساختاریافته ۴۰۲ مقاله مرتبط در \lr{OpenAlex} و \lr{CrossRef} یک خلأ پژوهشی کامل (\lr{Virgin Gap = 0} در جستجوی عنوان و چکیده؛ بیشینه تشابه \lr{Jaccard} برابر \lr{0.333} با \cite{Yang2024a}) را در تقاطع هم‌زمان چهار مؤلفه نشان می‌دهد: (۱) \lr{EGM} سه‌مؤلفه‌ای جفت‌شده با $(T(x),P(x))$ موضعی، (۲) استخراج تحلیلی شرایط \lr{KKT} در ۶ رژیم فعال، (۳) ماتریس بی‌بعد $(N_s,\mathrm{Be}_{th},\phi_m)$، و (۴) ارزیابی دولایه \lr{4E}. جدول~\ref{tab:wang_diff} تمایز روش‌شناختی پژوهش حاضر را با مقاله مادر و مطالعات ۲۰۲۴--۲۰۲۵ نشان می‌دهد. به‌دلیل نبود متن کامل \lr{PDF} مقاله \lr{Wang et al. (2019)} و برخی مراجع پشت دیوار پرداخت، مقایسه صرفاً بر مبنای فراداده، چکیده و ساختار پارامتریک دومؤلفه‌ای مستندشده انجام شده است.
-
-\begin{table}[H]
-\centering
-\caption{تمایز روش‌شناختی پژوهش حاضر با \lr{Wang et al. (2019)} \cite{Wang2019} و مطالعات جدید ۲۰۲۴--۲۰۲۵.}
-\label{tab:wang_diff}
-\footnotesize
-\begin{tabular}{@{}p{2.9cm}p{3.4cm}p{3.9cm}p{4.8cm}@{}}
-\toprule
-معیار مقایسه & \lr{Wang et al. (2019)} \cite{Wang2019} & مطالعات ۲۰۲۴--۲۰۲۵ \cite{Yang2024a,Yang2024b,Li2025,Zare2025} & پژوهش حاضر \\
-\midrule
-مؤلفه‌های آنتروپی & حرارتی + نفوذی (پارامتریک) & موضعی/ناپایا \cite{Yang2024a,Yang2024b}؛ \lr{NSGA-II} \cite{Li2025} & سه‌مؤلفه‌ای جفت‌شده $\dot{S}_{gen,\Delta T}+\dot{S}_{gen,\Delta\omega}+\dot{S}_{gen,\Delta P}$ با $(T(x),P(x))$ موضعی \\
-بسته‌بندی استک & جعبه ثابت ابعادی ($1.2\times 1.2\times 0.32\,\mathrm{m}^3$) & هندسه‌محور / فراابتکاری & $A_f$ ثابت، $V_{core}\le V_{max}$، $N_{ch}(H)$ و $\sigma(H)$ تطبیقی \\
-بهینه‌سازی تحلیلی & توصیه‌های پارامتریک & عددی / تکاملی (فاقد \lr{KKT} بسته) & ۶ رژیم مستقل \lr{KKT} (\lr{LICQ/SOSC}) + قضیه شرطی ۱ ($\mathrm{Be}_{th}^*=0.50$) \\
-شاخص قانون دوم & عدد تولید آنتروپی & آنتروپی موضعی / پارتو & سه‌گانه $(N_s,\mathrm{Be}_{th},\phi_m)$ \\
-روش جبهه پارتو & منحنی‌های پارامتریک & \lr{NSGA-II} \cite{Li2025} & $\varepsilon$-Constraint دقیق (\lr{+37.68\%} ابرحجم نسبت به سوبول) \\
-معماری \lr{4E} & صرفاً قانون اول/دوم & اقتصادی/آبی محدود \cite{Zare2025} & دولایه: فیزیک ناب + \lr{4E} سناریومحور ($\mathrm{COP}_{e,\mathrm{sys}}$، چیلر مرجع) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-%% -------------------------------------------------------------------------
-%% SECTION 2: MATHEMATICAL MODEL
-%% -------------------------------------------------------------------------
+چکیدهٔ مقالهٔ وانگ و همکاران \cite{Wang2019} افت فشار را در شاخص ترکیبی آنتروپی لحاظ می‌کند. بررسی معادلات کامل همچنان ممکن نبوده است. کوثر و همکاران \cite{Kousar2022} آرایش‌های خنک‌کننده را با شاخص‌های چهارگانه مقایسه کردند. در این پژوهش، موازنهٔ صریح سه‌مولفه‌ای آنتروپی و شرایط تحلیلی \lr{KKT} همراه با بازآزمایی امکان‌پذیری در مدل غیرخطی، نتیجهٔ مشروط عدد بجان و مقایسهٔ چهارگانه در بار سرمایشی یکسان بررسی می‌شوند.
 \section{پیکربندی فیزیکی و مدل ریاضی}
 
 \subsection{بسته‌بندی مبدل فشرده و متغیرهای تصمیم}
@@ -171,28 +122,33 @@ $\omega$ & نسبت رطوبت & $\mathrm{kg_v/kg_{da}}$ & $\lambda_Q, \mu_j$ & 
 مبدل از صفحات تخت موازی با ضخامت $t_w=0.1\,\mathrm{mm}$ ($k_w=0.2\,\mathrm{W/(m\cdot K)}$) و فیلم آب ساکن به ضخامت $\delta_f=0.05\,\mathrm{mm}$ ($k_l=0.6\,\mathrm{W/(m\cdot K)}$) تشکیل شده است. مختصات $x=0$ ورودی کانال خشک (و خروجی مرطوب) و $x=L$ محل انشعاب کسر $r=\dot{m}_{da,w}/\dot{m}_{da,in}$ به کانال مرطوب جریان مخالف است. مطابق اصول بسته‌بندی مبدل‌های فشرده \cite{Shah2003,Bejan1996}، بهینه‌سازی روی سطح پیشانی ثابت $A_f=W H_{stack}=0.25\,\mathrm{m^2}$ و حجم محدود $V_{core}=A_f L\le V_{max}$ انجام می‌شود:
 \begin{align}
 N_{ch}(H) &= \frac{H_{stack}}{2(H + t_w)}, \qquad \sigma(H) = \frac{H}{H + t_w}, \label{eq:1} \\
-A_{c,d}(H) &= \frac{A_f}{2}\sigma(H), \qquad D_h = 2H, \qquad P_w = N_{sides} W, \label{eq:2} \\
+A_{c,d}(H) &= \frac{A_f}{2}\sigma(H), \qquad D_h = 2H, \qquad \mathcal P = N_{sides} W, \label{eq:2} \\
 A_s(H,L) &= 2N_{ch}(H)WL = \frac{A_f L}{H+t_w}, \qquad u_f = \frac{1}{2}\sigma(H)u_{in}. \label{eq:3}
 \end{align}
 
 \subsection{معادلات بقای یک‌بعدی جفت‌شده و شرایط مرزی}
 
-کلیه معادلات بر مبنای دبی جرمی هوای خشک ثابت ($\dot{m}_{da,in}=\mathrm{const}$، $\dot{m}_{da,w}=r\dot{m}_{da,in}=\mathrm{const}$) و ظرفیت‌های گرمایی مرجع ثابت $(c_{p,a}, c_{p,v}, c_{p,l}, h_{fg,0})$ در تعاریف $(h, s)$ نوشته می‌شوند تا اتحاد گیبس--دوهم تا دقت ماشین برقرار بماند. خواص انتقال $(\mu, k, D_{va}, \rho)$ از رابطه \lr{Tsilingiris (2008)} \cite{Tsilingiris2008} و فشار بخار اشباع از رابطه \lr{Buck (1981)} \cite{Buck1981} (در کنار حالت راستی‌آزمایی دقیق کلازیوس--کلاپیرون، \lr{cc}) محاسبه می‌شوند \cite{Ren2006,Lin2016,Lin2018}:
+کلیه معادلات بر مبنای دبی جرمی هوای خشک ثابت ($\dot{m}_{da,in}=\mathrm{const}$، $\dot{m}_{da,w}=r\dot{m}_{da,in}=\mathrm{const}$) و ظرفیت‌های گرمایی مرجع ثابت $(c_{p,a}, c_{p,v}, c_{p,l}, h_{fg,0})$ در تعاریف $(h, s)$ نوشته می‌شوند تا اتحاد گیبس--دوهم تا دقت ماشین برقرار بماند. خواص انتقال $(\mu, k, D_{va}, \rho)$ از رابطه \lr{Tsilingiris (2008)} \cite{Tsilingiris2008} و فشار بخار اشباع از رابطه \lr{Buck (1981)} \cite{Buck1981} (در کنار حالت راستی‌آزمایی دقیق کلازیوس--کلاپیرون، \lr{CC}) محاسبه می‌شوند \cite{Ren2006,Lin2016,Lin2018}:
 \begin{align}
 \frac{d\omega_d}{dx} &= 0, \qquad \dot{m}_{da,in}\frac{dh_d}{dx} = -q'_d(x), \label{eq:4_5} \\
 \dot{m}_{da,w}\frac{d\omega_w}{dx} &= -\dot{m}'_{evap}(x), \qquad \dot{m}_{da,w}\frac{dh_w}{dx} = -q'_{sens,w}(x) - \dot{m}'_{evap}(x)h_v(T_{film}), \label{eq:6_7}
 \end{align}
 با شارهای بین‌فازی:
 \begin{align}
-q'_d(x) &= P_w U_d \big(T_d - T_{film}\big), \qquad U_d = \left(\frac{1}{h_d} + R''_{cond}\right)^{-1}, \qquad R''_{cond} = \frac{t_w}{k_w} + \frac{\delta_f}{k_l}, \label{eq:8_9} \\
-q'_{sens,w}(x) &= P_w h_w \big(T_{film} - T_w\big), \qquad \dot{m}'_{evap}(x) = P_w h_m \big(\omega_{sat}(T_{film}, P_w) - \omega_w\big). \label{eq:10_11}
+q'_d(x) &= \mathcal P U_d \big(T_d - T_{film}\big), \qquad U_d = \left(\frac{1}{\alpha_d} + R''_{cond}\right)^{-1}, \qquad R''_{cond} = \frac{t_w}{k_w} + \frac{\delta_f}{k_l}, \label{eq:8_9} \\
+q'_{sens,w}(x) &= \mathcal P \alpha_w \big(T_{film} - T_w\big), \qquad \dot{m}'_{evap}(x) = \mathcal P h_m \big(\omega_{sat}(T_{film}, P_w) - \omega_w\big). \label{eq:10_11}
 \end{align}
 موازنه انرژی فیلم آب شامل آب جبرانی در دمای $T_{makeup}$ و شرایط مرزی دوطرفه عبارت‌اند از:
 \begin{align}
 q'_d(x) + \dot{m}'_{evap}(x) h_l(T_{makeup}) &= q'_{sens,w}(x) + \dot{m}'_{evap}(x) h_v(T_{film}), \label{eq:12} \\
-x=0: \quad T_d(0)=T_{in},\; \omega_d(0)=\omega_{in},\; P_d(0)=P_{in}; &\qquad x=L: \quad T_w(L)=T_d(L),\; \omega_w(L)=\omega_d(L),\; P_w(L)=P_d(L). \label{eq:13_14}
+x=0: &\quad T_d(0)=T_{in},\; \omega_d(0)=\omega_{in},\; P_d(0)=P_{in},\nonumber\\ x=L: & \quad T_w(L)=T_d(L),\; \omega_w(L)=\omega_d(L),\; P_w(L)=P_d(L). \label{eq:13_14}
 \end{align}
 ضریب لوئیس از رابطه \lr{Kloppers--Kr\"oger} \cite{Kloppers2005} با حفاظت تیلور مرتبه سوم در برابر تکینگی $0/0$ محاسبه و هدایت محوری دیواره با معیار مارانزانا ($M<0.01$) \cite{Maranzana2004} بررسی می‌شود. بستار ریاضی معادلات و مجهولات دقیق است ($\mathrm{DOF}=0$). در تکرارهای حلگر، پیمایش دمای مرطوب کرانک--نیکلسون به‌کار می‌رود:
+
+\begin{equation}
+y=\frac{\omega_{sat}+0.622}{\omega_w+0.622},\quad
+\mathrm{Le}_f=0.865^{0.667}\frac{y-1}{\ln y},\quad h_m=\frac{\alpha_w}{c_{p,ma}\mathrm{Le}_f}.
+\end{equation}
 \begin{equation}\label{eq:16}
 \dot{m}_{da,w} c_{p,ma}(T_w)\frac{dT_w}{dx} = -q'_{sens,w}(x) - \dot{m}'_{evap}(x) c_{p,v}\big(T_{film} - T_w\big),
 \end{equation}
@@ -200,32 +156,88 @@ x=0: \quad T_d(0)=T_{in},\; \omega_d(0)=\omega_{in},\; P_d(0)=P_{in}; &\qquad x=
 
 \subsection{هیدرودینامیک آرام دقیق فانینگ و تولید آنتروپی سه‌گانه}
 
-در رژیم آرام ($\mathrm{Re}_{D_h}\le 2300$)، حالت مبنای کاملاً توسعه‌یافته (\lr{baseline\_fd}) شامل $(f_F\mathrm{Re})_{fd}=24$، $\mathrm{Nu}_{fd}=7.54$ و $K_c=K_{turn}=K_e=0$ است \cite{Muzychka2004,Muzychka2009,Shah2003,Ham2016,Moshari2017}. افت فشار کانال خشک، افت فشار شاخه بحرانی و توان هیدرولیکی اصطکاکی عبارت‌اند از:
+در رژیم آرام ($\mathrm{Re}_{D_h}\le 2300$)، حالت مبنای کاملاً توسعه‌یافته شامل $(f_F\mathrm{Re})_{fd}=24$، $\mathrm{Nu}_{fd}=7.54$ و $K_c=K_{turn}=K_e=0$ است \cite{Muzychka2004,Muzychka2009,Shah2003,Ham2016,Moshari2017}. روابط تناسب زیر برای خواص ثابت و تغییر حجم ناچیز بر اثر تبخیرند. در انتگرال غیرخطی دبی موضعی به کار می‌رود:
 \begin{align}
 \Delta P_d &= \frac{12\mu L}{H^2}u_{in} = \frac{24\mu u_f L (H+t_w)}{H^3}, \label{eq:21} \\
 \Delta P_{branch,w} &= \Delta P_d + \Delta P_w \propto (1+r), \qquad \dot{W}_{hyd,fric} = \dot{V}_d\Delta P_d + \dot{V}_w\Delta P_w \propto (1+r^2). \label{eq:22}
 \end{align}
 نرخ‌های موضعی تولید آنتروپی حرارتی، نفوذی و اصطکاکی \cite{Bejan1996,Qureshi2003,Yang2024a} و سه‌گانه بی‌بعد قانون دوم به‌صورت زیر تعریف می‌شوند:
+
+در این روابط $e=\dot m'_{evap}$، $T_f=T_{film}$ و $T_\mu=T_{makeup}$ است. نرخ‌ها برای یک جفت کانال نوشته شده‌اند. فشار جزئی بخار از $p_{v,w}=P_w\omega_w/(R_a/R_v+\omega_w)$ به دست می‌آید.
+
 \begin{align}
-\dot{s}'_{gen,\Delta T} &= q'_d\!\left(\frac{1}{T_{film}}-\frac{1}{T_d}\right) + q'_{sens,w}\!\left(\frac{1}{T_w}-\frac{1}{T_{film}}\right), \label{eq:23} \\
-\dot{s}'_{gen,\Delta\omega} &= \dot{m}'_{evap}\!\left[R_v\ln\!\left(\frac{\omega_{sat}}{\omega_w}\cdot\frac{\omega_w+0.622}{\omega_{sat}+0.622}\right) + s_v(T_{film},p_{v,sat}) - s_l(T_{makeup}) - \frac{h_v(T_{film})-h_l(T_{makeup})}{T_{film}}\right], \label{eq:24} \\
-\dot{s}'_{gen,\Delta P} &= \frac{\dot{m}_{da,in}}{\rho_d T_d}\left|\frac{dP_d}{dx}\right| + \frac{\dot{m}_{da,w}}{\rho_w T_w}\left|\frac{dP_w}{dx}\right|, \label{eq:25} \\
-N_s &= \frac{\dot{S}_{gen,tot}}{\dot{m}_{da,in} c_{p,a}}, \qquad \mathrm{Be}_{th} = \frac{\dot{S}_{gen,\Delta T}+\dot{S}_{gen,\Delta\omega}}{\dot{S}_{gen,tot}}, \qquad \phi_m = \frac{\dot{S}_{gen,\Delta\omega}}{\dot{S}_{gen,\Delta T}+\dot{S}_{gen,\Delta\omega}}. \label{eq:26}
+\dot s'_T &= q'_d(1/T_f-1/T_d) \nonumber\\
+ &+ q'_{sens,w}(1/T_w-1/T_f) \nonumber\\
+ &+e c_{p,v}[\ln(T_w/T_f)+(T_f-T_w)/T_w] \nonumber\\
+ &+e[s_l(T_f)-s_l(T_\mu)] \nonumber\\
+ &-e[h_l(T_f)-h_l(T_\mu)]/T_f,\label{eq:23}\\
+\dot s'_m &=e R_v\ln[p_{sat}(T_f)/p_{v,w}],\label{eq:24}\\
+\dot s'_P &=\sum_{j=d,w}\dot m_{da,j}(R_a+\omega_j R_v)|P'_j|/P_j.\label{eq:25}
 \end{align}
-بستار اگزرژی روی دو حجم کنترل مستقل با حالت مرده هوای ورودی محیط $(T_{in}, P_{in}, \mathrm{RH}_{in})$ \cite{Caliskan2011,Farahani2012,Wepfer1979} و دمای واقعی $T_{makeup}$ بسته می‌شود: در حجم کنترل هسته (\lr{CV-Core})، هیچ ترم $+\dot{W}_{hyd}$ تکراری روی اگزرژی جریان اضافه نمی‌شود ($\dot{E}x_{dest,\mathrm{core}} = \dot{E}x_{in}+\dot{E}x_{makeup}-\dot{E}x_{sup}-\dot{E}x_{exh} = T_0\dot{S}_{gen,tot}$)، و در حجم کنترل سامانه (\lr{CV-System}) کار الکتریکی فن و موتور و تلفات پارازیتیک خارجی ($\Delta P_{ext}, \dot{W}_{aux}$) وارد می‌شوند.
+\begin{align}
+S_i &=\int_0^L \dot s'_i dx,\quad S=S_T+S_m+S_P,\nonumber\\
+N_s&=S/(\dot m_{da,in}c_{p,a}),\quad
+\phi_m=S_m/(S_T+S_m),\nonumber\\
+\mathrm{Be}_{th}&=(S_T+S_m)/S,\label{eq:26}\\
+S_{adj}&=S-\int_0^L eR_v\ln\frac{p_{Buck}(T_f)}{p_{CC}(T_f)}dx.\label{eq:27}
+\end{align}
 
-%% -------------------------------------------------------------------------
-%% SECTION 3: KKT
-%% -------------------------------------------------------------------------
-\section{استخراج تحلیلی شرایط بهینگی \lr{KKT} و قضیه شرطی عدد بیژن}
+هدف از مجموع محلی خام استفاده می‌کند. تصحیح فشار اشباع با مرجع کلازیوس و کلاپیرون فقط برای آزمون بستار است. در حالت مردهٔ ورودی محیط، تخریب اگزرژی هسته برابر اختلاف اگزرژی هوای ورودی و آب جبرانی با هوای محصول و تخلیه است. اگزرژی فشار در جریان‌ها لحاظ می‌شود و مقدار تصحیح‌شده برابر $T_{in}S_{adj}$ است.
+\section{مدل تحلیلی طراحی}
+تقریب $\omega_{sat}\simeq\alpha_\omega+\beta_\omega T_f$ برای هر اقلیم به کار می‌رود. مدل خطی خواص را در $T_{ref}=(T_{in}+T_{dp,l})/2$ و مدل غیرخطی دبی جرمی را با چگالی ورودی محاسبه می‌کند. در $C=1$ داریم $E=N/(1+N)$.
 
-خطی‌سازی اشباع $\omega_{sat}(T_{film})\approx\alpha_\omega+\beta_\omega T_{film}$ در ۴ اقلیم دارای پسماند حباب مرطوب $\le 1.06\times 10^{-9}$ است. با فرض $\mathrm{Le}_f=1$، اثربخشی بازیافتی نقطه شبنم به‌صورت $\varepsilon_{dp}(C^*,N)=\frac{\psi_{diff}C^*\varepsilon}{1-\psi_{sens}C^*\varepsilon}$ با رفع تکینگی $C^*=1$ (دقت $<10^{-10}$) به‌دست می‌آید و انتگرال بسته اونسگر--بیژن برای $\dot{S}_{gen,trans}^*$ تا دقت $1.56\times 10^{-13}$ با کوادراتور گوس--لژاندر ۱۶$\times$۶۴ تأیید شده است.
+\begin{align}
+c&=c_{p,a}+\omega_{in}c_{p,v},\quad c_s=c+h_{fg,0}\beta_\omega,\nonumber\\
+\psi&=c/c_s,\quad C=r/\psi,\quad
+T_{dp,l}=(\omega_{in}-\alpha_\omega)/\beta_\omega,\nonumber\\
+U^{-1}&=R''_{cond}+2H(1+\psi)/(\mathrm{Nu}\,k),\nonumber\\
+N&=UL/[r\rho_{da}c_s u_f(H+t_w)],\nonumber\\
+E&=\frac{1-\exp[-(1-C)N]}{1-C\exp[-(1-C)N]},\quad C\ne1,\nonumber\\
+D&=1-\psi CE,\quad \varepsilon_{dp,l}=(1-\psi)CE/D,\nonumber\\
+\Phi&=\frac{(1-\psi)^2 CE[2-(1+C)E]}{2D^2},\nonumber\\
+F&=\rho_{da} A_f c u_f \left(\frac{T_{in}-T_{dp,l}}{T_{ref}}\right)^2\Phi\nonumber\\
+&+\frac{24\mu A_f u_f^2 L(H+t_w)(1+r^2)}{T_{ref}H^3}.\label{eq:K17}
+\end{align}
+\begin{align}
+g_Q&=\dot Q_{req}-(1-r)\rho_{da}A_f u_f c\nonumber\\
+&\quad\times (T_{in}-T_{dp,l})\varepsilon_{dp,l},\nonumber\\
+g_P&=(1+r)\Delta P_d-\Delta P_{max},\nonumber\\
+g_R&=4\rho u_f(H+t_w)/\mu-2300,\nonumber\\
+0&=\nabla F+\sum_i\lambda_i\nabla g_i,\nonumber\\
+g_i&\le0,\quad\lambda_i\ge0,\quad \lambda_i g_i=0.
+\end{align}
 
-کمینه‌سازی $\dot{S}_{gen,tot}^*$ تحت قیود بار سرمایشی ($g_Q\le 0$)، حجم هسته ($g_L\le 0$)، افت فشار ($g_P\le 0$) و گذار آرام ($g_{\mathrm{Re}}\le 0$) با شمارش کامل مجموعه‌های فعال تا اندازه ۴ و بررسی \lr{LICQ} و \lr{SOSC} در ۶ رژیم جدول~\ref{tab:kkt_regimes} حل می‌شود (\lr{0/81 SLSQP fallback}).
+در برازش کمترین مربعات از نقطه شبنم ورودی تا میانگین دمای ورودی و حباب مرطوب، $t_{in}$ بر حسب سلسیوس و $\beta_\omega$ بر حسب معکوس کلوین است. برای دمای مطلق از $\alpha_\omega=\alpha_C-273.15\beta_\omega$ استفاده می‌شود. فشار ورودی ۱۰۱۳۲۵ پاسکال و دمای آب جبرانی ۲۹۸٫۱۵ کلوین است.
 
+\begin{latin}
+
+\begin{center}\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Climate & $t_{in}$ & $10^3\omega_{in}$ & $10^3\alpha_C$ & $10^3\beta_\omega$\\
+\midrule
+Hot-Dry & 45 & 6.9 & -4.51576 & 1.03108\\
+Moderate-Dry & 35 & 11.2 & -6.34776 & 1.06436\\
+Humid & 34 & 19.0 & -25.85258 & 1.85735\\
+Cool-Dry & 25 & 6.9 & -0.73380 & 0.77034\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{latin}
+
+\begin{align}
+a&=2(1+\psi)/(\mathrm{Nu}\,k),\quad C_r=1/\psi,\nonumber\\
+\nabla\ln N&=\left(-aU-\frac{1}{H+t_w},\frac1L,-\frac1r,-\frac1{u_f}\right),\nonumber\\
+z&=\exp[-(1-C)N],\quad E_N=\frac{(1-C)^2 z}{(1-Cz)^2},\nonumber\\
+E_C&=\frac{z[1-z-(1-C)N]}{(1-Cz)^2},\quad C\ne1,\nonumber\\
+d\varepsilon_{dp,l}&=\frac{1-\psi}{D^2}(C E_N dN+(E+C E_C)dC).
+\end{align}
+زیرنویس‌های $E$ مشتق جزئی را نشان می‌دهند. در $C=1$، $E_N=(1+N)^{-2}$ و $E_C=-N^2/[2(1+N)^2]$ است. مشتق لگاریتمی اصطکاک نسبت به فاصله برابر $1/(H+t_w)-3/H$ است. در حالت متعادل، ضریب انتقال دقیقاً $(1-\psi)^2 N/[1+(1-\psi)N]^2$ است. تقریب درجه دوم به شرط $(1-\psi)N\gg1$ نیاز دارد تا $\Phi\sim1/N$ و $N\propto H^{-2}$ برقرار باشند.
+
+کران‌ها برای فاصلهٔ صفحات ۱٫۵ تا ۱۲ میلی‌متر، طول ۰٫۲ تا ۱٫۲ متر، نسبت انشعاب ۰٫۱۵ تا ۰٫۷۰ و سرعت پیشانی ۰٫۲ تا ۴ متر بر ثانیه‌اند. سقف افت فشار ۳۰۰ پاسکال است. شش حالت زیر نمونه‌هایی از مجموعه‌های فعال‌اند. استقلال خطی گرادیان‌های فعال و شرط کافی مرتبهٔ دوم برای تفسیر جواب بررسی می‌شوند.
 \begin{table}[H]
 \centering
-\caption{طبقه‌بندی ۶ رژیم فعال مستقل \lr{KKT} راستی‌آزمایی‌شده با \lr{LICQ} و \lr{SOSC}.}
+\caption{شش مجموعهٔ فعال نمونه در مدل خطی.}
 \label{tab:kkt_regimes}
 \footnotesize
 \begin{tabular}{@{}cll@{}}
@@ -242,238 +254,105 @@ VI & $\{g_Q=0, g_L=0, H=H_{min}\}$ & فعال بودن کران پایین فا�
 \end{tabular}
 \end{table}
 
-\begin{theorem}[عدد بیژن بهینه مجانبی شرطی سطح ۲]\label{thm:bejan}
-تحت ۵ فرض صریح: (۱) جریان آرام کاملاً توسعه‌یافته ($f_F\mathrm{Re}=24$, $\mathrm{Nu}_{fd}=7.54$)، (۲) دیواره نازک و مقاومت رسانشی ناچیز ($t_w\ll H, R''_{cond}\ll h_d^{-1}$)، (۳) حد متعادل و \lr{NTU} بالا ($C^*=1, N\gg 1$)، (۴) خطی‌سازی اشباع، و (۵) غیرفعال بودن قیدهای $\Delta P_{max}, \mathrm{Re}_{max}$ و کران‌های $H$، تابع هدف به $\mathcal{A}H^2 + \mathcal{B}H^{-2}$ کاهش یافته و بهینه منحصربه‌فرد برابر است با:
+\begin{theorem}[عدد بژان بهینه مجانبی شرطی سطح ۲]\label{thm:bejan}
+تحت ۵ فرض صریح: (۱) جریان آرام کاملاً توسعه‌یافته ($f_F\mathrm{Re}=24$, $\mathrm{Nu}_{fd}=7.54$)، (۲) دیواره نازک و مقاومت رسانشی ناچیز ($t_w\ll H, R''_{cond}\ll \alpha_d^{-1}$)، (۳) حد متعادل و \lr{NTU} بالا ($C=1, (1-\psi)N\gg 1$)، (۴) خطی‌سازی اشباع، و (۵) ثابت بودن $r$ و غیرفعال بودن قید بار و قیدهای $\Delta P_{max}, \mathrm{Re}_{max}$ و کران‌های $H$، تابع هدف به $\mathcal{A}H^2 + \mathcal{B}H^{-2}$ کاهش یافته و بهینه منحصربه‌فرد برابر است با:
 \begin{equation}\label{eq:K20_21}
 H^* = \left(\frac{\mathcal{B}}{\mathcal{A}}\right)^{1/4}, \qquad \mathrm{Be}_{th}^* = \frac{\mathcal{A}(H^*)^2}{\mathcal{A}(H^*)^2+\mathcal{B}(H^*)^{-2}} = \frac{1}{2} = 0.50.
 \end{equation}
 \end{theorem}
 
-این قضیه منحصراً یک نتیجه مجانبی شرطی سطح ۲ است و نه یک قانون عمومی؛ در حلگر غیرخطی \lr{BVP}، مقاومت محدود دیواره، انحنای \lr{Buck} و قیود فعال، مقدار $\mathrm{Be}_{th}^*$ را به‌صورت فیزیکی به بازه \lr{0.501--0.879} منتقل می‌کنند.
+با ثابت گرفتن $r,L,u_f$ و مثبت بودن ضرایب، مشتق اول $2\mathcal A H-2\mathcal B H^{-3}$ و مشتق دوم مثبت است. برای توان‌های $p$ و $-q$ سهم انتقال $q/(p+q)$ می‌شود. سهم برابر ناشی از برابری قدر مطلق توان‌ها و سازگار با کمینه‌سازی کلاسیک آنتروپی است \cite{Bejan1996}. قید بار فعال می‌تواند فرض ثابت بودن سایر متغیرها را نقض کند.
+\section{آزمون عددی و شواهد تجربی}
+حل حجم محدود با گام کرنک و نیکلسون برای دمای مرطوب، تصحیح نهایی آنتالپی و انتگرال‌گیری چهار نقطه‌ای گاوس انجام می‌شود. بازآزمایی ۱۲۰ سلولی مستلزم همگرایی بدون محدودسازی، پنج پسماند موضعی زیر $10^{-8}$ و پسماند تصحیح‌شدهٔ آنتروپی و اگزرژی زیر $10^{-11}$ است.
+\begin{latin}
 
-%% -------------------------------------------------------------------------
-%% SECTION 4: NUMERICAL & VALIDATION
-%% -------------------------------------------------------------------------
-\section{روش عددی، راستی‌آزمایی و اعتبارسنجی تجربی دسترس‌باز}
-
-حلگر غیرخطی \lr{FVM} با \lr{n\_cells=120}، تلورانس $10^{-13}$ و شتاب اندرسون ایمن حتی در $r=0.15$ طی ۱۴ تا ۱۵ تکرار همگرا می‌شود. پس از پروجکشن نهایی آنتالپی، هر ۵ پسماند محلی گسسته کوچکتر از $10^{-10}$ و در تمام بهینه‌ها، پارتو و سوبول، \lr{guards\_active = False} است. در حالت \lr{cc}، پسماند آنتروپی $\le 5.91\times 10^{-13}$ (بستار دوحجم‌کنترلی اگزرژی: \lr{6.17e-14} و \lr{6.05e-14}) و در حالت \lr{Buck} پسماند خام ($1.31\times 10^{-3}$ تا $2.07\times 10^{-3}$) پس از تعدیل اختلاف ترمودینامیکی اشباع به $\le 5.08\times 10^{-13}$ می‌رسد. جدول~\ref{tab:gci} مرتبه دوم دقیق برون‌یابی ریچاردسون ($p_{obs,fine}=2.000$) و شاخص $\mathrm{GCI}_{fine}\le 9.55\times 10^{-6}\%$ را نشان می‌دهد.
-
-\begin{table}[H]
-\centering
-\caption{برون‌یابی ریچاردسون و شاخص همگرایی شبکه (\lr{GCI}) برای $N\in\{50,100,200,400\}$.}
-\label{tab:gci}
-\footnotesize
-\begin{tabular}{@{}lcccc@{}}
+\begin{center}\small
+\begin{tabular}{lrrr}
 \toprule
-متغیر خروجی & $N=50$ & $N=400$ & مرتبه مشاهده‌شده $p_{obs,fine}$ & $\mathrm{GCI}_{fine}$ (\%) \\
+Climate & Required W & Delivered W & Deficit (\%) \\
 \midrule
-$T_{sup}$ [\lr{K}] & \lr{294.495886} & \lr{294.495951} & \lr{2.000} & \lr{0.00000} \\
-$\varepsilon_{dp}$ [-] & \lr{0.710240} & \lr{0.710237} & \lr{2.000} & \lr{0.00001} \\
-$\Delta P_{branch,w}$ [\lr{Pa}] & \lr{36.024854} & \lr{36.024795} & \lr{2.000} & \lr{0.00000} \\
-$\dot{S}_{gen,tot}$ [\lr{W/K}] & \lr{0.329687} & \lr{0.329688} & \lr{2.000} & \lr{0.00000} \\
+Hot--dry$^\dagger$ &1800&1641.38&8.81\\
+Moderate--dry&1500&1448.75&3.42\\
+Humid&800&668.36&16.45\\
+Cool--dry&1100&1062.05&3.45\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{center}
 
-به‌دلیل نبود جداول متن‌کامل \lr{PDF} برای بنچمارک‌های کلاسیک \lr{BM1--BM4} \cite{Riangvilaikul2010,Lin2016,Pakari2019,Xu2017,Moshari2017,Wang2019}، این موارد صادقانه با وضعیت \lr{PENDING\_PDF\_TABLE} نگهداری می‌شوند و به‌عنوان اعتبارسنجی تجربی تکمیل‌شده گزارش نمی‌شوند. اعتبارسنجی تجربی واقعی روی ۱۸ نقطه دسترس‌باز نمونه \lr{BM5\_OA} از \lr{Liu et al. (2019)} \cite{Liu2019} انجام شده است (جدول~\ref{tab:bm5}).
+\end{latin}
+طرح گرم و خشک در بازاجرای ۱۲۰ سلولی از آستانهٔ پسماند محلی $10^{-8}$ نیز گذشت و ظرفیت گزارش‌شدهٔ آن موقت است. از ۱۷ طرح پیشین دو طرح همین آزمون را رد کردند. پس از حذف آن‌ها و نرمال‌سازی مجدد، انتخاب هر دو معیار فاصلهٔ نرمال و فاصله از وتر از ردیف ۱۴ به ۱۰ تغییر کرد. بنابراین تعیین قطعی نقطهٔ زانو موجه نیست.
 
-\begin{table}[H]
+\begin{figure}[tbp]
+\centering\includegraphics[width=.60\linewidth]{../figures/capacity.pdf}
+\caption{کسری ظرفیت طرح‌های تحلیلی. ستون نارنجی آزمون عددی را نگذرانده است.}\end{figure}
+\begin{figure}[tbp]
+\centering\includegraphics[width=.60\linewidth]{../figures/liu_errors.pdf}
+\caption{خطای دمای تأمین برای اندازه‌گیری‌های پایای لیو و همکاران.}\end{figure}
+\begin{figure}[tbp]
+\centering\includegraphics[width=.60\linewidth]{../figures/residuals.pdf}
+\caption{پسماند موضعی پس از تصحیح آنتالپی. خط‌چین آستانهٔ رد را نشان می‌دهد.}\end{figure}
+\begin{figure}[tbp]
+\centering\includegraphics[width=.60\linewidth]{../figures/closure.pdf}
+\caption{پسماند خام و تصحیح‌شدهٔ بستار آنتروپی برای طرح‌های اولیه.}\end{figure}
+\begin{figure}[tbp]
+\centering\includegraphics[width=.60\linewidth]{../figures/archive_front.pdf}
+\caption{بازآزمایی طرح‌های پیشین. نقاط نارنجی از ارزیابی نهایی حذف شدند.}\end{figure}
+
+علامت خنجر نشان‌دهندهٔ رد عددی است. مقایسهٔ صرفه‌جویی آنتروپی در بار برابر برای این طرح‌ها معتبر نیست. اهداف غیرخطی بیشینه‌سازی اثربخشی نقطه شبنم و کمینه‌سازی $N_s$ هستند. همهٔ نقاط پیشین بیرون دامنهٔ نمونه‌برداری شاهد بودند. بهبود ابرحجم تا مقایسهٔ مستقل در دامنهٔ مشترک قابل استناد نیست.
+
+در ۱۷ حالت پایای جدول دوم لیو و همکاران \cite{Liu2019} دمای پیش‌بینی‌شده کمتر از دمای اندازه‌گیری بود. خطای مطلق میانگین و ریشهٔ میانگین مربعات خطا به ترتیب $3.2234$ و $3.4954$ کلوین بود. مشاهدهٔ قطع پمپ گذراست. صفحات موج‌دار و گردش آب با مدل تفاوت دارند. این مقایسه افت فشار و هندسهٔ بهینه را اعتبارسنجی نمی‌کند.
+
+با حذف نوبتی هر آزمون پایا، دامنهٔ میانگین قدر مطلق خطا $3.0265$ تا $3.3680$ کلوین است. برای ۱۵ طرح پذیرفته‌شده، جایگزینی آنتروپی تصحیح‌شده به جای هدف خام انتخاب را تغییر نمی‌دهد. مختصات طرح منتخب $H=1.8213$ میلی‌متر، $L=0.70593$ متر، $r=0.29303$ و $u_f=0.40893$ متر بر ثانیه است. این آزمون بهینگی سراسری را اثبات نمی‌کند.
+\section{انرژی، اگزرژی، انتشار و هزینه}
+در آرایش مجزا توان هر مسیر جداگانه تأمین می‌شود. فن مشترک با دمپر کل هوا را به فشار مسیر بحرانی می‌رساند. گرمای فن به مدل حرارتی بازخورد ندارد.
+
+\begin{align}
+W_b&=\sum_{j=d,w}\int_0^L\dot V_j|P'_j|dx,\nonumber\\
+W_c&=\dot V_{in}\Delta P_{branch,w},\nonumber\\
+W_{el}&=\frac{W_h+\dot V_{in}\Delta P_{ext}}{\eta_f\eta_m}+W_{aux},\label{eq:28}\\
+\mathrm{COP}_{sys}&=\dot Q_{cool}/W_{el},\quad W_h\in\{W_b,W_c\},\nonumber\\
+\mathrm{UCC}&=\frac{(\mathrm{CRF}+f_{OM})I+p_e E+p_w V}{\tau \dot Q_{req}}.
+\end{align}
+
+سرمایهٔ نصب $I$، برق و آب سالانه $E,V$ و تعرفه‌ها $p_e,p_w$ هستند. مخرج از توان لازم بر حسب کیلووات و ساعات کار تشکیل شده است. ظرفیت اضافه اعتبار مالی ندارد. انتشار اجتناب‌شده حاصل ضرب اختلاف برق سالانه در ضریب شبکه است. با فرض اتلاف بیرونی در دمای محیط، $W_{el}-W_b$ به تخریب اگزرژی هسته افزوده می‌شود.
+
+\begin{figure*}[t]
 \centering
-\caption{اعتبارسنجی تجربی دسترس‌باز در برابر \lr{Liu et al. (2019)} \cite{Liu2019} (\lr{BM5\_OA}).}
-\label{tab:bm5}
-\footnotesize
-\begin{tabular}{@{}lcc@{}}
-\toprule
-شاخص مقایسه & جدول ۲ (۱۷ آزمایش فیلم ریزشی) & جدول ۳ (\lr{Test 8}، پمپ خاموش) \\
-\midrule
-شرایط ورودی $T_{in}/\mathrm{RH}_{in}$ & \lr{25.4--38.8}$^\circ$\lr{C} / \lr{15.9--34.6\%} & \lr{38.6}$^\circ$\lr{C} / \lr{17.0\%} \\
-دمای خروجی $T_{sup}$ (تجربی / مدل) & \lr{MAE = 3.22} (\lr{Bias = -3.22}$^\circ$\lr{C}) & \lr{17.8} / \lr{16.57} (خطای \lr{1.23}$^\circ$\lr{C} / \lr{6.89\%}) \\
-\lr{RMSE} دمای خروجی [$^\circ$\lr{C}] & \lr{3.50} & \lr{1.23} \\
-اثربخشی حباب مرطوب $\varepsilon_{wb}$ & \lr{MAE = 0.202} & \lr{1.14} / \lr{1.197} (خطای \lr{4.98\%}) \\
-ظرفیت سرمایشی $\dot{Q}_{cool}$ [\lr{W}] & \lr{MAE = 946} (\lr{Bias = +940}) & \lr{10829} / \lr{10688} (خطای \lr{1.30\%}) \\
-حساسیت به ضخامت دیواره ($t_w\in[0.2,1.0]\,\mathrm{mm}$) & --- & $<0.0005^\circ$\lr{C} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=.94\textwidth]{../figures/service.pdf}
 
-%% -------------------------------------------------------------------------
-%% SECTION 5: RESULTS
-%% -------------------------------------------------------------------------
-\section{نتایج و بحث}
+\caption{مقایسهٔ طرح‌های غیرخطی ثابت در بار مفید برابر. خطوط عمودی هزینهٔ سرمایش تراکمی و تعرفهٔ فرضی برق را نشان می‌دهند.}
+\end{figure*}
+برای طرح‌های غیرخطی ثابت پذیرفته‌شده، با ۲۰۰۰ ساعت کار سالانه، برق ۰٫۱۲ دلار بر کیلووات‌ساعت، آب ۱٫۵۰ دلار بر متر مکعب، عمر ۱۵ سال و سرمایهٔ مبنا، هزینهٔ سرمایش با فن مجزا در اقلیم‌های معتدل خشک، مرطوب و خنک خشک به ترتیب $0.3630$، $0.5181$ و $0.4810$ دلار بر کیلووات‌ساعت است. هزینهٔ تراکمی $0.0657$ و تعرفهٔ سربه‌سر برق به ترتیب $1.083$، $1.668$ و $1.500$ دلار بر کیلووات‌ساعت است. در هر ۴۸۶ سناریوی پذیرفته‌شده هزینه بالاتر از تراکمی بود. طرح گرم خشک آزمون بستار تصحیح‌شده را نگذرانده است. این اعداد سناریویی برای تعیین قیمت بازار یا بهینهٔ جدید کافی نیستند.
 
-شکل~\ref{fig:axial} توزیع محوری دما، نسبت رطوبت و نرخ‌های موضعی تولید آنتروپی سه‌گانه را در طول کانال نشان می‌دهد. جدول~\ref{tab:ablation} و شکل~\ref{fig:ablation} مقایسه \lr{Ceteris-Paribus} مدل دومؤلفه‌ای (فاقد اصطکاک) را با مدل سه‌مؤلفه‌ای جفت‌شده ارائه می‌کنند: در نبود اصطکاک، بهینه در همه سناریوها به کران پایین \lr{1.50~mm} سقوط می‌کند؛ اما افزودن $\dot{S}_{gen,\Delta P}$ بهینه‌های داخلی \lr{1.75--8.00~mm} ایجاد کرده و افت فشار را \lr{26.8\%--96.6\%} (در سرعت ثابت) و \lr{55.5\%} (در بار ثابت \lr{1500~W}) کاهش می‌دهد.
+فرض‌های مقایسه شامل افت خارجی ۸۰ پاسکال، بار کمکی ۱۵ وات، بازده فن و موتور ۰٫۶۵ و ۰٫۸۵، ضریب عملکرد تراکمی ۳ و ضریب انتشار شبکه ۰٫۴۵ کیلوگرم بر کیلووات‌ساعت است. در حالت معتدل خشک توان فن‌های مجزا با تجهیزات جانبی $36.73$ وات و کاهش انتشار سالانه $416.95$ کیلوگرم دی‌اکسید کربن است. توان سامانه با فن مشترک $38.05$ وات است. صرفه‌جویی برق برای جبران اختلاف سرمایه کافی نیست. شبکهٔ سناریوها سه تعرفهٔ برق ۰٫۰۸، ۰٫۱۲ و ۰٫۲۵ دلار بر کیلووات‌ساعت، آب ۱٫۵، ۵ و ۱۰ دلار بر متر مکعب، عمر ۱۰، ۱۵ و ۲۰ سال و ضرایب سرمایهٔ خنک‌کننده ۰٫۵، ۱ و ۱٫۵ را ترکیب می‌کند.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\textwidth]{../figures/fig1_bvp_axial_profiles.pdf}
-\caption{پروفیل‌های محوری دما، نسبت رطوبت و تولید آنتروپی موضعی سه‌گانه در حلگر غیرخطی \lr{FVM BVP}.}
-\label{fig:axial}
-\end{figure}
 
-\begin{table}[H]
-\centering
-\caption{مقایسه \lr{Ceteris-Paribus} مدل دومؤلفه‌ای (\lr{Wang et al. 2019}) با مدل سه‌مؤلفه‌ای جفت‌شده.}
-\label{tab:ablation}
-\footnotesize
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-سناریو (اقلیم / قید) & $H^*_{\text{2-term}}$ [\lr{mm}] & $\Delta P_{\text{2-term}}$ [\lr{Pa}] & $H^*_{\text{3-term}}$ [\lr{mm}] & $\Delta P_{\text{3-term}}$ [\lr{Pa}] & $\mathrm{Be}_{th}^*$ & $\phi_m^*$ \\
-\midrule
-سرعت ثابت $u_f=1.2\,\mathrm{m/s}$ --- \lr{Hot-Dry} & \lr{1.50} & \lr{247.6} & \lr{1.75} & \lr{181.3} & \lr{0.792} & \lr{0.134} \\
-سرعت ثابت $u_f=1.2\,\mathrm{m/s}$ --- \lr{Moderate-Dry} & \lr{1.50} & \lr{256.0} & \lr{2.50} & \lr{91.1} & \lr{0.744} & \lr{0.147} \\
-سرعت ثابت $u_f=1.2\,\mathrm{m/s}$ --- \lr{Humid} & \lr{1.50} & \lr{261.5} & \lr{8.00} & \lr{9.0} & \lr{0.929} & \lr{0.275} \\
-سرعت ثابت $u_f=1.2\,\mathrm{m/s}$ --- \lr{Cool-Dry} & \lr{1.50} & \lr{259.9} & \lr{2.75} & \lr{75.7} & \lr{0.681} & \lr{0.213} \\
-بار ثابت $\dot{Q}_{cool}=1500\,\mathrm{W}$ --- \lr{Moderate-Dry} & \lr{1.50} & \lr{91.9} & \lr{2.25} & \lr{40.9} & \lr{0.828} & \lr{0.135} \\
-\bottomrule
-\end{tabular}
-\end{table}
+بازده اگزرژی عملکردی از تقسیم افزایش مثبت اگزرژی محصول بر مجموع اگزرژی آب جبرانی و برق به دست می‌آید. این بازده در سه حالت مرجع با فن مجزا به ترتیب $27.56$، $17.09$ و $23.36$ درصد است. اگزرژی تخلیه در موازنه لحاظ می‌شود. نرخ تنزیل ۸ درصد، نگهداری سالانه ۳ درصد سرمایه و قیمت تجهیز تراکمی ۳۵۰ دلار بر کیلووات فرض شده است. سرمایهٔ فرضی خنک‌کننده بر حسب دلار برابر $(45 A_s+0.8 W_{el}+150)(800/567.5)$ است. سطح بر حسب متر مربع و توان بر حسب وات است. نسبت شاخص و قیمت‌ها برای تحلیل سناریو هستند و برای سرمایه‌گذاری باید مستقل قیمت‌گیری شوند.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\textwidth]{../figures/fig2_wang2019_vs_coupled_egm.pdf}
-\caption{مقایسه \lr{Ceteris-Paribus} چشم‌انداز تابع هدف دومؤلفه‌ای و سه‌مؤلفه‌ای برحسب فاصله کانال $H$.}
-\label{fig:ablation}
-\end{figure}
+برای ۱۵ طرح پذیرفته‌شده در اقلیم معتدل خشک، حساب‌های سالانهٔ پیشین را جداگانه با بار مفید ۱٫۵ کیلووات بازسنجی کردیم. ضریب عملکرد سامانه از $36.45$ تا $41.48$، بازده اگزرژی عملکردی از $27.54$ تا $30.02$ درصد، کاهش انتشار از $412.85$ تا $417.36$ کیلوگرم در سال و هزینه از $0.2824$ تا $0.4572$ دلار بر کیلووات‌ساعت بود. طرح منتخب با معیار وتر $0.3029$ دلار بر کیلووات‌ساعت هزینه داشت. کمترین هزینه در هندسهٔ دیگری به دست آمد. بنابراین حتی در این نمونهٔ کوچک، انتخاب بر پایهٔ دو هدف ترموهیدرولیکی با انتخاب اقتصادی متفاوت است.
 
-جدول~\ref{tab:kkt_bvp} تطابق نزدیک بهینه تحلیلی \lr{KKT} با بهینه غیرخطی \lr{BVP} را در ۴ اقلیم نشان می‌دهد (شکاف هدف \lr{5.04\%--21.14\%} و تشخیص دقیق رژیم فعال \lr{V}). شکل~\ref{fig:kkt_map} نقشه ۹$\times$۹ رژیم‌های \lr{KKT} را با \lr{0/81 fallback} و شکل~\ref{fig:pareto} جبهه پارتوی مقید $\varepsilon$-Constraint شامل ۱۷ نقطه دقیق (\lr{+37.68\%} ابرحجم نسبت به سوبول) را نمایش می‌دهد. هر دو معیار مصالحه (\lr{Utopia-Distance} و \lr{Max-Curvature Knee}) در \lr{idx=13} ($\varepsilon_{dp}=0.9804$، $N_s=0.000459$، $\mathrm{Be}_{th}=0.676$، $H=2.14\,\mathrm{mm}$، $L=1.20\,\mathrm{m}$، $r=0.336$، $u_f=0.416\,\mathrm{m/s}$، $\Delta P=62.3\,\mathrm{Pa}$، $A_s=134.1\,\mathrm{m^2}$) هم‌مکان شده‌اند. در نقطه اکسترمم \lr{idx=16} ($\Delta P=299.1\,\mathrm{Pa}$)، مقدار $\varepsilon_{dp}=1.0017$ به‌دلیل افت فشار موضعی کانال مرطوب و کاهش نقطه شبنم موضعی به اندازه حدود \lr{0.032~K} کاملاً فیزیکی است.
+\section{جست‌وجوی غیرخطی و حساسیت}
 
-\begin{table}[H]
-\centering
-\caption{مقایسه بهینه تحلیلی \lr{KKT (v2.1)} در برابر \lr{BVP} غیرخطی در ۴ اقلیم (\lr{n\_cells=120}, \lr{guards\_active=False}).}
-\label{tab:kkt_bvp}
-\footnotesize
-\begin{tabular}{@{}lccccccccc@{}}
-\toprule
-اقلیم & $\dot{Q}_{req}$ [\lr{W}] & رژیم & $H^*_{KKT}$ & $H^*_{BVP}$ & $r^*_{KKT}$ & $r^*_{BVP}$ & $\mathrm{Be}_{th,BVP}^*$ & $\Delta T_{lin}$ [\lr{K}] & شکاف $\dot{S}_{tot}$ \\
-\midrule
-\lr{Hot-Dry} & \lr{1800} & \lr{V} & \lr{1.78} & \lr{2.49} & \lr{0.283} & \lr{0.198} & \lr{0.879} & \lr{1.23} & \lr{21.14\%} \\
-\lr{Moderate-Dry} & \lr{1500} & \lr{V} & \lr{2.38} & \lr{2.60} & \lr{0.278} & \lr{0.241} & \lr{0.614} & \lr{0.08} & \lr{5.04\%} \\
-\lr{Humid} & \lr{800} & \lr{V} & \lr{3.31} & \lr{3.31} & \lr{0.184} & \lr{0.216} & \lr{0.501} & \lr{1.41} & \lr{15.04\%} \\
-\lr{Cool-Dry} & \lr{1100} & \lr{V} & \lr{2.56} & \lr{2.67} & \lr{0.344} & \lr{0.335} & \lr{0.579} & \lr{0.13} & \lr{6.34\%} \\
-\bottomrule
-\end{tabular}
-\end{table}
+طرح خطی گرم خشک آزمون‌های تصحیح‌شدهٔ آنتروپی و اگزرژی را نیز نگذرانده است. جست‌وجوی غیرخطی در این اقلیم پاسخی نداد، اما آزمون جداگانه با فاصلهٔ ۳ میلی‌متر، طول یک متر، $r=0.3$ و سرعت پیشانی ۰٫۵ متر بر ثانیه، توان ۳۰۶۸٫۵۰ وات داد. شکست جست‌وجو دلیل ناممکن بودن تأمین بار نیست.
 
-\begin{figure}[H]
-\centering
-\begin{minipage}{0.48\textwidth}
-\centering
-\includegraphics[width=\textwidth]{../figures/fig3_kkt_regime_map.pdf}
-\caption{نقشه ۹$\times$۹ رژیم‌های فعال \lr{KKT} (\lr{0/81 fallback}).}
-\label{fig:kkt_map}
-\end{minipage}\hfill
-\begin{minipage}{0.48\textwidth}
-\centering
-\includegraphics[width=\textwidth]{../figures/fig4_pareto_2obj_epsdp_Ns.pdf}
-\caption{جبهه پارتوی $\varepsilon$-Constraint در برابر سوبول (\lr{+37.68\% HV}).}
-\label{fig:pareto}
-\end{minipage}
-\end{figure}
+در جست‌وجوی جداگانهٔ معتدل خشک با بار ۱۵۰۰ وات، ۱۶ رکورد را در شبکهٔ ۱۲۰ سلولی با کنترل بیشینهٔ رینولدز در دو انتها و مرکز سلول‌های هر دو کانال بازآزمودیم. دو رکورد یک طرح بودند. رطوبت نسبی کانال خشک در یک طرح دیگر با فشار موضعی به ۱٫۰۰۰۵۲۱ رسید و فرض رطوبت ویژهٔ ثابت نقض شد. میان ۱۴ طرح متمایز باقیمانده، کمینهٔ فاصلهٔ نرمال از نقطهٔ آرمانی و بیشینهٔ فاصله از وتر به ترتیب اثربخشی ۰٫۹۴۳۳ و ۰٫۹۳۱۵ با فاصلهٔ صفحات ۲٫۳۱۶ و ۲٫۳۵۱ میلی‌متر را برگزیدند. هزینهٔ سرمایش مجموعه بین ۰٫۳۴۶۷ و ۰٫۴۳۷۳ دلار بر کیلووات‌ساعت بود. انتخاب به دامنهٔ نمونه وابسته است و بهینگی سراسری اثبات نشد.
 
-%% -------------------------------------------------------------------------
-%% SECTION 6: 4E & SOBOL
-%% -------------------------------------------------------------------------
-\section{ارزیابی \lr{4E} لایه دوم و تحلیل حساسیت سراسری سوبول}
+در بررسی اولیهٔ سه دستهٔ سوبول به ترتیب ۶۶ از ۴۰۹۶، ۳۲ از ۲۰۴۸ و ۳۴ از ۲۰۴۸ ارزیابی مردود شدند و ۷۶ ردیف نمونه آسیب دید. هر ۱۳۲ ارزیابی مردود با همان ورودی‌ها و شبکهٔ ۴۰ سلولی تکرار شد. با افزایش مرتبهٔ انتگرال‌گیری گاوس–لژاندر از ۴ به ۱۶ و طول حافظهٔ اندرسون از ۱۰ به ۳۶ و کاهش آستانهٔ نسبی همگرایی دمای فیلم به $4\times10^{-15}$، همهٔ این ارزیابی‌ها معیارهای عددی و ثبت کران‌گذاریِ نسخهٔ پیشین را گذراندند. با ثبت تجمعی، در بازاجرای یک نمونه با وجود عبور باقیمانده‌ها از معیار پذیرش، کران‌گذاری گذرای رطوبت آشکار شد. با این حال، تنها در ورودی مسیر خشک، ۴۹۴۳ از ۸۱۹۲ نمونه از حد جریان آرام ($\mathrm{Re}>2300$) فراتر رفتند. بنابراین رتبه‌بندی حساسیت برای آن دامنه ارائه نمی‌شود. در پیمایش جداگانهٔ فاصله، ۲۴۱ از ۴۲۵ مورد معیارهای اولیه را گذراندند.
 
-ارزیابی پسا-بهینه‌سازی \lr{4E} هزینه‌ها را با شاخص \lr{CEPCI} به دلار سال ۲۰۲۴ همگن می‌کند ($\mathrm{CEPCI}_{2017}=567.5$، $\mathrm{CEPCI}_{2024}=800.0$) \cite{Jamil2017,Caliskan2012,Kousar2022,Zare2025}. شکل~\ref{fig:4e} و جدول~\ref{tab:4e_knee} هسته ناب ($\mathrm{COP}_{e,\mathrm{core}}=161.3$) را از واحد پکیج‌شده واقعی ($\mathrm{COP}_{e,\mathrm{sys}}=38.2$ در \lr{80~Pa, 15~W}، هم‌تراز با بازه تجربی \lr{20.0--42.8} در \lr{Liu et al. 2019} \cite{Liu2019}) و واحد کانالی استاتیک بالا ($\mathrm{COP}_{e,\mathrm{sys}}=24.0$) تفکیک می‌کنند.
+در مطالعهٔ دوم سوبول، ورودی‌ها مستقل و یکنواخت بودند. پیش از تثبیت دامنه، ۶۴ گوشه و ۱۰۲۴ نقطهٔ تصادفی داخلی بررسی شدند. هر ۱۰۸۸ ارزیابی در دامنهٔ دمای ۲۸ تا ۴۲ درجهٔ سلسیوس، رطوبت نسبی ۱۵ تا ۵۰ درصد، ارتفاع کانال ۵٫۵ تا ۶٫۵ میلی‌متر، طول ۰٫۲۰ تا ۰٫۳۰ متر، نسبت تقسیم ۰٫۴۵ تا ۰٫۶۵ و سرعت پیشانی ۰٫۹ تا ۱٫۲ متر بر ثانیه پذیرفته شد. در هر دو کانال و در همهٔ وجه‌ها و مراکز سلول‌ها، عدد رینولدز باید در حد جریان آرام و رطوبت نسبی حداکثر در حد اشباع می‌بود. رخدادهای کران‌گذاری فشار، نسبت رطوبت و دمای فیلم در همهٔ تلاش‌های حل ثبت شدند. معیار پذیرش شامل همگرایی، هر پنج باقیماندهٔ محلی کمتر از $10^{-8}$، باقیماندهٔ انرژی کمتر از $10^{-12}$ و هر دو باقیماندهٔ اصلاح‌شدهٔ آنتروپی و اگزرژی کمتر از $10^{-11}$ بود. طرح‌های تودرتوی ۲۵۶ و ۵۱۲ ردیفی برای بذرهای ۴۲، ۱۳۷ و ۲۰۲۶ روی همان شبکهٔ ۴۰ سلولی اجرا شدند. شاخص‌های مرتبهٔ اولِ مرکزدهی‌شده و اثر کل برای تولید آنتروپی، عدد تولید آنتروپی، عدد بجان، ضریب عملکرد هسته و سامانه، بازده عملکردی اگزرژی، کاهش سالانهٔ دی‌اکسید کربن و هزینهٔ واحد سرمایش محاسبه شدند. علامت برآوردها حفظ شد و بازه‌های ۹۵ درصدی با ۱۰۰۰ بازنمونه‌گیری جفت‌شده از ردیف‌ها به‌دست آمدند. همبستگی‌های زوجی اسپیرمن توافق رتبه‌ها میان بذرها را می‌سنجند. بازه‌ها عدم‌قطعیت تجربی ناشی از بازنمونه‌گیری درون هر بذر را نشان می‌دهند. این دامنه به هسته‌های کوتاه محدود است. پذیرش فیزیکی و عددی در این نقاط با امکان‌پذیری پارتو فرق دارد که به بار سرمایشی و افت فشار مجاز نیز وابسته است.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.90\textwidth]{../figures/fig5_4e_pareto_pillars.pdf}
-\caption{تغییرات چهار ستون \lr{4E} (انرژی، اگزرژی، زیست‌محیطی و اقتصادی) روی ۱۷ نقطه جبهه پارتو.}
-\label{fig:4e}
-\end{figure}
+هر ۱۲۲۸۸ ارزیابی تولید در نخستین تلاش پذیرفته شد و هیچ کران‌گذاری متغیر حالت رخ نداد. از ۲۵۶ تا ۵۱۲ ردیف، بیشترین تغییر مطلق شاخص‌های مرتبهٔ اول و اثر کل به‌ترتیب ۰٫۰۳۰۳۴ و ۰٫۰۱۴۳۵ بود. در ۲۵۶ ردیف، کمترین ضریب همبستگی جفتی اسپیرمن برای رتبه‌بندی مرتبهٔ اول عدد تولید آنتروپی برابر با ۰٫۸۸۶ بود. در ۵۱۲ ردیف، همهٔ ضرایب جفتی برابر با ۱ بودند. رطوبت نسبی ورودی در هر دو خانوادهٔ شاخص برای هفت پاسخ بیشترین اثر را داشت و دمای ورودی در بازده اگزرژی بیشترین اثر را داشت. در ۵۱۲ ردیف، به‌ترتیب ۱۵، ۱۴ و ۱۳ مورد از ۴۸ بازهٔ مرتبهٔ اول برای بذرهای ۴۲، ۱۳۷ و ۲۰۲۶ شامل صفر بودند. پیوست عددی همهٔ بازه‌ها و مقایسه‌های رتبه را ارائه می‌دهد.
 
-\begin{table}[H]
-\centering
-\caption{شاخص‌های \lr{4E} در نقطه زانویی (\lr{idx=13}, $\dot{Q}_{cool}=1504.4\,\mathrm{W}$) در برابر چیلر تراکمی مرجع.}
-\label{tab:4e_knee}
-\footnotesize
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-سناریو & $\dot{W}_{elec}$ [\lr{W}] & $\mathrm{COP}_e$ [-] & $\eta_{ex}$ [\%] & $\Delta\dot{m}_{\mathrm{CO_2}}$ [\lr{kg/yr}] & $\mathrm{UCC}$ [\lr{USD/kWh}] \\
-\midrule
-هسته ناب (\lr{0 Pa, 0 W}) & \lr{9.32} & \lr{161.3} & \lr{37.04} & \lr{442.9} & \lr{0.4293} \\
-واحد پکیج‌شده (\lr{80 Pa, 15 W}) & \lr{39.39} & \lr{38.2} & \lr{29.66} & \lr{415.9} & \lr{0.4333} \\
-کانالی استاتیک بالا (\lr{150 Pa, 25 W}) & \lr{62.58} & \lr{24.0} & \lr{25.71} & \lr{395.0} & \lr{0.4364} \\
-چیلر تراکمی مرجع ($\mathrm{COP}_{vc}=3.0$) & \lr{501.47} & \lr{3.0} & --- & \lr{0.0} (مبنا) & \lr{0.0657} (کل) \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{figure}[p]\centering\includegraphics[width=.48\linewidth]{../figures/batch_quality.pdf}\caption{باقیمانده‌ها پس از حل دوباره به تفکیک بذر نمونه‌گیری. هر نقطه بیشینهٔ پنج باقیماندهٔ محلی یا دو باقیماندهٔ اصلاح‌شدهٔ آنتروپی و اگزرژی تقسیم بر حد پذیرش متناظر است.}\end{figure}
 
-در ماتریس تعرفه آب تنش‌دار (\lr{1.50--10.00~USD/m$^3$}) و برق (\lr{0.08--0.25~USD/kWh})، نسبت $\mathrm{UCC}_{pkg}/\mathrm{UCC}_{vc,\mathrm{tot}}$ از \lr{8.52$\times$} به \lr{4.01$\times$} کاهش می‌یابد (جدول~\ref{tab:tariff}). این نتیجه نشان می‌دهد سطح بالای مبدل در بهینه آنتروپی ناب ($A_s=134.1\,\mathrm{m^2}$) باعث غلبه هزینه سرمایه‌گذاری (\lr{CAPEX}) بر \lr{UCC} می‌شود.
+\begin{figure}[p]\centering\includegraphics[height=.58\textheight]{../figures/qualified_sobol.pdf}\caption{شاخص‌های سوبول بدون کران‌گذاری، برای طرح ۵۱۲ ردیفی و بذر ۴۲. خط‌ها بازه‌های بازنمونه‌گیری جفت‌شده‌اند. پیوست عددی هر دو اندازه را برای سه بذر گزارش می‌کند.}\end{figure}
 
-\begin{table}[H]
-\centering
-\caption{ماتریس تعرفه آب و برق برای مقایسه $\mathrm{UCC}_{pkg}$ با چیلر تراکمی مرجع ($\mathrm{UCC}_{vc,\mathrm{tot}}$).}
-\label{tab:tariff}
-\footnotesize
-\begin{tabular}{@{}cccccc@{}}
-\toprule
-آب [\lr{USD/m$^3$}] & برق [\lr{USD/kWh}] & $\mathrm{UCC}_{pkg}$ & $\mathrm{UCC}_{vc,\mathrm{op}}$ & $\mathrm{UCC}_{vc,\mathrm{tot}}$ & نسبت \lr{pkg/vc} \\
-\midrule
-\lr{1.50} & \lr{0.08} & \lr{0.4323} & \lr{0.0267} & \lr{0.0524} & \lr{8.26$\times$} \\
-\lr{1.50} & \lr{0.12} & \lr{0.4333} & \lr{0.0400} & \lr{0.0657} & \lr{6.60$\times$} \\
-\lr{1.50} & \lr{0.25} & \lr{0.4367} & \lr{0.0833} & \lr{0.1090} & \lr{4.01$\times$} \\
-\lr{5.00} & \lr{0.12} & \lr{0.4390} & \lr{0.0400} & \lr{0.0657} & \lr{6.68$\times$} \\
-\lr{10.00} & \lr{0.08} & \lr{0.4462} & \lr{0.0267} & \lr{0.0524} & \lr{8.52$\times$} \\
-\lr{10.00} & \lr{0.12} & \lr{0.4472} & \lr{0.0400} & \lr{0.0657} & \lr{6.81$\times$} \\
-\lr{10.00} & \lr{0.25} & \lr{0.4507} & \lr{0.0833} & \lr{0.1090} & \lr{4.13$\times$} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\clearpage
+\section{نتیجه‌گیری}
 
-تحلیل حساسیت واریانس‌محور سوبول با نردبان همگرایی $N_{base}\in\{16, 64, 256, 512\}$ (تا \lr{4,096} اجرای \lr{BVP} در هر پله، صفر خطای همگرایی و صفر فعال‌سازی حفاظ)، مقادیر خام بدون برش و بازه‌های اطمینان ۹۵٪ بوت‌استرپ ($B=1000$) اجرا شد (جدول~\ref{tab:sobol} و شکل~\ref{fig:sobol}). ضریب همبستگی رتبه‌ای اسپیرمن در ۳ بذر مستقل دقیقاً \lr{1.0000} است.
+هر سه طرح خطی پذیرفته‌شده از نظر عددی در ارزیابی غیرخطی کسری بار داشتند. مدل کاهش‌یافته نقطهٔ شروع می‌دهد و تعیین ابعاد نیازمند کنترل غیرخطی بار است. ضریب عملکرد و بازده اگزرژی بر پایهٔ خروجی کامل محاسبه شده‌اند. تنها هزینه و انتشار اجتناب‌شده به بار درخواستی محدودند. پسماند اگزرژی سامانه از تراز هسته به دست می‌آید و اعتبارسنجی مستقل نیست. سوگیری دما و هزینهٔ بیشتر، تعمیم به عملکرد واقعی را محدود می‌کنند.
 
-\begin{table}[H]
-\centering
-\caption{شاخص‌های کلی سوبول همگرا و بدون برش $S_{Ti}$ [\lr{95\% CI}] در $N_{base}=512$ (\lr{4,096} اجرای \lr{BVP}، اسپیرمن \lr{1.0000}).}
-\label{tab:sobol}
-\footnotesize
-\begin{tabular}{@{}lccc@{}}
-\toprule
-متغیر ورودی & $S_{Ti}(N_s)$ & $S_{Ti}(\mathrm{Be}_{th})$ & $S_{Ti}(\mathrm{UCC})$ \\
-\midrule
-$T_{in}$ [$^\circ$\lr{C}] & \lr{0.107 [0.091, 0.126]} & \lr{0.032 [0.025, 0.039]} & \lr{0.047 [0.038, 0.058]} \\
-$\mathrm{RH}_{in}$ & \textbf{\lr{0.700 [0.609, 0.806]}} & \lr{0.175 [0.143, 0.211]} & \lr{0.279 [0.218, 0.352]} \\
-$H$ [\lr{mm}] & \lr{0.039 [0.030, 0.050]} & \textbf{\lr{0.645 [0.545, 0.762]}} & \lr{0.127 [0.095, 0.162]} \\
-$L$ [\lr{m}] & \lr{0.008 [0.006, 0.009]} & \lr{0.129 [0.104, 0.157]} & \lr{0.194 [0.149, 0.251]} \\
-$r$ & \lr{0.173 [0.145, 0.206]} & \lr{0.042 [0.033, 0.053]} & \lr{0.075 [0.060, 0.094]} \\
-$u_f$ [\lr{m/s}] & \lr{0.060 [0.047, 0.075]} & \lr{0.057 [0.046, 0.070]} & \textbf{\lr{0.363 [0.289, 0.453]}} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\textwidth]{../figures/fig6_sobol_sensitivity_4e.pdf}
-\caption{شاخص‌های حساسیت کلی سوبول همگرا ($N_{base}=512$، بازه اطمینان ۹۵٪ بوت‌استرپ).}
-\label{fig:sobol}
-\end{figure}
-
-%% -------------------------------------------------------------------------
-%% SECTION 7: LIMITATIONS & CONCLUSIONS
-%% -------------------------------------------------------------------------
-\section{محدودیت‌ها و نتیجه‌گیری}
-
-\subsection{محدودیت‌های علمی}
-\begin{itemize}\setlength{\itemsep}{2pt}
-\item اعتبارسنجی تجربی دسترس‌باز مبتنی بر یک نمونه صفحه موج‌دار (\lr{BM5\_OA} \cite{Liu2019}، ۱۸ نقطه) است؛ بنچمارک‌های \lr{BM1--BM4} و متن کامل \lr{Wang et al. (2019)} در وضعیت \lr{PENDING\_PDF\_TABLE} باقی مانده‌اند.
-\item حلگر در حالت پایه جریان کاملاً توسعه‌یافته (\lr{baseline\_fd}، $K_c=K_{turn}=K_e=0$) اجرا شده و پارامترهای هزینه لایه دوم سناریومحور (\lr{ASSUMED\_BASELINE\_SENSITIVITY\_SWEPT}) هستند.
-\end{itemize}
-
-\subsection{جمع‌بندی یافته‌ها}
-\begin{enumerate}\setlength{\itemsep}{2pt}
-\item افزودن ترم اصطکاکی $\dot{S}_{gen,\Delta P}$ با مقیاس‌بندی دقیق فانینگ ($\Delta P_{branch,w}\propto 1+r$ و $\dot{W}_{hyd,fric}\propto 1+r^2$) از سقوط به کران \lr{1.50~mm} جلوگیری کرده و افت فشار را \lr{26.8\%--96.6\%} (سرعت ثابت) و \lr{55.5\%} (بار ثابت \lr{1500~W}) کاهش می‌دهد.
-\item شرایط تحلیلی ۶ رژیم \lr{KKT} با \lr{0/81 fallback} حل شده و قضیه شرطی ۱ ($\mathrm{Be}_{th}^*=0.50$) جابه‌جایی فیزیکی بهینه غیرخطی به \lr{0.501--0.879} را تبیین می‌کند.
-\item جبهه پارتوی $\varepsilon$-Constraint (۱۷ نقطه دقیق) با \lr{+37.68\%} افزایش ابرحجم، نقطه زانویی هم‌مکان را در \lr{idx=13} ($\varepsilon_{dp}=0.9804$، $N_s=0.000459$، $\mathrm{Be}_{th}=0.676$) تعیین می‌کند.
-\item تفکیک هسته ناب ($\mathrm{COP}_{e,\mathrm{core}}=161.3$) از واحد پکیج‌شده ($\mathrm{COP}_{e,\mathrm{sys}}=38.2$، هم‌تراز با مقادیر تجربی \lr{20.0--42.8}) بده‌بستان سرمایه‌گذاری بهینه آنتروپی ناب را در مقایسه با چیلر مرجع ($\mathrm{UCC}_{pkg}=0.4333$ در برابر $\mathrm{UCC}_{vc,\mathrm{tot}}=0.0657\;\mathrm{USD/kWh}$) آشکار می‌سازد.
-\item تحلیل سوبول همگرا ($N_{base}=512$، $\rho_s=1.0000$)، متغیرهای $\mathrm{RH}_{in}$ (\lr{0.700})، $H$ (\lr{0.645}) و $u_f$ (\lr{0.363}) را به‌عنوان عوامل کلیدی $N_s$، $\mathrm{Be}_{th}$ و $\mathrm{UCC}$ اثبات می‌کند.
-\end{enumerate}
-
-%% -------------------------------------------------------------------------
-%% REFERENCES (LTR via verified references.bib)
-%% -------------------------------------------------------------------------
+\enlargethispage{2\baselineskip}
 \section*{مراجع}
 \begin{latin}
 \renewcommand{\refname}{}

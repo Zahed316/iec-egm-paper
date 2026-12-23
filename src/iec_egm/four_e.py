@@ -9,6 +9,7 @@ Implements PHASE2_MATHEMATICAL_MODEL.md Section 8 Eq. (29)-(30):
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 
 from .bvp_solver import BVPResult
 from .properties import DeadState, ex_stream_l, ex_stream_ma, moist_air_transport, p_v_sat, pv_pa_from_omega
@@ -40,9 +41,15 @@ class FourEConfig:
     c_vc_USD_kW_2024: float = 0.0
     om_vc_fraction: float = 0.03
 
+    fan_topology: str = "split"
+
     @property
     def crf(self) -> float:
         i, n = self.discount_rate_i, self.lifetime_n_yr
+        if n <= 0 or i < 0:
+            raise ValueError("Expected positive lifetime and nonnegative discount rate")
+        if i == 0:
+            return 1.0 / n
         return (i * (1.0 + i) ** n) / ((1.0 + i) ** n - 1.0)
 
     @property
@@ -66,10 +73,14 @@ def evaluate_four_e(res: BVPResult, A_s_stack: float, cfg: FourEConfig | None = 
     dP_minor_ext = cfg.K_minor_ext_sum * 0.5 * tr_in["rho"] * (u_ref ** 2)
     W_hyd_ext = Vdot_in * (cfg.dP_ext_Pa + dP_minor_ext)
 
-    W_fan_elec_core = res.W_hyd / (cfg.eta_fan * cfg.eta_motor)
+    if cfg.fan_topology not in ("split", "common"):
+        raise ValueError("Expected split or common fan topology")
+    # The common fan supplies the full inlet flow at critical-path head.
+    W_head = Vdot_in * res.dP_branch_w if cfg.fan_topology == "common" else res.W_hyd
+    W_fan_elec_core = W_head / (cfg.eta_fan * cfg.eta_motor)
     COP_e_core = res.Q_cool / max(W_fan_elec_core, 1e-12)
 
-    W_fan_elec_sys = (res.W_hyd + W_hyd_ext) / (cfg.eta_fan * cfg.eta_motor) + cfg.W_aux_W
+    W_fan_elec_sys = (W_head + W_hyd_ext) / (cfg.eta_fan * cfg.eta_motor) + cfg.W_aux_W
     W_elec_sys = W_fan_elec_sys
     COP_e_sys = res.Q_cool / max(W_elec_sys, 1e-12)
 
@@ -138,6 +149,7 @@ def evaluate_four_e(res: BVPResult, A_s_stack: float, cfg: FourEConfig | None = 
         "eps_wb": res.eps_wb,
         "Q_cool_W": res.Q_cool,
         "W_hyd_W": res.W_hyd,
+        "W_head_W": W_head,
         "W_hyd_ext_W": W_hyd_ext,
         "W_aux_W": cfg.W_aux_W,
         "W_fan_elec_core_W": W_fan_elec_core,
@@ -215,3 +227,36 @@ def evaluate_vc_chiller_reference(
         "UCC_vc_tot_USD_kWh": UCC_vc_tot_USD_kWh,
     }
 
+
+
+def evaluate_common_service(
+    res: BVPResult, A_s_stack: float, Q_req_W: float, cfg: FourEConfig
+) -> dict[str, float | None]:
+    """Full IEC operation. Credit only required cooling. Signed roots, None for zero slope."""
+    if not (isfinite(res.Q_cool) and 0 < Q_req_W <= res.Q_cool):
+        raise ValueError("Positive required cooling must be met")
+    if not (res.converged and not res.guards_active and len(res.local_residuals) == 5
+            and all(abs(x) < 1e-8 for x in res.local_residuals.values())):
+        raise ValueError("BVP convergence, guards or local residuals failed")
+    hours = cfg.tau_op_hr_yr
+    if not (hours > 0 and A_s_stack > 0 and cfg.COP_vc_ref > 0):
+        raise ValueError("Expected positive hours, area and reference COP")
+    iec = evaluate_four_e(res, A_s_stack, cfg)
+    vc = evaluate_vc_chiller_reference(Q_req_W, cfg)
+    service = hours * Q_req_W / 1000
+    saved = float(vc["E_vc_ann_kWh"]) - hours * iec["W_elec_sys_W"] / 1000
+    water = res.m_makeup * 3600 * hours / cfg.rho_water_kg_m3
+    annual_factor = cfg.crf + cfg.om_fraction
+    fixed_gap = (annual_factor * iec["C_inv_2024_USD"]
+                 - (cfg.crf + cfg.om_vc_fraction) * float(vc["C_inv_vc_2024_USD"]))
+    water_cost = water * cfg.tariff_water_USD_m3
+    saved_cost = saved * cfg.tariff_elec_USD_kWh
+    gap = fixed_gap + water_cost - saved_cost
+    return {
+        "UCC_iec_USD_kWh": iec["C_tot_ann_USD_yr"] / service,
+        "UCC_vc_USD_kWh": float(vc["UCC_vc_tot_USD_kWh"]),
+        "breakeven_elec_USD_kWh": (fixed_gap + water_cost) / saved if saved else None,
+        "breakeven_water_USD_m3": (saved_cost - fixed_gap) / water if water else None,
+        "breakeven_capex_USD": iec["C_inv_2024_USD"] - gap / annual_factor,
+        "dM_CO2_ann_kg_yr": saved * cfg.EF_CO2_kg_kWh,
+    }

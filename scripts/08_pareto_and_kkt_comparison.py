@@ -13,6 +13,9 @@ Implements the audited Phase 3 v2 plan:
 from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
+import hashlib
+import os
+import scipy
 import csv
 import json
 import math
@@ -28,9 +31,90 @@ from scipy.optimize import minimize
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from iec_egm.bvp_solver import StackConfig, solve_stack_bvp
+from iec_egm.bvp_solver import StackConfig, solve_stack_bvp as _solve_stack
 from iec_egm.hydrodynamics import HydroConfig
 from iec_egm.kkt_analytical import KKTParams, asymptotic_scaling_law, solve_kkt_level1
+
+
+from iec_egm.screening import failures, numerical_failures
+from collections import Counter
+
+_CALLS = Counter()
+_COST = Counter()
+
+
+def solve_stack_bvp(**params):
+    _CALLS[str(params["n_cells"])] += 1
+    return _solve_stack(**params)
+
+
+def _counted(worker, task):
+    _CALLS.clear()
+    result = worker(task)
+    return {"value": result, "calls": dict(_CALLS)}
+
+
+WORKERS = max(1, min(4, int(os.getenv("IEC_WORKERS", "4"))))
+DOMAIN = KKTParams()
+LOW = np.array([DOMAIN.H_min, DOMAIN.L_min, DOMAIN.r_min, DOMAIN.u_f_min])
+HIGH = np.array([DOMAIN.H_max, DOMAIN.L_max, DOMAIN.r_max, DOMAIN.u_f_max])
+TRAIN_SEED = 2026
+TEST_SEEDS = (42, 137, 31415)
+
+
+
+
+
+def _peak_re(r):
+    return max(r.Re_d_max, r.Re_w_max)
+
+
+def _quality(r):
+    return not numerical_failures(r)
+
+
+def _eligible(x, r, load, pressure):
+    from iec_egm.screening import dry_peak_rh
+    return not failures(x, r, load, pressure) and dry_peak_rh(r) <= 1.
+
+
+def _encode(v):
+    if isinstance(v, np.ndarray):
+        return v.tolist()
+    return v.item()
+
+
+def _resume(ex, worker, tasks):
+    """Atomic per-task JSON checkpoints. Never deserialize executable objects."""
+    fingerprint = hashlib.sha256(str((sys.version, scipy.__version__, np.__version__)).encode())
+    for file in [Path(__file__), *sorted((REPO_ROOT / "src/iec_egm").glob("*.py"))]:
+        fingerprint.update(file.read_bytes())
+    folder = REPO_ROOT / "data/.sobol_cache/pareto" / fingerprint.hexdigest() / worker.__name__
+    folder.mkdir(parents=True, exist_ok=True)
+    jobs = []
+    for task in tasks:
+        key = json.dumps(task, default=lambda v: vars(v) if hasattr(v, "__dict__") else _encode(v), sort_keys=True)
+        path = folder / (hashlib.sha256(key.encode()).hexdigest() + ".json")
+        jobs.append((path, None if path.exists() else ex.submit(_counted, worker, task)))
+    for path, job in jobs:
+        if job is None:
+            payload = json.loads(path.read_text())
+        else:
+            payload = job.result()
+            tmp = path.with_suffix(f".{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(payload, default=_encode))
+            tmp.replace(path)
+        # Count each task once even on resume. This is the cold-run solver budget.
+        _COST.update(payload["calls"])
+        result = payload["value"]
+        if job is None and result is not None:
+            if worker == _solve_anchor_worker:
+                result = np.array(result)
+            elif worker == _run_eps_chain_worker:
+                result = [(np.array(x),et) for x,et in result]
+            elif worker == _eval_sobol_worker:
+                result[0] = np.array(result[0])
+        yield result
 
 
 def optimize_bvp_min_S(
@@ -43,11 +127,11 @@ def optimize_bvp_min_S(
     hydro: HydroConfig,
     n_cells_opt: int = 20,
     n_cells_ver: int = 120,
-) -> dict:
+) -> dict | None:
     """Warm-started derivative-free (COBYLA) nonlinear BVP minimizer with exact n_cells=120 constraint verification."""
     scales = np.array([0.004, 0.8, 0.35, 1.0])
-    lo_phys = np.array([0.0015, 0.2, 0.15, 0.30])
-    hi_phys = np.array([0.012, 1.2, 0.70, 4.0])
+    lo_phys = LOW
+    hi_phys = HIGH
     lo = lo_phys / scales
     hi = hi_phys / scales
 
@@ -72,7 +156,7 @@ def optimize_bvp_min_S(
         cons = [
             {"type": "ineq", "fun": lambda u: (eval_u(u).Q_cool - q_tgt) / max(Q_req, 100.0) if eval_u(u).converged else -1.0},
             {"type": "ineq", "fun": lambda u: (dp_tgt - eval_u(u).dP_branch_w) / max(dP_max, 50.0) if eval_u(u).converged else -1.0},
-            {"type": "ineq", "fun": lambda u: (re_lim - eval_u(u).Re_d_in) / 2300.0 if eval_u(u).converged else -1.0},
+            {"type": "ineq", "fun": lambda u: (re_lim - _peak_re(eval_u(u))) / 2300.0 if eval_u(u).converged else -1.0},
             {"type": "ineq", "fun": lambda u: u[0] - lo[0]},
             {"type": "ineq", "fun": lambda u: hi[0] - u[0]},
             {"type": "ineq", "fun": lambda u: u[1] - lo[1]},
@@ -104,14 +188,7 @@ def optimize_bvp_min_S(
             stack=stack, hydro=hydro, sat_mode="buck",
             n_cells=n_cells_ver, tol=1e-13, max_iter=800,
         )
-        ok = (
-            r_v.converged
-            and (not r_v.guards_active)
-            and r_v.energy_rel_res < 1e-12
-            and r_v.Q_cool >= Q_req
-            and r_v.dP_branch_w <= dP_max
-            and r_v.Re_d_in <= 2300.0
-        )
+        ok = _eligible(x, r_v, Q_req, dP_max)
         return ok, r_v
 
     best_x: np.ndarray | None = None
@@ -143,7 +220,7 @@ def optimize_bvp_min_S(
                 best_r = r_v
 
     if best_r is None or best_x is None:
-        raise RuntimeError(f"optimize_bvp_min_S failed to find an exact feasible solution for Q_req={Q_req}, dP_max={dP_max}")
+        return None  # Failed search is not proof of infeasibility.
 
     return {
         "x_opt": best_x.tolist(),
@@ -162,7 +239,7 @@ def optimize_bvp_min_S(
         "N_s": best_r.N_s,
         "eps_dp": best_r.eps_dp,
         "dP_branch_Pa": best_r.dP_branch_w,
-        "Re_Dh": best_r.Re_d_in,
+        "Re_Dh": _peak_re(best_r),
         "converged": best_r.converged,
         "guards_active": best_r.guards_active,
         "energy_rel_res": best_r.energy_rel_res,
@@ -200,6 +277,7 @@ def _solve_climate_worker(args: tuple[str, dict, float, StackConfig, HydroConfig
         tol=1e-13,
         max_iter=800,
     )
+    valid = _eligible(kkt_res.x_opt, bvp_at_kkt, Q_req, 300.0)
     bvp_opt = optimize_bvp_min_S(
         T_in_K=cdata["T_in_C"] + 273.15,
         omega_in=cdata["omega_in"],
@@ -238,9 +316,12 @@ def _solve_climate_worker(args: tuple[str, dict, float, StackConfig, HydroConfig
         "lin_err_Q_pct": abs(kkt_res.Q_cool - bvp_at_kkt.Q_cool) / max(bvp_at_kkt.Q_cool, 1e-6) * 100.0,
         "lin_err_S_pct": abs(kkt_res.S_tot - bvp_at_kkt.S_gen_local_tot) / max(bvp_at_kkt.S_gen_local_tot, 1e-6) * 100.0,
         "bvp_opt": bvp_opt,
-        "opt_diff_H_pct": abs(kkt_res.x_opt[0] * 1000.0 - bvp_opt["H_mm"]) / bvp_opt["H_mm"] * 100.0,
-        "opt_diff_r_pct": abs(kkt_res.x_opt[2] - bvp_opt["r"]) / bvp_opt["r"] * 100.0,
-        "opt_diff_S_pct": abs(bvp_at_kkt.S_gen_local_tot - bvp_opt["S_tot_W_K"]) / bvp_opt["S_tot_W_K"] * 100.0,
+        "opt_diff_H_pct": None if bvp_opt is None else abs(kkt_res.x_opt[0] * 1000.0 - bvp_opt["H_mm"]) / bvp_opt["H_mm"] * 100.0,
+        "opt_diff_r_pct": None if bvp_opt is None else abs(kkt_res.x_opt[2] - bvp_opt["r"]) / bvp_opt["r"] * 100.0,
+        "bvp_at_kkt_numeric_valid": _quality(bvp_at_kkt),
+        "bvp_at_kkt_feasible": valid,
+        "capacity_shortfall_pct": 100 * max(0., 1 - bvp_at_kkt.Q_cool / Q_req) if _quality(bvp_at_kkt) else None,
+        "opt_diff_S_pct": None if bvp_opt is None or not valid else abs(bvp_at_kkt.S_gen_local_tot - bvp_opt["S_tot_W_K"]) / bvp_opt["S_tot_W_K"] * 100.0,
     }
 
 
@@ -256,7 +337,7 @@ def _eval_sobol_worker(args: tuple[np.ndarray, float, float, StackConfig, HydroC
         r_c.converged and (not r_c.guards_active)
         and r_c.Q_cool >= 1500.0
         and r_c.dP_branch_w <= 300.0
-        and r_c.Re_d_in <= 2300.0
+        and _peak_re(r_c) <= 2300.0
     ):
         return (row, r_c.eps_dp, r_c.N_s)
     return None
@@ -270,22 +351,15 @@ def _verify_pareto_worker(args: tuple[np.ndarray, float, float, StackConfig, Hyd
         stack=stack, hydro=hydro, sat_mode="buck",
         n_cells=120, tol=1e-13, max_iter=800,
     )
-    ok = (
-        r_v.converged
-        and (not r_v.guards_active)
-        and r_v.energy_rel_res < 1e-12
-        and r_v.Q_cool >= 1500.0
-        and r_v.dP_branch_w <= 300.0
-        and r_v.Re_d_in <= 2300.0
-    )
+    ok = _eligible(x, r_v, 1500.0, 300.0)
     return _bvp_to_pareto_dict(x, r_v, stack) if ok else None
 
 
 def _solve_anchor_worker(args: tuple[str, np.ndarray, float, float, StackConfig, HydroConfig]) -> np.ndarray | None:
     mode, u0, T_in_md, om_in_md, stack, hydro = args
     scales_p = np.array([0.004, 0.8, 0.35, 1.0])
-    lo_p = np.array([0.0015, 0.2, 0.15, 0.38]) / scales_p
-    hi_p = np.array([0.012, 1.2, 0.70, 4.0]) / scales_p
+    lo_p = LOW / scales_p
+    hi_p = HIGH / scales_p
     opt_cache: dict[tuple, object] = {}
 
     def eval_opt(u: np.ndarray):
@@ -307,7 +381,7 @@ def _solve_anchor_worker(args: tuple[str, np.ndarray, float, float, StackConfig,
     cons = [
         {"type": "ineq", "fun": lambda u: (eval_opt(u).Q_cool - q_tgt) / 1500.0 if eval_opt(u).converged else -1.0},
         {"type": "ineq", "fun": lambda u: (dp_tgt - eval_opt(u).dP_branch_w) / 300.0 if eval_opt(u).converged else -1.0},
-        {"type": "ineq", "fun": lambda u: (re_tgt - eval_opt(u).Re_d_in) / 2300.0 if eval_opt(u).converged else -1.0},
+        {"type": "ineq", "fun": lambda u: (re_tgt - _peak_re(eval_opt(u))) / 2300.0 if eval_opt(u).converged else -1.0},
         {"type": "ineq", "fun": lambda u: u[0] - lo_p[0]},
         {"type": "ineq", "fun": lambda u: hi_p[0] - u[0]},
         {"type": "ineq", "fun": lambda u: u[1] - lo_p[1]},
@@ -330,17 +404,17 @@ def _solve_anchor_worker(args: tuple[str, np.ndarray, float, float, StackConfig,
         r_ev.converged and (not r_ev.guards_active)
         and r_ev.Q_cool >= 1500.0 * 1.001
         and r_ev.dP_branch_w <= 300.0 * 0.999
-        and r_ev.Re_d_in <= 2299.0
+        and _peak_re(r_ev) <= 2299.0
     ):
         return np.clip(res.x, lo_p, hi_p) * scales_p
     return None
 
 
-def _run_eps_chain_worker(args: tuple[list[tuple[float, float, np.ndarray]], float, float, StackConfig, HydroConfig]) -> list[np.ndarray]:
+def _run_eps_chain_worker(args: tuple[list[tuple[float, float, np.ndarray]], float, float, StackConfig, HydroConfig]) -> list[tuple[np.ndarray, float]]:
     levels_and_seeds, T_in_md, om_in_md, stack, hydro = args
     scales_p = np.array([0.004, 0.8, 0.35, 1.0])
-    lo_p = np.array([0.0015, 0.2, 0.15, 0.38]) / scales_p
-    hi_p = np.array([0.012, 1.2, 0.70, 4.0]) / scales_p
+    lo_p = LOW / scales_p
+    hi_p = HIGH / scales_p
     opt_cache: dict[tuple, object] = {}
 
     def eval_opt(u: np.ndarray):
@@ -357,7 +431,7 @@ def _run_eps_chain_worker(args: tuple[list[tuple[float, float, np.ndarray]], flo
         return opt_cache[key]
 
     x_prev = None
-    out_xs: list[np.ndarray] = []
+    out_xs: list[tuple[np.ndarray, float]] = []
     for et, margin, seed_x in levels_and_seeds:
         eps_min_target = et + margin
         q_tgt = 1500.0 * 1.003
@@ -366,7 +440,7 @@ def _run_eps_chain_worker(args: tuple[list[tuple[float, float, np.ndarray]], flo
         cons = [
             {"type": "ineq", "fun": lambda u: (eval_opt(u).Q_cool - q_tgt) / 1500.0 if eval_opt(u).converged else -1.0},
             {"type": "ineq", "fun": lambda u: (dp_tgt - eval_opt(u).dP_branch_w) / 300.0 if eval_opt(u).converged else -1.0},
-            {"type": "ineq", "fun": lambda u: (re_tgt - eval_opt(u).Re_d_in) / 2300.0 if eval_opt(u).converged else -1.0},
+            {"type": "ineq", "fun": lambda u: (re_tgt - _peak_re(eval_opt(u))) / 2300.0 if eval_opt(u).converged else -1.0},
             {"type": "ineq", "fun": lambda u: u[0] - lo_p[0]},
             {"type": "ineq", "fun": lambda u: hi_p[0] - u[0]},
             {"type": "ineq", "fun": lambda u: u[1] - lo_p[1]},
@@ -397,11 +471,11 @@ def _run_eps_chain_worker(args: tuple[list[tuple[float, float, np.ndarray]], flo
             r_ev.converged and (not r_ev.guards_active)
             and r_ev.Q_cool >= 1500.0 * 1.001
             and r_ev.dP_branch_w <= 300.0 * 0.999
-            and r_ev.Re_d_in <= 2299.0
+            and _peak_re(r_ev) <= 2299.0
             and r_ev.eps_dp >= eps_min_target - 1e-4
         ):
             x_sol = np.clip(res.x, lo_p, hi_p) * scales_p
-            out_xs.append(x_sol)
+            out_xs.append((x_sol, et))
             x_prev = x_sol.copy()
     return out_xs
 
@@ -420,12 +494,14 @@ def _bvp_to_pareto_dict(x: np.ndarray, r_ver, stack: StackConfig) -> dict:
         "Q_cool_W": r_ver.Q_cool,
         "dP_branch_Pa": r_ver.dP_branch_w,
         "W_hyd_W": r_ver.W_hyd,
-        "Re_Dh": r_ver.Re_d_in,
+        "Re_Dh": _peak_re(r_ver),
         "H_mm": float(x[0] * 1000.0),
         "L_m": float(x[1]),
         "r": float(x[2]),
         "u_f": float(x[3]),
         "A_s_m2": stack.A_s(float(x[0]), float(x[1])),
+        "max_local_res": max(r_ver.local_residuals.values()),
+        "exergy_rel_res_buck_adj": r_ver.exergy_rel_res_buck_adj,
         "guards_active": r_ver.guards_active,
         "energy_rel_res": r_ver.energy_rel_res,
         "entropy_rel_res_raw": r_ver.entropy_rel_res_raw,
@@ -442,7 +518,7 @@ def _nondominated_sort(pts: list[dict]) -> list[dict]:
         )
     ]
     nd.sort(key=lambda p: p["eps_dp"])
-    return nd
+    return list({(p["eps_dp"], p["N_s"]): p for p in nd}.values())
 
 
 def _hypervolume_2d(pts: list[dict], ref_eps: float, ref_ns: float) -> float:
@@ -482,15 +558,18 @@ def main() -> int:
         (cname, cdata, Q_reqs[cname], stack, hydro)
         for cname, cdata in cfg["benchmark_climates"].items()
     ]
-    with ProcessPoolExecutor(max_workers=4) as ex:
-        climate_comparisons = list(ex.map(_solve_climate_worker, tasks_a))
+    with ProcessPoolExecutor(max_workers=WORKERS) as ex:
+        climate_comparisons = list(_resume(ex, _solve_climate_worker, tasks_a))
 
     for rec in climate_comparisons:
         bvp_opt = rec["bvp_opt"]
+        if bvp_opt is None:
+            print(f"[Part A] {rec['climate']} no verified BVP candidate")
+            continue
         print(
             f"[Part A] {rec['climate']:12s} | KKT H*={rec['kkt_H_mm']:.2f}mm, r*={rec['kkt_r']:.3f}, Be*={rec['kkt_Be_th']:.3f} "
             f"| BVP H*={bvp_opt['H_mm']:.2f}mm, r*={bvp_opt['r']:.3f}, Be*={bvp_opt['Be_th']:.3f}, Q={bvp_opt['Q_cool_W']:.1f}W "
-            f"| dT_lin={rec['lin_err_T_sup_K']:.2f}K | S_gap={rec['opt_diff_S_pct']:.1f}%"
+            f"| dT_lin={rec['lin_err_T_sup_K']:.2f}K | S_gap={rec['opt_diff_S_pct']}"
         )
 
     # ------------------------------------------------------------------
@@ -510,6 +589,7 @@ def main() -> int:
     Z_reg = np.zeros((len(dP_map), len(Q_map)))
     Z_Be = np.full((len(dP_map), len(Q_map)), np.nan)
     n_map_fallbacks = 0
+    map_failures = []
     for j, dPm in enumerate(dP_map):
         for i, Qr in enumerate(Q_map):
             try:
@@ -524,7 +604,8 @@ def main() -> int:
                 Z_Be[j, i] = kr.Be_th
                 if kr.is_slsqp_fallback:
                     n_map_fallbacks += 1
-            except Exception:
+            except (RuntimeError, ValueError, ArithmeticError, np.linalg.LinAlgError) as error:
+                map_failures.append({"Q_W":float(Qr),"pressure_Pa":float(dPm),"error":str(error)})
                 Z_reg[j, i] = 0
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.2), dpi=300)
@@ -567,15 +648,16 @@ def main() -> int:
     dP_max_pareto = 300.0
     Re_max_pareto = 2300.0
 
+    _COST.clear()
     # 1. Baseline 128-point Sobol feasible cloud (parallel)
-    sampler = qmc.Sobol(d=4, scramble=True, seed=2026)
+    sampler = qmc.Sobol(d=4, scramble=True, seed=TRAIN_SEED)
     U_cloud = sampler.random(128)
-    lo_c = np.array([0.0018, 0.30, 0.18, 0.50])
-    hi_c = np.array([0.0085, 1.20, 0.60, 2.20])
+    lo_c = LOW
+    hi_c = HIGH
     X_cloud = lo_c + U_cloud * (hi_c - lo_c)
 
-    with ProcessPoolExecutor(max_workers=4) as ex:
-        sobol_raw_res = list(ex.map(
+    with ProcessPoolExecutor(max_workers=WORKERS) as ex:
+        sobol_raw_res = list(_resume(ex,
             _eval_sobol_worker,
             [(row, T_in_md, om_in_md, stack, hydro) for row in X_cloud],
         ))
@@ -585,13 +667,13 @@ def main() -> int:
         row for row, ep, ns in feas_cloud
         if not any((ep2 >= ep and ns2 <= ns and (ep2 > ep or ns2 < ns)) for _, ep2, ns2 in feas_cloud)
     ]
-    with ProcessPoolExecutor(max_workers=4) as ex:
-        sobol_ver_res = list(ex.map(
+    with ProcessPoolExecutor(max_workers=WORKERS) as ex:
+        sobol_ver_res = list(_resume(ex,
             _verify_pareto_worker,
             [(row, T_in_md, om_in_md, stack, hydro) for row in sobol_nondom_raw],
         ))
     sobol_nondom = _nondominated_sort([r for r in sobol_ver_res if r is not None])
-    print(f"[Part C] Sobol baseline: {len(feas_cloud)} feasible / 128, {len(sobol_nondom)} non-dominated (n=120)")
+    print(f"[Part C] Sobol initialization: {len(feas_cloud)} feasible / 128, {len(sobol_nondom)} non-dominated (n=120)")
 
     # 2. Extreme feasible anchors (min N_s, max eps_dp) in parallel across 4 workers
     scales_p = np.array([0.004, 0.8, 0.35, 1.0])
@@ -610,13 +692,13 @@ def main() -> int:
         ("max_ep", sobol_max_ep_x / scales_p, T_in_md, om_in_md, stack, hydro),
         ("max_ep", np.array([0.0018, 1.20, 0.55, 0.65]) / scales_p, T_in_md, om_in_md, stack, hydro),
     ]
-    with ProcessPoolExecutor(max_workers=4) as ex:
-        anchor_xs = list(ex.map(_solve_anchor_worker, anchor_tasks))
+    with ProcessPoolExecutor(max_workers=WORKERS) as ex:
+        anchor_xs = list(_resume(ex, _solve_anchor_worker, anchor_tasks))
 
     anchor_ns_cands = [x for x in anchor_xs[:2] if x is not None]
     anchor_ep_cands = [x for x in anchor_xs[2:] if x is not None]
-    with ProcessPoolExecutor(max_workers=4) as ex:
-        anchor_vers = list(ex.map(
+    with ProcessPoolExecutor(max_workers=WORKERS) as ex:
+        anchor_vers = list(_resume(ex,
             _verify_pareto_worker,
             [(x, T_in_md, om_in_md, stack, hydro) for x in (anchor_ns_cands + anchor_ep_cands)],
         ))
@@ -657,36 +739,60 @@ def main() -> int:
     # Split into 4 contiguous blocks so each worker does warm-start continuation across adjacent levels
     block_size = 4
     chains = [level_entries[i:i + block_size] for i in range(0, len(level_entries), block_size)]
-    with ProcessPoolExecutor(max_workers=4) as ex:
-        chain_results = list(ex.map(
+    with ProcessPoolExecutor(max_workers=WORKERS) as ex:
+        chain_results = list(_resume(ex,
             _run_eps_chain_worker,
             [(ch, T_in_md, om_in_md, stack, hydro) for ch in chains if ch],
         ))
     all_opt_xs = [x for ch_xs in chain_results for x in ch_xs]
-    with ProcessPoolExecutor(max_workers=4) as ex:
-        ver_results = list(ex.map(
+    with ProcessPoolExecutor(max_workers=WORKERS) as ex:
+        ver_results = list(_resume(ex,
             _verify_pareto_worker,
-            [(x, T_in_md, om_in_md, stack, hydro) for x in all_opt_xs],
+            [(x, T_in_md, om_in_md, stack, hydro) for x, et in all_opt_xs],
         ))
-    for d_v in ver_results:
-        if d_v is not None:
+    for d_v, (_, target) in zip(ver_results, all_opt_xs):
+        if d_v is not None and d_v["eps_dp"] >= target:
             verified_candidates.append(d_v)
 
     pareto_pts = _nondominated_sort(verified_candidates)
 
-    # Hypervolume comparison (shared worst reference point across Sobol + epsilon-constraint)
-    all_eps = [p["eps_dp"] for p in pareto_pts] + [p["eps_dp"] for p in sobol_nondom]
-    all_ns = [p["N_s"] for p in pareto_pts] + [p["N_s"] for p in sobol_nondom]
-    ref_eps = min(all_eps) - 0.05 * max(max(all_eps) - min(all_eps), 1e-6)
-    ref_ns = max(all_ns) + 0.05 * max(max(all_ns) - min(all_ns), 1e-9)
+    if len(pareto_pts) < 3:
+        raise RuntimeError("Insufficient certified points for knee selection")
+    search_budget = dict(_COST)
+    _COST.clear()
+    # Fix the reference rule before seeing any independent sample.
+    # The zero-effectiveness baseline and the worst training and search N_s
+    # define a rectangular region. Clipped points outside it add zero area.
+    ref_eps = 0.
+    ref_ns = 1.05 * max([p["N_s"] for p in pareto_pts + sobol_nondom])
+    # Holdouts are evaluated only after the optimized front is frozen.
+    test_fronts = []
+    feas_cloud = []
+    stats = []
+    with ProcessPoolExecutor(max_workers=WORKERS) as ex:
+        for seed in TEST_SEEDS:
+            rows = LOW + qmc.Sobol(4, scramble=True, seed=seed).random_base2(7) * (HIGH - LOW)
+            tasks = [(row, T_in_md, om_in_md, stack, hydro) for row in rows]
+            accepted = [r for r in _resume(ex, _verify_pareto_worker, tasks) if r is not None]
+            if not accepted:
+                raise RuntimeError(f"No eligible designs for holdout {seed}")
+            feas_cloud.extend((None, r["eps_dp"], r["N_s"]) for r in accepted)
+            test_fronts.append(_nondominated_sort(accepted))
+            stats.append({"seed": seed, "draws": len(rows), "accepted": len(accepted)})
+    all_test = [p for front in test_fronts for p in front]
+    sobol_nondom = _nondominated_sort(all_test)
     hv_eps = _hypervolume_2d(pareto_pts, ref_eps, ref_ns)
     hv_sobol = _hypervolume_2d(sobol_nondom, ref_eps, ref_ns)
+    if hv_sobol <= 0:
+        raise RuntimeError("Zero reference coverage. No relative hypervolume gain defined.")
+    for item, front in zip(stats, test_fronts):
+        item["hv"] = _hypervolume_2d(front, ref_eps, ref_ns)
     n_sobol_dom = sum(
         1 for s in sobol_nondom
         if any((p["eps_dp"] >= s["eps_dp"] and p["N_s"] <= s["N_s"] and (p["eps_dp"] > s["eps_dp"] or p["N_s"] < s["N_s"])) for p in pareto_pts)
     )
 
-    # Issue #6: Compute BOTH Utopia-Distance Compromise AND Max-Curvature Knee in normalized [0,1] space
+    # Issue #6: Compute BOTH Utopia-Distance Compromise AND Chord-Distance Knee in normalized [0,1] space
     eps_arr = np.array([p["eps_dp"] for p in pareto_pts])
     ns_arr = np.array([p["N_s"] for p in pareto_pts])
     eps_n = (eps_arr - eps_arr.min()) / max(eps_arr.max() - eps_arr.min(), 1e-12)
@@ -753,7 +859,7 @@ def main() -> int:
         ax1.scatter(
             [eps_arr[max_curv_idx]], [ns_arr[max_curv_idx]],
             marker="D", s=85, color="#17becf", edgecolor="black", zorder=6,
-            label="Max-Curvature Knee",
+            label="Chord-Distance Knee",
         )
     ax1.set_xlabel(r"Dew-Point Effectiveness $\varepsilon_{dp}$ [-]")
     ax1.set_ylabel(r"Entropy Generation Number $N_s$ [-]")
@@ -766,7 +872,7 @@ def main() -> int:
     ax2.plot(eps_arr, [p["phi_m"] for p in pareto_pts], "--s", ms=4.5, lw=1.8, color="#ff7f0e", label=r"$\phi_m$")
     ax2.axvline(eps_arr[utopia_idx], color="#2ca02c", ls="-.", lw=1.3, label="Utopia Compromise")
     if max_curv_idx != utopia_idx:
-        ax2.axvline(eps_arr[max_curv_idx], color="#17becf", ls=":", lw=1.4, label="Max-Curvature Knee")
+        ax2.axvline(eps_arr[max_curv_idx], color="#17becf", ls=":", lw=1.4, label="Chord-Distance Knee")
     ax2.set_xlabel(r"Dew-Point Effectiveness $\varepsilon_{dp}$ [-]")
     ax2.set_ylabel(r"Dimensionless Second-Law Ratio [-]")
     ax2.set_ylim(0.0, 1.05)
@@ -783,27 +889,38 @@ def main() -> int:
         "stage": "Stage 3 — KKT vs BVP Linearization Audit, 6-Regime Map & Constrained Epsilon-Constraint Pareto Front",
         "level2_be_th_conditional_note": (
             "Be_th* = 0.50 is strictly a Level-2 interior asymptotic theorem under 5 assumptions "
-            "(laminar f_F*Re=24 & Nu=7.54, t_w<<H & R_cond<<h_d^-1, C*=1 & N>>1, linearized saturation, "
+            "(laminar f_F*Re=24 & Nu=7.54, t_w<<H & R_cond<<h_d^-1, C*=1 & (1-psi)N>>1, linearized saturation, "
             "inactive dP_max/Re_max/H bounds). Finite resistance, Buck curvature, C*!=1, and active constraints "
-            "shift nonlinear optimal Be_th into [0.51, 0.89]."
+            "can change the transport fraction in either direction."
         ),
         "climate_comparisons": climate_comparisons,
         "regime_map_summary": {
             "grid_shape": [len(dP_map), len(Q_map)],
             "n_slsqp_fallbacks": n_map_fallbacks,
+            "failures": map_failures,
         },
         "pareto_summary": {
             "method": "constrained_epsilon_constraint_with_exact_n120_verification",
             "n_nondominated": len(pareto_pts),
+            "training_seed": TRAIN_SEED,
+            "search_solver_calls_by_cells": search_budget,
+            "holdout_solver_calls_by_cells": dict(_COST),
+            "hv_reference_rule": "zero effectiveness, 1.05 times maximum Ns over verified training and search fronts",
+            "budget_note": "Coverage only. Do not infer solver superiority under unequal budgets.",
+            "holdout_stats": stats,
+            "holdout_hv_mean": float(np.mean([i["hv"] for i in stats])),
+            "holdout_hv_sd": float(np.std([i["hv"] for i in stats], ddof=1)),
             "n_sobol_feasible": len(feas_cloud),
             "n_sobol_nondominated": len(sobol_nondom),
             "sobol_fraction_dominated_by_eps_constraint": float(n_sobol_dom / max(len(sobol_nondom), 1)),
             "hypervolume_ref_point": {"eps_dp_ref": ref_eps, "N_s_ref": ref_ns},
             "hypervolume_eps_constraint": hv_eps,
             "hypervolume_sobol_only": hv_sobol,
-            "hypervolume_gain_pct": float((hv_eps - hv_sobol) / max(hv_sobol, 1e-30) * 100.0),
+            "hypervolume_gain_pct": (100*(hv_eps/hv_sobol-1) if hv_sobol > 0 else None),
             "utopia_compromise_index": utopia_idx,
             "utopia_compromise_point": pareto_pts[utopia_idx],
+            "chord_knee_index": max_curv_idx,
+            "menger_index": int(np.argmax(menger_curv)),
             "max_curvature_knee_index": max_curv_idx,
             "max_curvature_knee_point": pareto_pts[max_curv_idx],
             "chord_perp_distances": chord_perp_dists.tolist(),
@@ -824,7 +941,7 @@ def main() -> int:
         "# گزارش مرحله ۳: اعتبارسنجی بهینه‌سازی KKT در برابر BVP غیرخطی و جبهه پارتوی دوهدفه",
         "# Stage 3 Report: KKT vs. Nonlinear BVP Optimization Audit & Constrained $\\varepsilon$-Constraint Pareto Front",
         "",
-        "> **چارچوب شرطی $\\mathrm{Be}_{th}^* = 0.50$ (قضیه سطح ۲):** مقدار $\\mathrm{Be}_{th}^* = 0.50$ منحصراً یک **قضیه مجانبی داخلی سطح ۲** تحت ۵ فرض صریح است (جریان آرام کاملاً توسعه‌یافته $f_F\\mathrm{Re}=24, \\mathrm{Nu}=7.54$؛ دیواره نازک و مقاومت رسانشی ناچیز $t_w\\ll H, R''_{cond}\\ll h_d^{-1}$؛ حد متعادل و NTU بالا $C^*=1, N\\gg 1$؛ خطی‌سازی اشباع؛ و طول ثابت با غیرفعال بودن قیدهای $\\Delta P_{max}, \\mathrm{Re}_{max}$ و کران‌های $H$). در حلگر غیرخطی BVP، مقاومت محدود دیواره، انحنای Buck، عدم تعادل $C^*\\ne 1$ و قیدهای فعال به‌صورت فیزیکی $\\mathrm{Be}_{th}^*$ را به بازه `[0.51, 0.89]` منتقل می‌کنند.",
+        "> **چارچوب شرطی $\\mathrm{Be}_{th}^* = 0.50$ (قضیه سطح ۲):** مقدار $\\mathrm{Be}_{th}^* = 0.50$ منحصراً یک **قضیه مجانبی داخلی سطح ۲** تحت ۵ فرض صریح است (جریان آرام کاملاً توسعه‌یافته $f_F\\mathrm{Re}=24, \\mathrm{Nu}=7.54$؛ دیواره نازک و مقاومت رسانشی ناچیز $t_w\\ll H, R''_{cond}\\ll h_d^{-1}$؛ حد متعادل و NTU بالا $C^*=1, N\\gg 1$؛ خطی‌سازی اشباع؛ و طول ثابت با غیرفعال بودن قیدهای $\\Delta P_{max}, \\mathrm{Re}_{max}$ و کران‌های $H$). در حلگر غیرخطی BVP، مقاومت محدود دیواره، انحنای Buck، عدم تعادل $C^*\\ne 1$ و قیدهای فعال به‌صورت فیزیکی $\\mathrm{Be}_{th}^*$ را تغییر می‌دهند.",
         "",
         "## ۱. ممیزی خطای خطی‌سازی و مقایسه بهینه KKT (`v2.1`) در برابر BVP غیرخطی روی ۴ اقلیم (قیدهای دقیق در `n_cells=120`)",
         "",
@@ -833,9 +950,12 @@ def main() -> int:
     ]
     for r in climate_comparisons:
         bo = r["bvp_opt"]
+        if bo is None:
+            lines.append(f"| {r['climate']} | {r['Q_req_W']} | {r['kkt_regime']} | {r['kkt_H_mm']:.2f} | یافت نشد | — | — | — | — | — | — | — |")
+            continue
         lines.append(
             f"| **{r['climate']}** | `{r['Q_req_W']:.0f}` | {r['kkt_regime']} | `{r['kkt_H_mm']:.2f}` | `{bo['H_mm']:.2f}` | "
-            f"`{r['kkt_r']:.3f}` | `{bo['r']:.3f}` | `{bo['Be_th']:.3f}` | `{bo['Q_cool_W']:.1f}` | `{r['lin_err_T_sup_K']:.2f}` | `{r['opt_diff_S_pct']:.2f}%` | `{bo['energy_rel_res']:.2e}` |"
+            f"`{r['kkt_r']:.3f}` | `{bo['r']:.3f}` | `{bo['Be_th']:.3f}` | `{bo['Q_cool_W']:.1f}` | `{r['lin_err_T_sup_K']:.2f}` | `{r['opt_diff_S_pct']}` | `{bo['energy_rel_res']:.2e}` |"
         )
 
     lines.extend([
@@ -845,9 +965,9 @@ def main() -> int:
         "## ۳. جبهه پارتوی دوهدفه قفل‌شده با روش مقید $\\varepsilon$-Constraint ($\\max\\,\\varepsilon_{dp}$ در برابر $\\min\\,N_s$؛ اقلیم `Moderate-Dry`)",
         "",
         f"- **تعداد نقاط نامغلوب تاییدشده در `n_cells=120, tol=1e-13`:** `{len(pareto_pts)}` (ذخیره‌شده در `data/phase3_pareto_front.csv` با قیدهای سخت دقیق $\\dot{{Q}}_{{cool}} \\ge 1500\\,\\mathrm{{W}},\\; \\Delta P_{{branch,w}} \\le 300\\,\\mathrm{{Pa}},\\; \\mathrm{{Re}}_{{D_h}} \\le 2300$).",
-        f"- **مقایسه ابر پایه سوبول (`128` نقطه):** جبهه سوبول `{len(sobol_nondom)}` نقطه داشت که `{n_sobol_dom}/{len(sobol_nondom)}` (`{100.0*n_sobol_dom/max(len(sobol_nondom),1):.1f}%`) از آن‌ها توسط جبهه $\\varepsilon$-Constraint مغلوب شد؛ ابرحجم (Hypervolume): `HV_eps = {hv_eps:.4e}` در برابر `HV_Sobol = {hv_sobol:.4e}` (`+{out_json['pareto_summary']['hypervolume_gain_pct']:.2f}%`).",
+        f"- **مقایسه ابر پایه سوبول (`3 × 128` نقطه):** جبهه سوبول `{len(sobol_nondom)}` نقطه داشت که `{n_sobol_dom}/{len(sobol_nondom)}` (`{100.0*n_sobol_dom/max(len(sobol_nondom),1):.1f}%`) از آن‌ها توسط جبهه $\\varepsilon$-Constraint مغلوب شد؛ ابرحجم (Hypervolume): `HV_eps = {hv_eps:.4e}` در برابر `HV_Sobol = {hv_sobol:.4e}` (`{out_json['pareto_summary']['hypervolume_gain_pct']:.2f}%`).",
         f"- **راه‌حل مصالحه کمترین فاصله تا اتوپیا (Normalized Utopia-Distance Compromise, `idx={utopia_idx}`):** $\\varepsilon_{{dp}} = {kp_pt['eps_dp']:.3f}$، $N_s = {kp_pt['N_s']:.5f}$، $\\mathrm{{Be}}_{{th}} = {kp_pt['Be_th']:.3f}$، $\\phi_m = {kp_pt['phi_m']:.3f}$، $H = {kp_pt['H_mm']:.2f}\\,\\mathrm{{mm}}$، $L = {kp_pt['L_m']:.2f}\\,\\mathrm{{m}}$، $r = {kp_pt['r']:.3f}$، $u_f = {kp_pt['u_f']:.2f}\\,\\mathrm{{m/s}}$، $\\Delta P_{{branch,w}} = {kp_pt['dP_branch_Pa']:.1f}\\,\\mathrm{{Pa}}$.",
-        f"- **نقطه زانویی بیشینه انحنا / بیشینه فاصله عمودی از وتر (Max-Curvature Knee, `idx={max_curv_idx}`):** $\\varepsilon_{{dp}} = {mc_pt['eps_dp']:.3f}$، $N_s = {mc_pt['N_s']:.5f}$، $\\mathrm{{Be}}_{{th}} = {mc_pt['Be_th']:.3f}$، $H = {mc_pt['H_mm']:.2f}\\,\\mathrm{{mm}}$، $L = {mc_pt['L_m']:.2f}\\,\\mathrm{{m}}$، $r = {mc_pt['r']:.3f}$، $u_f = {mc_pt['u_f']:.2f}\\,\\mathrm{{m/s}}$.",
+        f"- **نقطه زانویی بیشینه فاصله عمودی از وتر (Chord-Distance Knee, `idx={max_curv_idx}`):** $\\varepsilon_{{dp}} = {mc_pt['eps_dp']:.3f}$، $N_s = {mc_pt['N_s']:.5f}$، $\\mathrm{{Be}}_{{th}} = {mc_pt['Be_th']:.3f}$، $H = {mc_pt['H_mm']:.2f}\\,\\mathrm{{mm}}$، $L = {mc_pt['L_m']:.2f}\\,\\mathrm{{m}}$، $r = {mc_pt['r']:.3f}$، $u_f = {mc_pt['u_f']:.2f}\\,\\mathrm{{m/s}}$.",
         "- شکل‌های برداری تولیدشده: `figures/fig3_kkt_regime_map.{pdf,png}` و `figures/fig4_pareto_2obj_epsdp_Ns.{pdf,png}`.",
         "",
     ])
@@ -859,7 +979,7 @@ def main() -> int:
         f"(HV gain={out_json['pareto_summary']['hypervolume_gain_pct']:+.2f}%, "
         f"Sobol dominated={n_sobol_dom}/{len(sobol_nondom)}); "
         f"Utopia Compromise: eps_dp={kp_pt['eps_dp']:.3f}, N_s={kp_pt['N_s']:.5f}, Be_th={kp_pt['Be_th']:.3f}; "
-        f"Max-Curvature Knee: eps_dp={mc_pt['eps_dp']:.3f}, N_s={mc_pt['N_s']:.5f}"
+        f"Chord-Distance Knee: eps_dp={mc_pt['eps_dp']:.3f}, N_s={mc_pt['N_s']:.5f}"
     )
     return 0
 

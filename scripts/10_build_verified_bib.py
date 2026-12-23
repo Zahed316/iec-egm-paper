@@ -298,12 +298,17 @@ def main() -> int:
 
     for cite_key, doi, expected_author, role in CURATED_ENTRIES:
         meta = fetch_openalex_then_crossref(doi)
+        # Author order verified against the PolyU record linked in REFEREE_REPORT_FA.md.
+        if cite_key == "Ren2006" and meta["authors_bib"] == ["Chengqin, Ren", "Hongxing, Yang"]:
+            meta["authors_bib"] = ["Ren, Chengqin", "Yang, Hongxing"]
+            meta["authors_raw"] = ["Chengqin Ren", "Hongxing Yang"]
+            meta["source"] += "+PolyU"
         if not meta["authors_raw"]:
             print(f"[ERROR] No authors returned for {cite_key} ({doi})", file=sys.stderr)
             return 1
         first_author_norm = strip_diacritics(meta["authors_raw"][0])
         expected_norm = strip_diacritics(expected_author)
-        if expected_norm not in first_author_norm:
+        if expected_norm not in first_author_norm or (cite_key == "Ren2006" and meta["authors_bib"][0].split(",")[0] != "Ren"):
             print(
                 f"[ERROR] Author mismatch for {cite_key} ({doi}): "
                 f"expected '{expected_author}' in '{meta['authors_raw'][0]}'",

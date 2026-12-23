@@ -1,22 +1,5 @@
 #!/usr/bin/env python3
-"""
-scripts/11_audit_manuscript_consistency.py
-------------------------------------------
-Phase 5 automated submission audit (Python 3 stdlib only).
-
-Verifies:
-  1. Citation & BibTeX integrity (every \\cite key in main_en.tex exists in
-     references.bib and data/manuscript_refs_manifest.json; zero undefined refs).
-  2. Elsevier Energy Highlights gate (3-5 bullets, <= 85 characters incl. spaces
-     after stripping LaTeX math formatting to rendered text length).
-  3. Exact numerical anchor sync across main_en.tex, manuscript_en.md, and
-     manuscript_fa.md against verified Phase 3.8 disk artifacts.
-  4. All 6 figures (fig1..fig6) referenced in all 3 manuscript files.
-  5. Red-line honesty gates (PENDING_PDF_TABLE explicitly stated for BM1-BM4;
-     conditional framing of Be_th*=0.50; ASSUMED_BASELINE_SENSITIVITY_SWEPT).
-  6. Generates data/phase5_submission_audit_report.md.
-"""
-
+"""Check revised manuscript against saved replay and common-service measurements."""
 from __future__ import annotations
 
 import csv
@@ -54,6 +37,7 @@ def main() -> int:
     md_fa = MD_FA_PATH.read_text(encoding="utf-8")
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
+    tex_fa = (ROOT / "manuscript/main_fa.tex").read_text()
     checks: list[tuple[str, bool, str]] = []
 
     # 1. PDF existence and non-trivial size
@@ -65,7 +49,7 @@ def main() -> int:
 
     # 2. Citation & BibTeX integrity
     cite_keys: set[str] = set()
-    for m in re.finditer(r"\\cite\{([^}]+)\}", tex):
+    for m in re.finditer(r"\\cite\{([^}]+)\}", tex + tex_fa):
         for k in m.group(1).split(","):
             cite_keys.add(k.strip())
     bib_keys = set(re.findall(r"@\w+\{([^,\s]+),", bib))
@@ -93,103 +77,113 @@ def main() -> int:
         f"count={len(bullets)}, rendered_lens={hl_lens}",
     ))
 
-    # 4. Figure completeness (fig1..fig6 across all 3 files)
-    fig_names = [
-        "fig1_bvp_axial_profiles",
-        "fig2_wang2019_vs_coupled_egm",
-        "fig3_kkt_regime_map",
-        "fig4_pareto_2obj_epsdp_Ns",
-        "fig5_4e_pareto_pillars",
-        "fig6_sobol_sensitivity_4e",
-    ]
-    figs_ok = all(
-        (fn in tex) and (fn in md_en) and (fn in md_fa)
-        for fn in fig_names
-    )
-    checks.append(("All 6 figures referenced in EN LaTeX, EN MD, and FA MD", figs_ok, f"{len(fig_names)}/6"))
+    docs = [tex, tex_fa, md_en, md_fa]
+    figs = ("capacity", "liu_errors", "residuals", "closure", "archive_front", "service", "batch_quality")
+    sobol_path = ROOT / "data/qualified_sobol_v1"
+    if (sobol_path / "active_run.json").is_file():
+        state = json.loads((sobol_path / "active_run.json").read_text())
+        version = sobol_path / state["signature"]
+        domain = json.loads((version / "domain.json").read_text())
+        trial = json.loads((version / f"{domain['qualification']}.json").read_text())
+        translation = str.maketrans("۰۱۲۳۴۵۶۷۸۹٫", "0123456789.")
+        checks.append(("Qualified Sobol box in all four manuscripts",
+                       trial["invalid"] == 0 and len(trial["records"]) == 1088
+                       and domain["lo"] == trial["lo"] and domain["hi"] == trial["hi"]
+                       and all(all(str(k) in d.translate(translation) for k in (64, 1024, 1088))
+                               for d in docs),
+                       f"{trial['corners']} corners and {trial['probes']} interior points"))
+        if state["stage"] != "qualified":
+            invalid = sum(state["invalid"].values())
+            report = sobol_path / "report.md"
+            checks.append(("Production Sobol evidence and disclosure",
+                           state["evaluations"] == 12288 and report.is_file()
+                           and all("12288" in d.translate(translation).replace(",", "") for d in docs)
+                           and bool(invalid) == (state["stage"] == "blocked")
+                           and (version / "statistics.json").is_file() == (invalid == 0),
+                           f"{state['evaluations']} runs, {invalid} invalid"))
+        if state["stage"] == "complete":
+            figs += ("qualified_sobol",)
+    missing = [name for name in figs if not all(
+        f"../figures/{name}.{ext}" in doc and (ROOT / f"figures/{name}.{ext}").is_file()
+        for doc, ext in zip(docs, ("pdf", "pdf", "png", "png")))]
+    checks.append((f"All {len(figs)} evidence figures in both languages and formats", not missing, str(missing)))
 
-    # 5. Exact quantitative anchor sync against disk CSV/JSON
-    with open(PARETO_CSV, encoding="utf-8") as f:
-        prows = list(csv.DictReader(f))
-    knee = prows[13]
-    eps_dp_knee = f"{float(knee['eps_dp']):.4f}"
-    ns_knee = f"{float(knee['N_s']):.6f}"
-    be_knee = f"{float(knee['Be_th']):.3f}"
-    h_knee = f"{float(knee['H_mm']):.2f}"
-    dp_knee = f"{float(knee['dP_branch_Pa']):.1f}"
-    as_knee = f"{float(knee['A_s_m2']):.1f}"
+    def records(filename):
+        with (ROOT / "data" / filename).open() as f:
+            return list(csv.DictReader(f))
 
-    anchors = [
-        ("Pareto count (17)", "17"),
-        ("Hypervolume gain (+37.68%)", "37.68"),
-        ("SLSQP fallback (0/81)", "0/81"),
-        ("Richardson p_obs (2.000)", "2.000"),
-        ("BM5_OA Test 8 T_sup err (1.23)", "1.23"),
-        ("BM5_OA Test 8 Q err (1.30%)", "1.30"),
-        ("BM5_OA Table 2 MAE (3.22)", "3.22"),
-        (f"Knee eps_dp ({eps_dp_knee})", eps_dp_knee),
-        (f"Knee N_s ({ns_knee})", ns_knee),
-        (f"Knee Be_th ({be_knee})", be_knee),
-        (f"Knee H ({h_knee} mm)", h_knee),
-        (f"Knee dP ({dp_knee} Pa)", dp_knee),
-        (f"Knee A_s ({as_knee} m2)", as_knee),
-        ("Bare-core COP_e,core (161.3)", "161.3"),
-        ("Packaged COP_e,sys (38.2)", "38.2"),
-        ("High-static COP_e,sys (24.0)", "24.0"),
-        ("UCC_pkg (0.4333)", "0.4333"),
-        ("UCC_vc,tot (0.0657)", "0.0657"),
-        ("Sobol S_T,RH(Ns) (0.700)", "0.700"),
-        ("Sobol S_T,H(Be_th) (0.645)", "0.645"),
-        ("Sobol S_T,uf(UCC) (0.363)", "0.363"),
-        ("Spearman stability (1.0000)", "1.0000"),
-        ("Extreme eps_dp (1.0017)", "1.0017"),
-        ("Wang 2-term gap (1.50)", "1.50"),
-    ]
-    missing_anchors = []
-    for label, tok in anchors:
-        in_tex = tok in tex
-        in_mden = tok in md_en
-        in_mdfa = tok in md_fa
-        if not (in_tex and in_mden and in_mdfa):
-            missing_anchors.append((label, in_tex, in_mden, in_mdfa))
-    checks.append((
-        "Exact numerical anchors synced across EN LaTeX, EN MD & FA MD",
-        len(missing_anchors) == 0,
-        f"{len(anchors)-len(missing_anchors)}/{len(anchors)} PASS; missing={missing_anchors}",
-    ))
-
-    # 6. Red-line honesty & framing gates
-    has_pending_gate = all("PENDING" in doc and "PDF" in doc for doc in (tex, md_en, md_fa))
-    checks.append((
-        "BM1-BM4 PENDING_PDF_TABLE honesty gate present in all 3 files",
-        has_pending_gate,
-        "PASS" if has_pending_gate else "FAIL",
-    ))
-    has_conditional_be = all("0.50" in doc and ("conditional" in doc.lower() or "شرطی" in doc) for doc in (tex, md_en, md_fa))
-    checks.append((
-        "Conditional Be_th*=0.50 framing present in all 3 files",
-        has_conditional_be,
-        "PASS" if has_conditional_be else "FAIL",
-    ))
-    has_assumed_cost = all("ASSUMED" in doc and "BASELINE" in doc for doc in (tex, md_en, md_fa))
-    checks.append((
-        "ASSUMED_BASELINE_SENSITIVITY_SWEPT tag disclosed in all 3 files",
-        has_assumed_cost,
-        "PASS" if has_assumed_cost else "FAIL",
-    ))
-    no_false_completed = all(
-        "experimental validation completed" not in doc.lower()
-        for doc in (tex, md_en, md_fa)
-    )
-    checks.append((
-        "No prohibited 'Experimental Validation Completed' overclaim",
-        no_false_completed,
-        "PASS" if no_false_completed else "FAIL",
-    ))
+    replay = records("design_replay.csv")
+    costs = records("common_service.csv")
+    good = [row for row in costs if row["status"] == "accepted"]
+    base = [row for row in good if row["fan"]=="split" and
+            [float(row[k]) for k in ("elec_USD_kWh","water_USD_m3","lifetime_yr","IEC_cost_factor")] == [.12,1.5,15,1]]
+    anchors = []
+    for row in replay:
+        if row["id"]=="KKT":
+            q = float(row["Q_W"])
+            anchors.extend((f"{q:.2f}", f"{100*(1-q/float(row['load_W'])):.2f}"))
+    for row in base:
+        anchors.extend([f"{float(row['UCC_iec_USD_kWh']):.4f}", f"{float(row['breakeven_elec_USD_kWh']):.3f}"])
+    anchors.extend([str(len(good)), f"{float(base[0]['UCC_vc_USD_kWh']):.4f}"])
+    table = json.loads((ROOT / "data/replay_inputs/phase3_benchmark_validation.json").read_text())["benchmarks"][-1]["table2_falling_film"]
+    errors = [x["T_sup_pred_C"]-x["T_sup_exp_C"] for x in table["points"]]
+    anchors.extend([f"{sum(map(abs,errors))/len(errors):.4f}",f"{(sum(x*x for x in errors)/len(errors))**.5:.4f}"])
+    steady = [r for r in records("liu_replay.csv") if r["regime"]=="steady"]
+    checks.append(("Replay agrees with archived temperatures", len(steady)==len(errors) and
+                   all(abs(float(r["T_error_K"])-v)<1e-8 and r["converged"]=="True" and
+                       r["guards"]=="False" and float(r["max_local"])<1e-8
+                       for r,v in zip(steady, errors)), str(len(steady))))
+    shared = records("service_crosscheck.csv")
+    for field in ("COP_sys","eta_ex","CO2_avoided_kg_yr","UCC_shared"):
+        values=[float(r[field])*(100 if field=="eta_ex" else 1) for r in shared]
+        decimals=4 if field=="UCC_shared" else 2
+        anchors.extend(f"{v:.{decimals}f}" for v in (min(values),max(values)))
+    anchors.append(f"{float(next(r for r in shared if r['id']=='10')['UCC_shared']):.4f}")
+    summary = json.loads((ROOT/'data/front_summary.json').read_text())
+    anchors.extend(f"{v:.4f}" for v in summary["cost_range"])
+    for method in ("nearest","chord"):
+        anchors.append(f"{float(summary[method]['eps_dp']):.4f}")
+    batches = [json.loads((ROOT/f'data/sobol_rejections_{seed}.json').read_text())
+               for seed in (42,137,2026)]
+    for batch in batches:
+        anchors.extend([str(batch["failed_evaluations"]),str(batch["n_base"]*8)])
+    anchors.append(str(sum(b["affected_rows"] for b in batches)))
+    retried = json.loads((ROOT/'data/sobol_recovery.json').read_text())['records']
+    expected = {(b['seed'],i,j):x for b in batches for i,j,*x in b['rejected']}
+    seen = {(r['seed'],r['block'],r['row']):r['x'] for r in retried}
+    with (ROOT/'data/sobol_numeric.csv').open() as stream:
+        numeric = list(csv.DictReader(stream))
+    high_re = sum(float(r['Re_in'])>2300 for r in numeric)
+    keys = [(int(r['seed']),int(r['block']),int(r['row'])) for r in numeric]
+    full = {(b['seed'],i,j) for b in batches for i in range(8) for j in range(b['n_base'])}
+    checks.append(("Paired numerical recovery and inlet domain",
+                   len(retried)==len(expected)==132 and seen==expected
+                   and all(not r['errors'] for r in retried)
+                   and len(keys)==len(full) and set(keys)==full
+                   and all(int(row['retried'])==(k in seen) for k,row in zip(keys,numeric))
+                   and high_re==4943, f"{len(retried)} retries, {high_re} above inlet limit"))
+    anchors.extend(map(str,(len(retried),len(numeric),high_re)))
+    spacing = json.loads((ROOT/"data/validation_run/spacing_points.json").read_text())
+    anchors.extend([str(len(spacing)),str(sum(not v.get("reasons") for v in spacing))])
+    checks.append(("Distinct screened search designs", summary["count"]==14 and summary["excluded"]==[16],
+                   str(summary["count"])))
+    translate = str.maketrans("۰۱۲۳۴۵۶۷۸۹٫","0123456789.")
+    absent = [(i,a) for i,d in enumerate(docs) for a in anchors if
+              not re.search(r"(?<![\d.])"+re.escape(a)+r"(?!\d)",d.translate(translate))]
+    checks.append(("Replay, validation and price anchors", not absent, f"{len(anchors)} per document, missing={absent}"))
+    checks.append(("Common duty and scenario direction", len(base)==3 and len(good)==486 and
+                   all(float(r["Q_cool_W"]) >= float(r["Q_req_W"]) and
+                       float(r["UCC_iec_USD_kWh"])>float(r["UCC_vc_USD_kWh"]) for r in good), str(len(good))))
+    checks.append(("Steady measurements", len(errors)==17 and max(errors)<0, str(len(errors))))
+    failed = [row["id"] for row in replay if row["id"]!="KKT" and row["excluded_by"]]
+    checks.append(("Rejected archived candidates", failed==["16","17"], str(failed)))
+    banned = ["37.68", "Virgin Gap", "BM5_OA", "BM5\\_OA", "Author Name", "author@institution", "telemetry"]
+    hits = [term for term in banned if any(term in d for d in docs+[hl])]
+    checks.append(("Withdrawn claims and placeholders", not hits, str(hits)))
 
     # Write Markdown audit report
     lines = [
-        "# Phase 5 Submission Consistency Audit Report",
+        "# Bilingual Revision Consistency Audit Report",
         "",
         f"- **LaTeX Source:** `manuscript/main_en.tex`",
         f"- **Compiled PDF:** `manuscript/main_en.pdf` ({pdf_bytes:,} bytes)",
@@ -208,7 +202,7 @@ def main() -> int:
         print(f"[{status}] {name} :: {detail}")
 
     lines.append("")
-    lines.append(f"**Overall Phase 5 Gate:** {'**PASS (READY FOR AUTHOR METADATA & SUBMISSION)**' if all_pass else '**FAIL**'}")
+    lines.append(f"**Overall Phase 5 Gate:** {'**PASS (document consistency only)**' if all_pass else '**FAIL**'}")
     REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"\nWrote {REPORT_PATH}")
     return 0 if all_pass else 1

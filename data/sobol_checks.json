@@ -1,0 +1,23 @@
+[
+  {
+    "seed": 42,
+    "total": 4096,
+    "initial_failures": 66,
+    "inlet_above_limit": 2470,
+    "sha256": "10df612657a8fe20cecfcdf9737715a5a454fcddc9e663953db8eb68085511f8"
+  },
+  {
+    "seed": 137,
+    "total": 2048,
+    "initial_failures": 32,
+    "inlet_above_limit": 1239,
+    "sha256": "f68654283712212637f89f6e27e7a9b6f1add387087121613c908797ad2bd33b"
+  },
+  {
+    "seed": 2026,
+    "total": 2048,
+    "initial_failures": 34,
+    "inlet_above_limit": 1234,
+    "sha256": "59feaead9511b7f0d912da40ead4e10d8d468d62e316bc7f68e985a8e59492e6"
+  }
+]

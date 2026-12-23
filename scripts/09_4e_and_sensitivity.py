@@ -2,7 +2,7 @@
 """Tier 2: Post-Optimality 4E Assessment, Scenario Audit & Converged Global Sobol Sensitivity.
 
 Implements Red Line #4, PHASE2_MATHEMATICAL_MODEL.md Section 8, and Review Issues #4, #9, #11:
-1. Evaluates every point on the locked 17-point 2-objective Pareto front (data/phase3_pareto_front.csv)
+1. Evaluates every point on the verified 2-objective Pareto front (data/phase3_pareto_front.csv)
    under Bare-Core Baseline (dP_ext=0 Pa, W_aux=0 W), Realistic Packaged Unit (dP_ext=80 Pa, W_aux=15 W),
    and High-Static Ducted Unit (dP_ext=150 Pa, W_aux=25 W).
 2. Evaluates a 3x3 Water-Stressed / Arid Tariff & Vapor-Compression Chiller (COP_vc=3.0) comparison
@@ -22,6 +22,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import argparse
+import hashlib
 import csv
 import json
 from multiprocessing import Pool
@@ -40,14 +41,17 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from iec_egm.bvp_solver import BVPResult, StackConfig, solve_stack_bvp
-from iec_egm.four_e import FourEConfig, evaluate_four_e, evaluate_vc_chiller_reference
+from iec_egm.sensitivity import checked_sample
+from iec_egm.screening import failures, numerical_failures, dry_peak_rh
+from iec_egm.kkt_analytical import KKTParams
+from iec_egm.four_e import evaluate_common_service, FourEConfig, evaluate_four_e, evaluate_vc_chiller_reference
 from iec_egm.hydrodynamics import HydroConfig
 from iec_egm.properties import omega_from_pv, p_v_sat
 
 VAR_NAMES = ["T_in_C", "RH_in", "H_mm", "L_m", "r", "u_f"]
 VAR_LABELS = [r"$T_{in}$", r"$\mathrm{RH}_{in}$", r"$H$", r"$L$", r"$r$", r"$u_f$"]
-SOBOL_LO = np.array([28.0, 0.15, 2.0, 0.4, 0.22, 0.6], dtype=float)
-SOBOL_HI = np.array([42.0, 0.50, 6.0, 1.1, 0.55, 2.0], dtype=float)
+SOBOL_LO = np.array([28.0, 0.15, 1.5, 0.2, 0.15, 0.2], dtype=float)
+SOBOL_HI = np.array([42.0, 0.50, 12.0, 1.2, 0.70, 4.0], dtype=float)
 
 # Worker globals initialized once per Pool process
 _W_STACK: StackConfig | None = None
@@ -97,37 +101,25 @@ def _oat_worker(p: dict[str, float]) -> tuple[BVPResult, float]:
         hydro=_W_HYDRO,
         sat_mode="buck",
         n_cells=40,
-        tol=1e-10,
+        tol=1e-13,
     )
     return res, _W_STACK.A_s(H_m, p["L_m"])
 
 
-def _sobol_worker(row: np.ndarray) -> tuple[bool, bool, float, float, float]:
+def _clean(res):
+    return not numerical_failures(res)
+
+
+def _sobol_worker(row: np.ndarray) -> tuple[bool, bool, float, float, float, bool]:
     assert _W_STACK is not None and _W_HYDRO is not None and _W_FOUR_E is not None
-    T_K = float(row[0]) + 273.15
-    rh = float(row[1])
-    H_m = float(row[2]) / 1000.0
-    L_m = float(row[3])
-    r = float(row[4])
-    u_f = float(row[5])
-    om = omega_from_pv(rh * p_v_sat(T_K, sat_mode="buck"), _W_STACK.P_in)
-    res = solve_stack_bvp(
-        H=H_m,
-        L=L_m,
-        r=r,
-        u_f=u_f,
-        T_in=T_K,
-        omega_in=om,
-        stack=_W_STACK,
-        hydro=_W_HYDRO,
-        sat_mode="buck",
-        n_cells=40,
-        tol=1e-10,
-    )
-    if not res.converged:
-        return False, bool(res.guards_active), float("nan"), float("nan"), float("nan")
+    H_m, L_m = float(row[2])/1000, float(row[3])
+    res = checked_sample(row, _W_STACK, _W_HYDRO)
+    if not _clean(res):
+        return False, bool(res.guards_active), float("nan"), float("nan"), float("nan"), False
     fe = evaluate_four_e(res, _W_STACK.A_s(H_m, L_m), _W_FOUR_E)
-    return True, bool(res.guards_active), float(fe["N_s"]), float(fe["Be_th"]), float(fe["UCC_USD_kWh"])
+    inside = (0 <= max(res.Re_d_max, res.Re_w_max) <= KKTParams().Re_max
+              and dry_peak_rh(res) <= 1)
+    return True, False, float(fe["N_s"]), float(fe["Be_th"]), float(fe["UCC_USD_kWh"]), inside
 
 
 def _evaluate_sobol_sample_pool(
@@ -142,7 +134,7 @@ def _evaluate_sobol_sample_pool(
     if cache_path is not None and cache_path.exists():
         z = np.load(cache_path)
         if (
-            int(z["seed"]) == seed
+            "domain" in z and int(z["seed"]) == seed
             and int(z["N_base"]) == N_base
             and np.allclose(z["lo"], SOBOL_LO)
             and np.allclose(z["hi"], SOBOL_HI)
@@ -154,6 +146,7 @@ def _evaluate_sobol_sample_pool(
                 "elapsed_s": float(z["elapsed_s"]),
                 "conv": z["conv"],
                 "guards": z["guards"],
+                "domain": z["domain"],
                 "N_s": z["N_s"],
                 "Be_th": z["Be_th"],
                 "UCC": z["UCC"],
@@ -172,20 +165,35 @@ def _evaluate_sobol_sample_pool(
 
     all_X = np.vstack(blocks)
     t0 = time.perf_counter()
-    results = pool.map(_sobol_worker, all_X, chunksize=8)
+    results = []
+    for start in range(0, len(all_X), 32):
+        part = cache_dir / f"{seed}_{N_base}_{start}.npy" if cache_dir else None
+        if part and part.exists():
+            batch = np.load(part, allow_pickle=False)
+        else:
+            batch = pool.map(_sobol_worker, all_X[start:start+32], chunksize=2)
+            if part:
+                part.parent.mkdir(parents=True, exist_ok=True)
+                tmp = part.with_suffix(f".{os.getpid()}.tmp")
+                with tmp.open("wb") as handle:
+                    np.save(handle, np.asarray(batch, dtype=float))
+                tmp.replace(part)
+        results.extend(batch)
     elapsed = time.perf_counter() - t0
 
     n_blocks = d_dim + 2
     conv_mat = np.array([r[0] for r in results], dtype=bool).reshape(n_blocks, N_base)
     guard_mat = np.array([r[1] for r in results], dtype=bool).reshape(n_blocks, N_base)
+    domain_mat = np.array([r[5] for r in results], dtype=bool).reshape(n_blocks, N_base)
     ns_mat = np.array([r[2] for r in results], dtype=float).reshape(n_blocks, N_base)
     be_mat = np.array([r[3] for r in results], dtype=float).reshape(n_blocks, N_base)
     ucc_mat = np.array([r[4] for r in results], dtype=float).reshape(n_blocks, N_base)
 
     if cache_path is not None:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_cache = cache_path.with_suffix(f".{os.getpid()}.npz")
         np.savez_compressed(
-            cache_path,
+            tmp_cache,
             seed=np.array(seed),
             N_base=np.array(N_base),
             elapsed_s=np.array(elapsed),
@@ -193,10 +201,12 @@ def _evaluate_sobol_sample_pool(
             hi=SOBOL_HI,
             conv=conv_mat,
             guards=guard_mat,
+            domain=domain_mat,
             N_s=ns_mat,
             Be_th=be_mat,
             UCC=ucc_mat,
         )
+        tmp_cache.replace(cache_path)
 
     return {
         "seed": seed,
@@ -204,6 +214,7 @@ def _evaluate_sobol_sample_pool(
         "elapsed_s": elapsed,
         "conv": conv_mat,
         "guards": guard_mat,
+        "domain": domain_mat,
         "N_s": ns_mat,
         "Be_th": be_mat,
         "UCC": ucc_mat,
@@ -228,6 +239,11 @@ def _compute_sobol_stats_for_slice(
     # Row-wise validity mask (exclude row only if any block failed or triggered guards)
     valid_rows = np.all(conv_sub & (~guard_sub), axis=0)
     n_valid_rows = int(np.sum(valid_rows))
+    if n_valid_rows != N_sub:
+        raise RuntimeError(f"Invalid Sobol blocks: {N_sub-n_valid_rows} of {N_sub}. No selective deletion.")
+    domain = raw_eval.get("domain")
+    if domain is None or domain[:, :N_sub].shape != conv_sub.shape or not domain[:, :N_sub].all():
+        raise RuntimeError("Physical domain unverified or exceeded. Withholding Sobol rankings.")
     if n_valid_rows < 4:
         raise RuntimeError(f"Insufficient valid Sobol rows ({n_valid_rows}/{N_sub}) for seed={raw_eval['seed']}.")
 
@@ -314,6 +330,14 @@ def main() -> int:
 
     cache_dir = None if args.no_cache else (REPO_ROOT / "data" / ".sobol_cache")
 
+    if cache_dir:
+        signature = hashlib.sha256()
+        for file in [Path(__file__), REPO_ROOT / "config/phase3_params.json",
+                     *sorted((REPO_ROOT / "src/iec_egm").glob("*.py"))]:
+            signature.update(file.read_bytes())
+        signature.update(np.__version__.encode())
+        cache_dir /= signature.hexdigest()[:20]
+
     with open(REPO_ROOT / "config" / "phase3_params.json", "r", encoding="utf-8") as f:
         cfg = json.load(f)
 
@@ -365,10 +389,10 @@ def main() -> int:
         K_minor_ext_sum=pkg_scenarios["high_static_ducted_unit"]["K_minor_ext_sum"],
     )
 
-    n_workers = min(4, os.cpu_count() or 1)
+    n_workers = max(1, min(4, int(os.getenv("IEC_WORKERS", "2")), os.cpu_count() or 1))
 
     if args.only_seeds is not None:
-        with Pool(processes=n_workers, initializer=_init_worker, initargs=(stack, hydro, cfg_core)) as pool:
+        with Pool(processes=n_workers, initializer=_init_worker, initargs=(stack, hydro, cfg_pkg)) as pool:
             for sd in args.only_seeds:
                 n_b = 512 if sd == 42 else 256
                 print(f"Pre-computing Sobol batch seed={sd}, N_base={n_b} ({n_b * 8} evals) on {n_workers} workers...", flush=True)
@@ -380,9 +404,9 @@ def main() -> int:
     T_in_md = md["T_in_C"] + 273.15
     om_in_md = md["omega_in"]
 
-    with Pool(processes=n_workers, initializer=_init_worker, initargs=(stack, hydro, cfg_core)) as pool:
+    with Pool(processes=n_workers, initializer=_init_worker, initargs=(stack, hydro, cfg_pkg)) as pool:
         # ------------------------------------------------------------------
-        # 1. Post-Optimality 4E Evaluation Along the Locked 17-Point Pareto Front
+        # 1. Post-Optimality 4E Evaluation Along the Verified Pareto Front
         # ------------------------------------------------------------------
         with open(REPO_ROOT / "data" / "phase3_pareto_front.csv", "r", encoding="utf-8") as f:
             pareto_inputs = list(csv.DictReader(f))
@@ -397,7 +421,8 @@ def main() -> int:
 
         pareto_4e_rows: list[dict[str, float]] = []
         for row, (res, A_s) in zip(pareto_inputs, pareto_bvp_results):
-            if not res.converged or res.guards_active:
+            x = [float(row["H_mm"])/1000, float(row["L_m"]), float(row["r"]), float(row["u_f"])]
+            if failures(x, res, 1500):
                 raise RuntimeError(
                     f"Pareto point failed clean convergence: H={row['H_mm']}, converged={res.converged}, guards={res.guards_active}"
                 )
@@ -406,6 +431,8 @@ def main() -> int:
             fe_duct = evaluate_four_e(res, A_s, cfg_duct)
 
             combined = dict(fe_core)
+            shared = evaluate_common_service(res, A_s, 1500., cfg_pkg)
+            combined.update({"shared_" + k: v for k,v in shared.items()})
             combined.update({
                 "H_mm": float(row["H_mm"]),
                 "L_m": float(row["L_m"]),
@@ -444,7 +471,13 @@ def main() -> int:
         # Identify knee index from phase3_kkt_vs_bvp.json
         with open(REPO_ROOT / "data" / "phase3_kkt_vs_bvp.json", "r", encoding="utf-8") as f:
             s3 = json.load(f)
-        knee_idx = min(s3["pareto_summary"]["knee_index"], len(pareto_4e_rows) - 1)
+        summary = s3["pareto_summary"]
+        knee_idx = summary["max_curvature_knee_index"]
+        if not 0 <= knee_idx < len(pareto_inputs) or any(
+            float(pareto_inputs[knee_idx][k]) != float(summary["max_curvature_knee_point"][k])
+            for k in ("H_mm", "L_m", "r", "u_f")
+        ):
+            raise ValueError("Front and knee metadata do not match")
         knee = pareto_4e_rows[knee_idx]
         knee_res, knee_As = pareto_bvp_results[knee_idx]
 
@@ -458,20 +491,20 @@ def main() -> int:
                 c_pkg_t = FourEConfig(**{**cfg_pkg.__dict__, "tariff_water_USD_m3": tw, "tariff_elec_USD_kWh": te})
                 c_duct_t = FourEConfig(**{**cfg_duct.__dict__, "tariff_water_USD_m3": tw, "tariff_elec_USD_kWh": te})
 
-                o_core_t = evaluate_four_e(knee_res, knee_As, c_core_t)
-                o_pkg_t = evaluate_four_e(knee_res, knee_As, c_pkg_t)
-                o_duct_t = evaluate_four_e(knee_res, knee_As, c_duct_t)
-                vc_t = evaluate_vc_chiller_reference(knee_res.Q_cool, c_pkg_t)
+                o_core_t = evaluate_common_service(knee_res, knee_As, 1500., c_core_t)
+                o_pkg_t = evaluate_common_service(knee_res, knee_As, 1500., c_pkg_t)
+                o_duct_t = evaluate_common_service(knee_res, knee_As, 1500., c_duct_t)
+                vc_t = evaluate_vc_chiller_reference(1500., c_pkg_t)
 
-                ucc_pkg = o_pkg_t["UCC_USD_kWh"]
+                ucc_pkg = o_pkg_t["UCC_iec_USD_kWh"]
                 ucc_vc_op = float(vc_t["UCC_vc_op_USD_kWh"])
                 ucc_vc_tot = float(vc_t["UCC_vc_tot_USD_kWh"])
                 tariff_matrix.append({
                     "tariff_water_USD_m3": float(tw),
                     "tariff_elec_USD_kWh": float(te),
-                    "UCC_core_USD_kWh": o_core_t["UCC_USD_kWh"],
+                    "UCC_core_USD_kWh": o_core_t["UCC_iec_USD_kWh"],
                     "UCC_pkg_USD_kWh": ucc_pkg,
-                    "UCC_duct_USD_kWh": o_duct_t["UCC_USD_kWh"],
+                    "UCC_duct_USD_kWh": o_duct_t["UCC_iec_USD_kWh"],
                     "UCC_vc_op_USD_kWh": ucc_vc_op,
                     "UCC_vc_tot_USD_kWh": ucc_vc_tot,
                     "pkg_minus_vc_op_USD_kWh": ucc_pkg - ucc_vc_op,
@@ -570,6 +603,8 @@ def main() -> int:
             v_lo, v_hi = oat_perturb[k]
             res_lo, As_lo = oat_bvps[2 * idx_k]
             res_hi, As_hi = oat_bvps[2 * idx_k + 1]
+            if not (_clean(res_lo) and _clean(res_hi)):
+                raise RuntimeError(f"Invalid OAT pair for {k}")
             o_lo = evaluate_four_e(res_lo, As_lo, cfg_core)
             o_hi = evaluate_four_e(res_hi, As_hi, cfg_core)
             o_lo_pkg = evaluate_four_e(res_lo, As_lo, cfg_pkg)
@@ -595,6 +630,8 @@ def main() -> int:
             c_hi = FourEConfig(**{**cfg_core.__dict__, field: base_val * 1.5})
             c_lo_pkg = FourEConfig(**{**cfg_pkg.__dict__, field: base_val * 0.5})
             c_hi_pkg = FourEConfig(**{**cfg_pkg.__dict__, field: base_val * 1.5})
+            if not (_clean(res_lo) and _clean(res_hi)):
+                raise RuntimeError(f"Invalid OAT pair for {k}")
             o_lo = evaluate_four_e(knee_res, knee_As, c_lo)
             o_hi = evaluate_four_e(knee_res, knee_As, c_hi)
             o_lo_pkg = evaluate_four_e(knee_res, knee_As, c_lo_pkg)
@@ -731,6 +768,8 @@ def main() -> int:
             "n_bootstrap": 1000,
             "bootstrap_seed": 12345,
             "variables": VAR_NAMES,
+            "UCC_scenario": "packaged",
+            "domain": "input box, not feasibility-conditioned",
             "bounds_lo": SOBOL_LO.tolist(),
             "bounds_hi": SOBOL_HI.tolist(),
             "N_s": {

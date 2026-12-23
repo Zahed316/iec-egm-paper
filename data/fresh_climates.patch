@@ -1,0 +1,339 @@
+--- a/scripts/08_pareto_and_kkt_comparison.py
++++ b/scripts/08_pareto_and_kkt_comparison.py
+@@ -31,29 +31,11 @@
+ REPO_ROOT = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(REPO_ROOT / "src"))
+ 
+-from iec_egm.bvp_solver import StackConfig, solve_stack_bvp as _solve_stack
++from iec_egm.bvp_solver import StackConfig, solve_stack_bvp
+ from iec_egm.hydrodynamics import HydroConfig
+ from iec_egm.kkt_analytical import KKTParams, asymptotic_scaling_law, solve_kkt_level1
+ 
+ 
+-from iec_egm.screening import failures, numerical_failures
+-from collections import Counter
+-
+-_CALLS = Counter()
+-_COST = Counter()
+-
+-
+-def solve_stack_bvp(**params):
+-    _CALLS[str(params["n_cells"])] += 1
+-    return _solve_stack(**params)
+-
+-
+-def _counted(worker, task):
+-    _CALLS.clear()
+-    result = worker(task)
+-    return {"value": result, "calls": dict(_CALLS)}
+-
+-
+ WORKERS = max(1, min(4, int(os.getenv("IEC_WORKERS", "4"))))
+ DOMAIN = KKTParams()
+ LOW = np.array([DOMAIN.H_min, DOMAIN.L_min, DOMAIN.r_min, DOMAIN.u_f_min])
+@@ -62,20 +44,19 @@
+ TEST_SEEDS = (42, 137, 31415)
+ 
+ 
+-
+-
+-
+-def _peak_re(r):
+-    return max(r.Re_d_max, r.Re_w_max)
+-
+-
+ def _quality(r):
+-    return not numerical_failures(r)
++    return bool(r.converged and not r.guards_active and
++                len(r.local_residuals) == 5 and
++                all(abs(v) < 1e-8 for v in r.local_residuals.values()) and
++                abs(r.energy_rel_res) < 1e-12 and
++                abs(r.entropy_rel_res_buck_adj) < 1e-11 and
++                abs(r.exergy_rel_res_buck_adj) < 1e-11)
+ 
+ 
+ def _eligible(x, r, load, pressure):
+-    from iec_egm.screening import dry_peak_rh
+-    return not failures(x, r, load, pressure) and dry_peak_rh(r) <= 1.
++    return bool(_quality(r) and np.all((LOW <= x) & (x <= HIGH))
++                and r.Q_cool >= load and r.dP_branch_w <= pressure
++                and max(r.Re_d_in, r.Re_w_max) <= DOMAIN.Re_max)
+ 
+ 
+ def _encode(v):
+@@ -95,25 +76,21 @@
+     for task in tasks:
+         key = json.dumps(task, default=lambda v: vars(v) if hasattr(v, "__dict__") else _encode(v), sort_keys=True)
+         path = folder / (hashlib.sha256(key.encode()).hexdigest() + ".json")
+-        jobs.append((path, None if path.exists() else ex.submit(_counted, worker, task)))
++        jobs.append((path, None if path.exists() else ex.submit(worker, task)))
+     for path, job in jobs:
+         if job is None:
+-            payload = json.loads(path.read_text())
+-        else:
+-            payload = job.result()
+-            tmp = path.with_suffix(f".{os.getpid()}.tmp")
+-            tmp.write_text(json.dumps(payload, default=_encode))
+-            tmp.replace(path)
+-        # Count each task once even on resume. This is the cold-run solver budget.
+-        _COST.update(payload["calls"])
+-        result = payload["value"]
+-        if job is None and result is not None:
+-            if worker == _solve_anchor_worker:
++            result = json.loads(path.read_text())
++            if result is not None and worker == _solve_anchor_worker:
+                 result = np.array(result)
+             elif worker == _run_eps_chain_worker:
+-                result = [(np.array(x),et) for x,et in result]
+-            elif worker == _eval_sobol_worker:
++                result = [(np.array(x), et) for x, et in result]
++            elif result is not None and worker == _eval_sobol_worker:
+                 result[0] = np.array(result[0])
++        else:
++            result = job.result()
++            tmp = path.with_suffix(f".{os.getpid()}.tmp")
++            tmp.write_text(json.dumps(result, default=_encode))
++            tmp.replace(path)
+         yield result
+ 
+ 
+@@ -127,7 +104,7 @@
+     hydro: HydroConfig,
+     n_cells_opt: int = 20,
+     n_cells_ver: int = 120,
+-) -> dict | None:
++) -> dict:
+     """Warm-started derivative-free (COBYLA) nonlinear BVP minimizer with exact n_cells=120 constraint verification."""
+     scales = np.array([0.004, 0.8, 0.35, 1.0])
+     lo_phys = LOW
+@@ -156,7 +133,7 @@
+         cons = [
+             {"type": "ineq", "fun": lambda u: (eval_u(u).Q_cool - q_tgt) / max(Q_req, 100.0) if eval_u(u).converged else -1.0},
+             {"type": "ineq", "fun": lambda u: (dp_tgt - eval_u(u).dP_branch_w) / max(dP_max, 50.0) if eval_u(u).converged else -1.0},
+-            {"type": "ineq", "fun": lambda u: (re_lim - _peak_re(eval_u(u))) / 2300.0 if eval_u(u).converged else -1.0},
++            {"type": "ineq", "fun": lambda u: (re_lim - eval_u(u).Re_d_in) / 2300.0 if eval_u(u).converged else -1.0},
+             {"type": "ineq", "fun": lambda u: u[0] - lo[0]},
+             {"type": "ineq", "fun": lambda u: hi[0] - u[0]},
+             {"type": "ineq", "fun": lambda u: u[1] - lo[1]},
+@@ -239,7 +216,7 @@
+         "N_s": best_r.N_s,
+         "eps_dp": best_r.eps_dp,
+         "dP_branch_Pa": best_r.dP_branch_w,
+-        "Re_Dh": _peak_re(best_r),
++        "Re_Dh": best_r.Re_d_in,
+         "converged": best_r.converged,
+         "guards_active": best_r.guards_active,
+         "energy_rel_res": best_r.energy_rel_res,
+@@ -337,7 +314,7 @@
+         r_c.converged and (not r_c.guards_active)
+         and r_c.Q_cool >= 1500.0
+         and r_c.dP_branch_w <= 300.0
+-        and _peak_re(r_c) <= 2300.0
++        and r_c.Re_d_in <= 2300.0
+     ):
+         return (row, r_c.eps_dp, r_c.N_s)
+     return None
+@@ -381,7 +358,7 @@
+     cons = [
+         {"type": "ineq", "fun": lambda u: (eval_opt(u).Q_cool - q_tgt) / 1500.0 if eval_opt(u).converged else -1.0},
+         {"type": "ineq", "fun": lambda u: (dp_tgt - eval_opt(u).dP_branch_w) / 300.0 if eval_opt(u).converged else -1.0},
+-        {"type": "ineq", "fun": lambda u: (re_tgt - _peak_re(eval_opt(u))) / 2300.0 if eval_opt(u).converged else -1.0},
++        {"type": "ineq", "fun": lambda u: (re_tgt - eval_opt(u).Re_d_in) / 2300.0 if eval_opt(u).converged else -1.0},
+         {"type": "ineq", "fun": lambda u: u[0] - lo_p[0]},
+         {"type": "ineq", "fun": lambda u: hi_p[0] - u[0]},
+         {"type": "ineq", "fun": lambda u: u[1] - lo_p[1]},
+@@ -404,7 +381,7 @@
+         r_ev.converged and (not r_ev.guards_active)
+         and r_ev.Q_cool >= 1500.0 * 1.001
+         and r_ev.dP_branch_w <= 300.0 * 0.999
+-        and _peak_re(r_ev) <= 2299.0
++        and r_ev.Re_d_in <= 2299.0
+     ):
+         return np.clip(res.x, lo_p, hi_p) * scales_p
+     return None
+@@ -440,7 +417,7 @@
+         cons = [
+             {"type": "ineq", "fun": lambda u: (eval_opt(u).Q_cool - q_tgt) / 1500.0 if eval_opt(u).converged else -1.0},
+             {"type": "ineq", "fun": lambda u: (dp_tgt - eval_opt(u).dP_branch_w) / 300.0 if eval_opt(u).converged else -1.0},
+-            {"type": "ineq", "fun": lambda u: (re_tgt - _peak_re(eval_opt(u))) / 2300.0 if eval_opt(u).converged else -1.0},
++            {"type": "ineq", "fun": lambda u: (re_tgt - eval_opt(u).Re_d_in) / 2300.0 if eval_opt(u).converged else -1.0},
+             {"type": "ineq", "fun": lambda u: u[0] - lo_p[0]},
+             {"type": "ineq", "fun": lambda u: hi_p[0] - u[0]},
+             {"type": "ineq", "fun": lambda u: u[1] - lo_p[1]},
+@@ -471,7 +448,7 @@
+             r_ev.converged and (not r_ev.guards_active)
+             and r_ev.Q_cool >= 1500.0 * 1.001
+             and r_ev.dP_branch_w <= 300.0 * 0.999
+-            and _peak_re(r_ev) <= 2299.0
++            and r_ev.Re_d_in <= 2299.0
+             and r_ev.eps_dp >= eps_min_target - 1e-4
+         ):
+             x_sol = np.clip(res.x, lo_p, hi_p) * scales_p
+@@ -494,7 +471,7 @@
+         "Q_cool_W": r_ver.Q_cool,
+         "dP_branch_Pa": r_ver.dP_branch_w,
+         "W_hyd_W": r_ver.W_hyd,
+-        "Re_Dh": _peak_re(r_ver),
++        "Re_Dh": r_ver.Re_d_in,
+         "H_mm": float(x[0] * 1000.0),
+         "L_m": float(x[1]),
+         "r": float(x[2]),
+@@ -518,7 +495,7 @@
+         )
+     ]
+     nd.sort(key=lambda p: p["eps_dp"])
+-    return list({(p["eps_dp"], p["N_s"]): p for p in nd}.values())
++    return nd
+ 
+ 
+ def _hypervolume_2d(pts: list[dict], ref_eps: float, ref_ns: float) -> float:
+@@ -589,7 +566,6 @@
+     Z_reg = np.zeros((len(dP_map), len(Q_map)))
+     Z_Be = np.full((len(dP_map), len(Q_map)), np.nan)
+     n_map_fallbacks = 0
+-    map_failures = []
+     for j, dPm in enumerate(dP_map):
+         for i, Qr in enumerate(Q_map):
+             try:
+@@ -604,8 +580,7 @@
+                 Z_Be[j, i] = kr.Be_th
+                 if kr.is_slsqp_fallback:
+                     n_map_fallbacks += 1
+-            except (RuntimeError, ValueError, ArithmeticError, np.linalg.LinAlgError) as error:
+-                map_failures.append({"Q_W":float(Qr),"pressure_Pa":float(dPm),"error":str(error)})
++            except Exception:
+                 Z_reg[j, i] = 0
+ 
+     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.2), dpi=300)
+@@ -648,7 +623,6 @@
+     dP_max_pareto = 300.0
+     Re_max_pareto = 2300.0
+ 
+-    _COST.clear()
+     # 1. Baseline 128-point Sobol feasible cloud (parallel)
+     sampler = qmc.Sobol(d=4, scramble=True, seed=TRAIN_SEED)
+     U_cloud = sampler.random(128)
+@@ -758,13 +732,6 @@
+ 
+     if len(pareto_pts) < 3:
+         raise RuntimeError("Insufficient certified points for knee selection")
+-    search_budget = dict(_COST)
+-    _COST.clear()
+-    # Fix the reference rule before seeing any independent sample.
+-    # The zero-effectiveness baseline and the worst training and search N_s
+-    # define a rectangular region. Clipped points outside it add zero area.
+-    ref_eps = 0.
+-    ref_ns = 1.05 * max([p["N_s"] for p in pareto_pts + sobol_nondom])
+     # Holdouts are evaluated only after the optimized front is frozen.
+     test_fronts = []
+     feas_cloud = []
+@@ -781,10 +748,13 @@
+             stats.append({"seed": seed, "draws": len(rows), "accepted": len(accepted)})
+     all_test = [p for front in test_fronts for p in front]
+     sobol_nondom = _nondominated_sort(all_test)
++    # Hypervolume comparison (shared worst reference point across Sobol + epsilon-constraint)
++    all_eps = [p["eps_dp"] for p in pareto_pts] + [p["eps_dp"] for p in all_test]
++    all_ns = [p["N_s"] for p in pareto_pts] + [p["N_s"] for p in all_test]
++    ref_eps = min(all_eps) - 0.05 * max(max(all_eps) - min(all_eps), 1e-6)
++    ref_ns = max(all_ns) + 0.05 * max(max(all_ns) - min(all_ns), 1e-9)
+     hv_eps = _hypervolume_2d(pareto_pts, ref_eps, ref_ns)
+     hv_sobol = _hypervolume_2d(sobol_nondom, ref_eps, ref_ns)
+-    if hv_sobol <= 0:
+-        raise RuntimeError("Zero reference coverage. No relative hypervolume gain defined.")
+     for item, front in zip(stats, test_fronts):
+         item["hv"] = _hypervolume_2d(front, ref_eps, ref_ns)
+     n_sobol_dom = sum(
+@@ -792,7 +762,7 @@
+         if any((p["eps_dp"] >= s["eps_dp"] and p["N_s"] <= s["N_s"] and (p["eps_dp"] > s["eps_dp"] or p["N_s"] < s["N_s"])) for p in pareto_pts)
+     )
+ 
+-    # Issue #6: Compute BOTH Utopia-Distance Compromise AND Chord-Distance Knee in normalized [0,1] space
++    # Issue #6: Compute BOTH Utopia-Distance Compromise AND Max-Curvature Knee in normalized [0,1] space
+     eps_arr = np.array([p["eps_dp"] for p in pareto_pts])
+     ns_arr = np.array([p["N_s"] for p in pareto_pts])
+     eps_n = (eps_arr - eps_arr.min()) / max(eps_arr.max() - eps_arr.min(), 1e-12)
+@@ -859,7 +829,7 @@
+         ax1.scatter(
+             [eps_arr[max_curv_idx]], [ns_arr[max_curv_idx]],
+             marker="D", s=85, color="#17becf", edgecolor="black", zorder=6,
+-            label="Chord-Distance Knee",
++            label="Max-Curvature Knee",
+         )
+     ax1.set_xlabel(r"Dew-Point Effectiveness $\varepsilon_{dp}$ [-]")
+     ax1.set_ylabel(r"Entropy Generation Number $N_s$ [-]")
+@@ -872,7 +842,7 @@
+     ax2.plot(eps_arr, [p["phi_m"] for p in pareto_pts], "--s", ms=4.5, lw=1.8, color="#ff7f0e", label=r"$\phi_m$")
+     ax2.axvline(eps_arr[utopia_idx], color="#2ca02c", ls="-.", lw=1.3, label="Utopia Compromise")
+     if max_curv_idx != utopia_idx:
+-        ax2.axvline(eps_arr[max_curv_idx], color="#17becf", ls=":", lw=1.4, label="Chord-Distance Knee")
++        ax2.axvline(eps_arr[max_curv_idx], color="#17becf", ls=":", lw=1.4, label="Max-Curvature Knee")
+     ax2.set_xlabel(r"Dew-Point Effectiveness $\varepsilon_{dp}$ [-]")
+     ax2.set_ylabel(r"Dimensionless Second-Law Ratio [-]")
+     ax2.set_ylim(0.0, 1.05)
+@@ -889,24 +859,19 @@
+         "stage": "Stage 3 — KKT vs BVP Linearization Audit, 6-Regime Map & Constrained Epsilon-Constraint Pareto Front",
+         "level2_be_th_conditional_note": (
+             "Be_th* = 0.50 is strictly a Level-2 interior asymptotic theorem under 5 assumptions "
+-            "(laminar f_F*Re=24 & Nu=7.54, t_w<<H & R_cond<<h_d^-1, C*=1 & (1-psi)N>>1, linearized saturation, "
++            "(laminar f_F*Re=24 & Nu=7.54, t_w<<H & R_cond<<h_d^-1, C*=1 & N>>1, linearized saturation, "
+             "inactive dP_max/Re_max/H bounds). Finite resistance, Buck curvature, C*!=1, and active constraints "
+-            "can change the transport fraction in either direction."
++            "shift nonlinear optimal Be_th into [0.51, 0.89]."
+         ),
+         "climate_comparisons": climate_comparisons,
+         "regime_map_summary": {
+             "grid_shape": [len(dP_map), len(Q_map)],
+             "n_slsqp_fallbacks": n_map_fallbacks,
+-            "failures": map_failures,
+         },
+         "pareto_summary": {
+             "method": "constrained_epsilon_constraint_with_exact_n120_verification",
+             "n_nondominated": len(pareto_pts),
+             "training_seed": TRAIN_SEED,
+-            "search_solver_calls_by_cells": search_budget,
+-            "holdout_solver_calls_by_cells": dict(_COST),
+-            "hv_reference_rule": "zero effectiveness, 1.05 times maximum Ns over verified training and search fronts",
+-            "budget_note": "Coverage only. Do not infer solver superiority under unequal budgets.",
+             "holdout_stats": stats,
+             "holdout_hv_mean": float(np.mean([i["hv"] for i in stats])),
+             "holdout_hv_sd": float(np.std([i["hv"] for i in stats], ddof=1)),
+@@ -916,11 +881,9 @@
+             "hypervolume_ref_point": {"eps_dp_ref": ref_eps, "N_s_ref": ref_ns},
+             "hypervolume_eps_constraint": hv_eps,
+             "hypervolume_sobol_only": hv_sobol,
+-            "hypervolume_gain_pct": (100*(hv_eps/hv_sobol-1) if hv_sobol > 0 else None),
++            "hypervolume_gain_pct": float((hv_eps - hv_sobol) / max(hv_sobol, 1e-30) * 100.0),
+             "utopia_compromise_index": utopia_idx,
+             "utopia_compromise_point": pareto_pts[utopia_idx],
+-            "chord_knee_index": max_curv_idx,
+-            "menger_index": int(np.argmax(menger_curv)),
+             "max_curvature_knee_index": max_curv_idx,
+             "max_curvature_knee_point": pareto_pts[max_curv_idx],
+             "chord_perp_distances": chord_perp_dists.tolist(),
+@@ -941,7 +904,7 @@
+         "# گزارش مرحله ۳: اعتبارسنجی بهینه‌سازی KKT در برابر BVP غیرخطی و جبهه پارتوی دوهدفه",
+         "# Stage 3 Report: KKT vs. Nonlinear BVP Optimization Audit & Constrained $\\varepsilon$-Constraint Pareto Front",
+         "",
+-        "> **چارچوب شرطی $\\mathrm{Be}_{th}^* = 0.50$ (قضیه سطح ۲):** مقدار $\\mathrm{Be}_{th}^* = 0.50$ منحصراً یک **قضیه مجانبی داخلی سطح ۲** تحت ۵ فرض صریح است (جریان آرام کاملاً توسعه‌یافته $f_F\\mathrm{Re}=24, \\mathrm{Nu}=7.54$؛ دیواره نازک و مقاومت رسانشی ناچیز $t_w\\ll H, R''_{cond}\\ll h_d^{-1}$؛ حد متعادل و NTU بالا $C^*=1, N\\gg 1$؛ خطی‌سازی اشباع؛ و طول ثابت با غیرفعال بودن قیدهای $\\Delta P_{max}, \\mathrm{Re}_{max}$ و کران‌های $H$). در حلگر غیرخطی BVP، مقاومت محدود دیواره، انحنای Buck، عدم تعادل $C^*\\ne 1$ و قیدهای فعال به‌صورت فیزیکی $\\mathrm{Be}_{th}^*$ را تغییر می‌دهند.",
++        "> **چارچوب شرطی $\\mathrm{Be}_{th}^* = 0.50$ (قضیه سطح ۲):** مقدار $\\mathrm{Be}_{th}^* = 0.50$ منحصراً یک **قضیه مجانبی داخلی سطح ۲** تحت ۵ فرض صریح است (جریان آرام کاملاً توسعه‌یافته $f_F\\mathrm{Re}=24, \\mathrm{Nu}=7.54$؛ دیواره نازک و مقاومت رسانشی ناچیز $t_w\\ll H, R''_{cond}\\ll h_d^{-1}$؛ حد متعادل و NTU بالا $C^*=1, N\\gg 1$؛ خطی‌سازی اشباع؛ و طول ثابت با غیرفعال بودن قیدهای $\\Delta P_{max}, \\mathrm{Re}_{max}$ و کران‌های $H$). در حلگر غیرخطی BVP، مقاومت محدود دیواره، انحنای Buck، عدم تعادل $C^*\\ne 1$ و قیدهای فعال به‌صورت فیزیکی $\\mathrm{Be}_{th}^*$ را به بازه `[0.51, 0.89]` منتقل می‌کنند.",
+         "",
+         "## ۱. ممیزی خطای خطی‌سازی و مقایسه بهینه KKT (`v2.1`) در برابر BVP غیرخطی روی ۴ اقلیم (قیدهای دقیق در `n_cells=120`)",
+         "",
+@@ -967,7 +930,7 @@
+         f"- **تعداد نقاط نامغلوب تاییدشده در `n_cells=120, tol=1e-13`:** `{len(pareto_pts)}` (ذخیره‌شده در `data/phase3_pareto_front.csv` با قیدهای سخت دقیق $\\dot{{Q}}_{{cool}} \\ge 1500\\,\\mathrm{{W}},\\; \\Delta P_{{branch,w}} \\le 300\\,\\mathrm{{Pa}},\\; \\mathrm{{Re}}_{{D_h}} \\le 2300$).",
+         f"- **مقایسه ابر پایه سوبول (`3 × 128` نقطه):** جبهه سوبول `{len(sobol_nondom)}` نقطه داشت که `{n_sobol_dom}/{len(sobol_nondom)}` (`{100.0*n_sobol_dom/max(len(sobol_nondom),1):.1f}%`) از آن‌ها توسط جبهه $\\varepsilon$-Constraint مغلوب شد؛ ابرحجم (Hypervolume): `HV_eps = {hv_eps:.4e}` در برابر `HV_Sobol = {hv_sobol:.4e}` (`{out_json['pareto_summary']['hypervolume_gain_pct']:.2f}%`).",
+         f"- **راه‌حل مصالحه کمترین فاصله تا اتوپیا (Normalized Utopia-Distance Compromise, `idx={utopia_idx}`):** $\\varepsilon_{{dp}} = {kp_pt['eps_dp']:.3f}$، $N_s = {kp_pt['N_s']:.5f}$، $\\mathrm{{Be}}_{{th}} = {kp_pt['Be_th']:.3f}$، $\\phi_m = {kp_pt['phi_m']:.3f}$، $H = {kp_pt['H_mm']:.2f}\\,\\mathrm{{mm}}$، $L = {kp_pt['L_m']:.2f}\\,\\mathrm{{m}}$، $r = {kp_pt['r']:.3f}$، $u_f = {kp_pt['u_f']:.2f}\\,\\mathrm{{m/s}}$، $\\Delta P_{{branch,w}} = {kp_pt['dP_branch_Pa']:.1f}\\,\\mathrm{{Pa}}$.",
+-        f"- **نقطه زانویی بیشینه فاصله عمودی از وتر (Chord-Distance Knee, `idx={max_curv_idx}`):** $\\varepsilon_{{dp}} = {mc_pt['eps_dp']:.3f}$، $N_s = {mc_pt['N_s']:.5f}$، $\\mathrm{{Be}}_{{th}} = {mc_pt['Be_th']:.3f}$، $H = {mc_pt['H_mm']:.2f}\\,\\mathrm{{mm}}$، $L = {mc_pt['L_m']:.2f}\\,\\mathrm{{m}}$، $r = {mc_pt['r']:.3f}$، $u_f = {mc_pt['u_f']:.2f}\\,\\mathrm{{m/s}}$.",
++        f"- **نقطه زانویی بیشینه انحنا / بیشینه فاصله عمودی از وتر (Max-Curvature Knee, `idx={max_curv_idx}`):** $\\varepsilon_{{dp}} = {mc_pt['eps_dp']:.3f}$، $N_s = {mc_pt['N_s']:.5f}$، $\\mathrm{{Be}}_{{th}} = {mc_pt['Be_th']:.3f}$، $H = {mc_pt['H_mm']:.2f}\\,\\mathrm{{mm}}$، $L = {mc_pt['L_m']:.2f}\\,\\mathrm{{m}}$، $r = {mc_pt['r']:.3f}$، $u_f = {mc_pt['u_f']:.2f}\\,\\mathrm{{m/s}}$.",
+         "- شکل‌های برداری تولیدشده: `figures/fig3_kkt_regime_map.{pdf,png}` و `figures/fig4_pareto_2obj_epsdp_Ns.{pdf,png}`.",
+         "",
+     ])
+@@ -979,7 +942,7 @@
+         f"(HV gain={out_json['pareto_summary']['hypervolume_gain_pct']:+.2f}%, "
+         f"Sobol dominated={n_sobol_dom}/{len(sobol_nondom)}); "
+         f"Utopia Compromise: eps_dp={kp_pt['eps_dp']:.3f}, N_s={kp_pt['N_s']:.5f}, Be_th={kp_pt['Be_th']:.3f}; "
+-        f"Chord-Distance Knee: eps_dp={mc_pt['eps_dp']:.3f}, N_s={mc_pt['N_s']:.5f}"
++        f"Max-Curvature Knee: eps_dp={mc_pt['eps_dp']:.3f}, N_s={mc_pt['N_s']:.5f}"
+     )
+     return 0
+ 

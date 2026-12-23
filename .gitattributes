@@ -1,0 +1,2 @@
+# The historical replay manifest verifies the original file bytes.
+data/replay_inputs/** -text

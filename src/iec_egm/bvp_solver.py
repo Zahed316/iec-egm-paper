@@ -5,7 +5,7 @@ Implements PHASE2_MATHEMATICAL_MODEL.md Eq. (1)-(28) with:
   with explicit N_ch(H) = H_stack / [2(H + t_w)] and u_in = 2*u_f*(H + t_w)/H mapping.
 - 2nd-order Crank-Nicolson conservative FVM, iterative convergence < 1e-13.
 - Coupled 180-deg turning pressure-drop BC P_w(L) = P_d(L) - dP_turn(rho_d(L), u_w(L)).
-- Exact cell-consistent 4-point Gauss-Legendre local entropy integration guaranteeing
+- Exact cell-consistent Gauss-Legendre local entropy integration targeting
   < 1e-12 Gibbs-Duhem & Gouy-Stodola closure in sat_mode="cc" and exact Buck-vs-CC
   chemical-potential offset tracking in sat_mode="buck".
 """
@@ -45,7 +45,7 @@ from .properties import (
     t_wb_k,
 )
 
-# 4-point Gauss-Legendre nodes & weights on [0, 1] for exact cell-wise entropy quadrature
+# 4-point Gauss-Legendre nodes & weights on [0, 1] for baseline cell-wise entropy quadrature
 _GL4_XI = np.array([
     0.5 * (1.0 - math.sqrt(3.0 / 7.0 + 2.0 / 7.0 * math.sqrt(6.0 / 5.0))),
     0.5 * (1.0 - math.sqrt(3.0 / 7.0 - 2.0 / 7.0 * math.sqrt(6.0 / 5.0))),
@@ -154,6 +154,7 @@ class BVPResult:
     dP_branch_w: float
     W_hyd: float
     Re_d_in: float
+    Re_d_max: float
     Re_w_max: float
     M_axial: float
     # Three-component EGM & Second-Law signature
@@ -265,6 +266,7 @@ def _solve_coupled_wet_cell(
     Tw_c_g = Tw_ip1
     om_c_g = om_ip1
     Pw_c_g = Pw_ip1
+    clamp_tf_count = int(not 250.0 <= Tf_init <= 365.0)
     Tfi = max(250.0, min(365.0, Tf_init))
 
     hw = 0.0
@@ -274,9 +276,9 @@ def _solve_coupled_wet_cell(
     Twi = Tw_ip1
     Pwi = Pw_ip1
     dPw_dx = 0.0
-    clamp_p_flag = 0
-    clamp_om_flag = 0
-    bisection_flag = 0
+    clamp_p_count = 0
+    clamp_om_count = 0
+    bisection_count = 0
 
     for _ in range(10):
         tr_w = moist_air_transport(Tw_c_g, om_c_g, Pw_c_g)
@@ -287,22 +289,22 @@ def _solve_coupled_wet_cell(
         hw = Nu_w * tr_w["k"] / geom.D_h
         dPw_dx = 2.0 * fRe_w * tr_w["mu"] * u_wl / (geom.D_h * geom.D_h)
         Pwi_raw = Pw_ip1 - dPw_dx * dx
-        clamp_p_flag = 1 if Pwi_raw < 5000.0 else 0
+        clamp_p_count += int(Pwi_raw < 5000.0)
         Pwi = max(5000.0, Pwi_raw)
         Pw_c_g = 0.5 * (Pwi + Pw_ip1)
 
-        def cell_res(T_val: float) -> tuple[float, float, float, float, float, int]:
+        def cell_res(T_val: float) -> tuple[float, float, float, float, float]:
+            nonlocal clamp_om_count
             om_sat_val = omega_sat(T_val, Pw_c_g, sat_mode=sat_mode)
             om_cg_loc = om_c_g
             om_i_loc = om_ip1
             hm_loc = 0.0
-            om_clamped = 0
             for _ in range(12):
                 le_f = lewis_factor(om_sat_val, om_cg_loc) if use_lewis_eq14 else 1.0
                 hm_loc = hw / (le_f * cp_ma(om_cg_loc))
                 beta = hm_loc * geom.P_w * dx / m_da_w
                 om_i_raw = ((1.0 - 0.5 * beta) * om_ip1 + beta * om_sat_val) / (1.0 + 0.5 * beta)
-                om_clamped = 1 if om_i_raw < 1e-7 else 0
+                clamp_om_count += int(om_i_raw < 1e-7)
                 om_i_loc = max(1e-7, om_i_raw)
                 om_cg_new = 0.5 * (om_i_loc + om_ip1)
                 if abs(om_cg_new - om_cg_loc) < 1e-15:
@@ -314,35 +316,38 @@ def _solve_coupled_wet_cell(
             Tw_i_loc = ((1.0 - 0.5 * gamma) * Tw_ip1 + gamma * T_val) / (1.0 + 0.5 * gamma)
             Tw_c_loc = 0.5 * (Tw_i_loc + Tw_ip1)
             res = Ud * (Td_c - T_val) + hm_loc * (om_sat_val - om_cg_loc) * (h_l_mu - h_v(T_val)) - hw * (T_val - Tw_c_loc)
-            return res, om_sat_val, hm_loc, om_i_loc, Tw_i_loc, om_clamped
+            return res, om_sat_val, hm_loc, om_i_loc, Tw_i_loc
 
         converged_cell = False
         for _ in range(25):
-            f0, om_s, hm, omi, Twi, clamp_om_flag = cell_res(Tfi)
+            f0, om_s, hm, omi, Twi = cell_res(Tfi)
             if abs(f0) < 1e-14 * max(1.0, abs(Ud * (Td_c - Twi))):
                 converged_cell = True
                 break
             dT = 1e-6
-            f1, _, _, _, _, _ = cell_res(Tfi + dT)
-            df = (f1 - f0) / dT
+            probe = Tfi + dT if Tfi + dT <= 365.0 else Tfi - dT
+            f1 = cell_res(probe)[0]
+            df = (f1 - f0) / (dT if probe > Tfi else -dT)
             if abs(df) < 1e-30:
                 break
             step = max(-10.0, min(10.0, -f0 / df))
-            Tfi_new = max(250.0, min(365.0, Tfi + step))
+            Tfi_raw = Tfi + step
+            clamp_tf_count += int(not 250.0 <= Tfi_raw <= 365.0)
+            Tfi_new = max(250.0, min(365.0, Tfi_raw))
             if abs(Tfi_new - Tfi) < 1e-14:
                 Tfi = Tfi_new
-                f0, om_s, hm, omi, Twi, clamp_om_flag = cell_res(Tfi)
+                f0, om_s, hm, omi, Twi = cell_res(Tfi)
                 converged_cell = True
                 break
             Tfi = Tfi_new
 
         if not converged_cell:
-            bisection_flag = 1
+            bisection_count += 1
             lo, hi = 250.0, 365.0
             f_lo = cell_res(lo)[0]
             for _ in range(80):
                 mid = 0.5 * (lo + hi)
-                f_mid, om_s, hm, omi, Twi, clamp_om_flag = cell_res(mid)
+                f_mid, om_s, hm, omi, Twi = cell_res(mid)
                 if abs(f_mid) < 1e-13 or (hi - lo) < 1e-13:
                     Tfi = mid
                     break
@@ -352,7 +357,7 @@ def _solve_coupled_wet_cell(
                     hi = mid
             else:
                 Tfi = 0.5 * (lo + hi)
-                _, om_s, hm, omi, Twi, clamp_om_flag = cell_res(Tfi)
+                _, om_s, hm, omi, Twi = cell_res(Tfi)
 
         Tw_c_new = 0.5 * (Twi + Tw_ip1)
         om_c_new = 0.5 * (omi + om_ip1)
@@ -361,12 +366,11 @@ def _solve_coupled_wet_cell(
             break
         Tw_c_g, om_c_g = Tw_c_new, om_c_new
 
-    clamp_tf_flag = 1 if (Tfi <= 250.0 + 1e-12 or Tfi >= 365.0 - 1e-12) else 0
     counts = {
-        "clamp_P_min_count": clamp_p_flag,
-        "clamp_omega_min_count": clamp_om_flag,
-        "clamp_T_film_bounds_count": clamp_tf_flag,
-        "newton_fallback_bisection_count": bisection_flag,
+        "clamp_P_min_count": clamp_p_count,
+        "clamp_omega_min_count": clamp_om_count,
+        "clamp_T_film_bounds_count": clamp_tf_count,
+        "newton_fallback_bisection_count": bisection_count,
     }
     return Tfi, omi, Twi, Pwi, hw, hm, om_s, counts
 
@@ -387,8 +391,17 @@ def solve_pair_bvp(
     max_iter: int = 800,
     use_lewis_eq14: bool = True,
     scale_factor: float = 1.0,
+    entropy_order: int = 4,
+    anderson_depth: int = 10,
 ) -> BVPResult:
     """Solve coupled 1D nonlinear counter-flow BVP on a single channel pair (Eq. 10-28)."""
+    if entropy_order == 4:
+        nodes, weights = _GL4_XI, _GL4_W
+    elif entropy_order in (16, 32):
+        x, w = np.polynomial.legendre.leggauss(entropy_order)
+        nodes, weights = (x + 1) / 2, w / 2
+    else:
+        raise ValueError("Unsupported entropy quadrature order")
     if not (0.05 <= r <= 0.95):
         raise ValueError(f"Split ratio r={r} outside safe physical guard [0.05, 0.95].")
     if hydro is None:
@@ -451,6 +464,7 @@ def solve_pair_bvp(
                 Td_ip1 = ((1.0 - 0.5 * al) * T_dn[i] + al * Tf_in[i]) / (1.0 + 0.5 * al)
                 dPd_dx = 2.0 * fRe_d * tr_d["mu"] * u_dl / (geom.D_h * geom.D_h)
                 Pd_ip1_raw = P_dn[i] - dPd_dx * dx
+                guards["clamp_P_min_count"] += int(Pd_ip1_raw < 5000.0)
                 Pd_ip1 = max(5000.0, Pd_ip1_raw)
                 Td_c_new = 0.5 * (T_dn[i] + Td_ip1)
                 Pd_c_new = 0.5 * (P_dn[i] + Pd_ip1)
@@ -458,8 +472,6 @@ def solve_pair_bvp(
                     Td_c, Pd_c = Td_c_new, Pd_c_new
                     break
                 Td_c, Pd_c = Td_c_new, Pd_c_new
-            if Pd_ip1_raw < 5000.0:
-                guards["clamp_P_min_count"] += 1
             U_d_arr[i] = Ud
             T_dn[i + 1] = Td_ip1
             P_dn[i + 1] = Pd_ip1
@@ -516,7 +528,7 @@ def solve_pair_bvp(
     # Safeguarded Anderson Acceleration + adaptive Picard fallback
     X_hist: list[np.ndarray] = []
     F_hist: list[np.ndarray] = []
-    m_aa = 10
+    m_aa = min(anderson_depth, n_cells)
     converged = False
     max_diff = 1.0
     n_iter = 0
@@ -538,9 +550,18 @@ def solve_pair_bvp(
         "newton_fallback_bisection_count": 0,
     }
 
+    def clip_film(candidate):
+        guard_counts["clamp_T_film_bounds_count"] += int(
+            np.count_nonzero((candidate < 250.0) | (candidate > 365.0))
+        )
+        return np.clip(candidate, 250.0, 365.0)
+
+    T_film = clip_film(T_film)
     for it in range(1, max_iter + 1):
         n_iter = it
-        T_d_new, T_w_new, om_w_new, P_d_new, P_w_new, Tf_out, dP_turn, tr_L, u_w_L, guard_counts = _eval_sweep(T_film)
+        T_d_new, T_w_new, om_w_new, P_d_new, P_w_new, Tf_out, dP_turn, tr_L, u_w_L, sweep_guards = _eval_sweep(T_film)
+        for name, count in sweep_guards.items():
+            guard_counts[name] += count
         f_k = (Tf_out - T_film) / T_in
         max_diff = float(np.max(np.abs(f_k)))
 
@@ -569,7 +590,7 @@ def solve_pair_bvp(
         if it > 3 and max_diff > 5.0 * prev_md:
             X_hist.clear()
             F_hist.clear()
-            T_film = np.clip(T_film + relax * (Tf_out - T_film), 250.0, 365.0)
+            T_film = clip_film(T_film + relax * (Tf_out - T_film))
             prev_md = min(prev_md, max_diff)
             continue
         prev_md = min(prev_md, max_diff)
@@ -589,11 +610,11 @@ def solve_pair_bvp(
             if float(np.max(np.abs(Tf_cand - T_film))) > 25.0:
                 X_hist.clear()
                 F_hist.clear()
-                T_film = np.clip(T_film + relax * (Tf_out - T_film), 250.0, 365.0)
+                T_film = clip_film(T_film + relax * (Tf_out - T_film))
             else:
-                T_film = np.clip(Tf_cand, 250.0, 365.0)
+                T_film = clip_film(Tf_cand)
         else:
-            T_film = np.clip(T_film + relax * (Tf_out - T_film), 250.0, 365.0)
+            T_film = clip_film(T_film + relax * (Tf_out - T_film))
 
     if not converged:
         T_d, T_w, omega_w, P_d, P_w, T_film = T_d_new, T_w_new, om_w_new, P_d_new, P_w_new, Tf_out
@@ -601,6 +622,7 @@ def solve_pair_bvp(
     # ==================================================================
     # POST-PROCESSING: LOCAL DISCRETE RESIDUALS ON FINAL ARRAYS & 3-COMPONENT EGM
     # ==================================================================
+    re_d_peak = re_w_peak = 0.0
     max_dry_res = 0.0
     max_wet_mass_res = 0.0
     max_wet_enth_res = 0.0
@@ -627,6 +649,8 @@ def solve_pair_bvp(
         u_wl = m_da_w / (tr_w["rho_da"] * geom.A_c)
         Re_d_loc = tr_d["rho"] * u_dl * geom.D_h / tr_d["mu"]
         Re_w_loc = tr_w["rho"] * u_wl * geom.D_h / tr_w["mu"]
+        re_d_peak = max(re_d_peak, Re_d_loc)
+        re_w_peak = max(re_w_peak, Re_w_loc)
 
         z_d = x_centers[i]
         z_w = geom.L - x_centers[i]
@@ -717,8 +741,8 @@ def solve_pair_bvp(
 
         s_mu_mix = m_ev_prime * (s_l(Tf) - s_l_mu - (h_l(Tf) - h_l_mu) / Tf)
 
-        # 4-point Gauss-Legendre integration across cell [x_i, x_{i+1}]
-        for xi, wi in zip(_GL4_XI, _GL4_W):
+        # Gauss-Legendre integration across cell [x_i, x_{i+1}]
+        for xi, wi in zip(nodes, weights):
             w_dx = wi * dx
             Td_loc = T_d[i] + xi * (T_d[i + 1] - T_d[i])
             Pd_loc = P_d[i] + xi * (P_d[i + 1] - P_d[i])
@@ -851,7 +875,8 @@ def solve_pair_bvp(
         dP_branch_w=dP_branch_w,
         W_hyd=sf * W_hyd_pair,
         Re_d_in=Re_d_in,
-        Re_w_max=max(Re_w_exh, Re_w_L),
+        Re_d_max=max(Re_d_in, re_d_peak, Re_w_L * m_da_d / m_da_w),
+        Re_w_max=max(Re_w_exh, Re_w_L, re_w_peak),
         M_axial=M_ax,
         S_gen_dT=sf * S_dT,
         S_gen_dw=sf * S_dw,
@@ -895,6 +920,8 @@ def solve_stack_bvp(
     tol: float = 1e-13,
     max_iter: int = 800,
     use_lewis_eq14: bool = True,
+    entropy_order: int = 4,
+    anderson_depth: int = 10,
 ) -> BVPResult:
     """Exact full-stack wrapper mapping (H, L, r, u_f) -> single pair * N_ch(H) (N_sides = 2).
 
@@ -932,6 +959,8 @@ def solve_stack_bvp(
         max_iter=max_iter,
         use_lewis_eq14=use_lewis_eq14,
         scale_factor=N_ch,
+        entropy_order=entropy_order,
+        anderson_depth=anderson_depth,
     )
     res.extra.update({"u_f": u_f, "N_ch": N_ch, "A_s_stack": stack.A_s(H, L)})
     return res

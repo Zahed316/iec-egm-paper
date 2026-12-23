@@ -109,3 +109,16 @@
 - **Key Artifacts Added:** `scripts/10_build_verified_bib.py`, `manuscript/references.bib` (`32` DOI-verified + `1` `[No DOI]`), `data/manuscript_refs_manifest.json`, `manuscript/highlights_en.tex`, `manuscript/main_en.tex`, `manuscript/main_en.pdf` (`399 KB`, zero BibTeX/LaTeX undefined refs), `manuscript/manuscript_en.md`, `manuscript/manuscript_fa.md`, `scripts/11_audit_manuscript_consistency.py`, `data/phase5_submission_audit_report.md` (`10/10 PASS`, `24/24` numeric anchors synced).
 - **Archival & Hygiene:** Copied previous handoff to `archive/HANDOFF_PHASE3_8.md`, updated `HANDOFF.md`, and added LaTeX intermediates to `.gitignore`.
 - **Persian PDF & GitHub Polish (2026-12-22):** Built `manuscript/main_fa.tex` + **`manuscript/main_fa.pdf`** (`359 KB`, XeLaTeX + `xepersian` + `Vazirmatn` font, all 9 tables, 6 vector figures, 33 LTR BibTeX refs; fixed Nomenclature page break & duplicate References heading). Extended `scripts/11_audit_manuscript_consistency.py` to check `main_fa.pdf` (**`11/11 PASS`**). Redesigned `README.md` with badges, direct PDF download links, key results table, embedded figure gallery, roadmap, and transparency notes.
+
+- تصویب دامنهٔ بازسازی علمی و روش ارزیابی KKT در دو دور نخست. تصمیم‌ها در [DECISIONS.md](DECISIONS.md) ثبت شدند.
+- بازنگری محلی پس از داوری، با ثبت [پاسخ به ایرادها](docs/response_fa.md)، جداسازی ورودی‌های نسخهٔ 3894ddc، بازآزمایی ۲۱ طرح، ارزیابی هم‌بار و ساخت دو PDF. [بازداوری مستقل](docs/independent_review_fa.md) نیاز به Major Revision را گزارش کرد. شاخص‌های حساسیت دستهٔ دارای رد عددی و ادعای برتری ابرحجم پس گرفته شدند.
+- 2026-12-23 — 28 tests and 12 manuscript checks passed. [Independent cost calculation](data/service_crosscheck.csv) agreed for all 15 eligible archived designs. Full sweep, fresh Pareto search and multi-seed sensitivity remain unverified.
+
+- 2026-12-23 — Completed all three sensitivity batches and 425 spacing checks. Screened 16 fresh records down to 14 designs. Rebuilt both PDFs with seven figures. 32 tests and 13 document checks passed. [Decision and limits](docs/final_review.md).
+
+### 2026-12-23 — Sobol recovery
+- Reproduced and resolved all 132 numerical failures on the original mesh. [Audit and limits](docs/sobol_recovery.md) retain 8192 positions and document 4943 inlet Reynolds violations. Rankings withheld.
+- Updated both manuscripts, PDFs, figure and scripts 09, 11, 14, 15, 20–22. 35 tests and 14 document checks passed. Local only.
+
+- 2026-12-23 — The approved Sobol redesign froze the original short-core box after 64 corners and 1024 interior probes passed. Cumulative guard accounting exposed transient humidity clamps in a legacy replay. The archived batches were preserved and 824 data and cache file hashes verified. A coordinate-broadcasting correction preceded production, with checksum-verified qualification records carried forward to the corrected signature.
+- 2026-12-23 — Sobol production recorded 12288 evaluations and 0 invalid samples. The numerical audit, 40 tests and 16 manuscript checks passed. Diagnostics and estimates are linked from [Sobol report](data/qualified_sobol_v1/report.md). Independent Energy reassessment remains Major Revision.

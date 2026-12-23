@@ -14,6 +14,7 @@
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
+\renewcommand{\ttdefault}{lmtt}
 \journal{Energy}
 \newtheorem{theorem}{Theorem}
 
@@ -23,15 +24,8 @@
 
 \title{Coupled Thermal, Diffusive, and Frictional Entropy Generation Minimization in Counter-Flow Regenerative M-Cycle Dew-Point Evaporative Coolers: Analytical KKT Conditions and Multi-Objective 4E Assessment}
 
-\author[inst1]{Author Name\corref{cor1}}
-\ead{author@institution.edu}
-\cortext[cor1]{Corresponding author. Replace placeholder author and affiliation metadata prior to journal submission.}
-\affiliation[inst1]{organization={Department of Mechanical Engineering},
-            city={City},
-            country={Country}}
-
 \begin{abstract}
-Counter-flow regenerative Maisotsenko-cycle (M-cycle) dew-point indirect evaporative coolers (IECs) achieve sub-wet-bulb sensible cooling without vapor-compression refrigerants, yet second-law designs that omit frictional irreversibility or rely on unconstrained packaging can collapse toward unrealistically narrow channels with excessive fan power. This study formulates a fully closed, coupled three-component entropy generation minimization (EGM) framework combining thermal ($\dot{S}_{gen,\Delta T}$), diffusive ($\dot{S}_{gen,\Delta \omega}$), and local frictional ($\dot{S}_{gen,\Delta P}$) irreversibilities for flat-plate parallel-channel M-cycle IECs packaged at fixed frontal area ($A_f$) and bounded core volume ($V_{core}\le V_{max}$). On the linearized block-triangular model ($\mathrm{Le}_f=1$), Karush--Kuhn--Tucker (KKT) optimality conditions are derived across six mutually exclusive active-set regimes ($0/81$ fallbacks) together with a conditional asymptotic theorem yielding $\mathrm{Be}_{th}^*=0.50$ under five explicit premises. A coupled Crank--Nicolson finite-volume boundary-value solver with safeguarded Anderson acceleration achieves machine-level closure ($<10^{-12}$ in Clausius--Clapeyron mode; $p_{obs,fine}=2.000$, $\mathrm{GCI}_{fine}\le 9.55\times 10^{-6}\%$) and is benchmarked against 18 open-access experimental points from Liu et al. (2019). Ceteris-paribus ablation against the two-term framework of Wang et al. (2019) shows frictional coupling shifts optimal channel gaps from the $1.50\,\mathrm{mm}$ lower bound to interior optima ($1.75\text{--}8.00\,\mathrm{mm}$). Exact $\varepsilon$-constraint Pareto optimization ($\max \varepsilon_{dp}$ vs. $\min N_s$) dominates 100\% of a Sobol baseline ($+37.68\%$ hypervolume), locating a co-located knee/compromise at $\varepsilon_{dp}=0.9804$, $N_s=0.000459$, and $\mathrm{Be}_{th}=0.676$. Tier-2 scenario-based 4E evaluation contrasts bare-core ($\mathrm{COP}_{e,\mathrm{core}}=161.3$) with realistic packaged-unit performance ($\mathrm{COP}_{e,\mathrm{sys}}=38.2$, $\mathrm{UCC}=0.4333\,\mathrm{USD/kWh}$ vs. $\mathrm{UCC}_{vc,\mathrm{tot}}=0.0657\,\mathrm{USD/kWh}$), while converged Sobol indices ($N_{base}=512$, $\rho_s=1.0000$) identify $\mathrm{RH}_{in}$, $H$, and $u_f$ as dominant drivers of $N_s$, $\mathrm{Be}_{th}$, and $\mathrm{UCC}$.
+We assess whether stationary designs from a linearized model satisfy the cooling demand of a nonlinear counterflow cooler. Re-evaluation of four archived designs gave capacity shortfalls of 3.42--16.45\%. A separate comparison with 17 falling-film tests showed a mean supply temperature bias of $-$3.2234 K. We distinguish numerical closure, experimental agreement and design feasibility. Only three of the four capacity estimates passed the numerical checks. An equal split between transport and friction follows only under reciprocal quadratic scaling. At a common load, the selected candidate cost 0.3029 USD/kWh compared with 0.0657 USD/kWh for compression cooling under the stated assumptions.
 \end{abstract}
 
 \begin{keyword}
@@ -53,7 +47,7 @@ $\mathrm{Be}_{th}$ & Generalized Bejan number, $-$ & $C^*$ & Effective capacity 
 $c_{p,a}, c_{p,v}, c_{p,l}$ & Ref. specific heats, $\mathrm{J/(kg\cdot K)}$ & $c_{sat}$ & Linearized sat. capacity, $\mathrm{J/(kg_{da}\cdot K)}$ \\
 $D_h$ & Hydraulic diameter ($2H$), $\mathrm{m}$ & $\dot{E}x$ & Exergy flow rate, $\mathrm{W}$ \\
 $f_F\mathrm{Re}$ & Fanning Poiseuille product, $-$ & $H$ & Channel plate spacing, $\mathrm{m}$ \\
-$h, h_{fg,0}$ & Moist-air / ref. latent enthalpy, $\mathrm{J/kg}$ & $h_d, h_w$ & Convective heat coeff., $\mathrm{W/(m^2\cdot K)}$ \\
+$h, h_{fg,0}$ & Moist-air / ref. latent enthalpy, $\mathrm{J/kg}$ & $\alpha_d, \alpha_w$ & Convective heat coeff., $\mathrm{W/(m^2\cdot K)}$ \\
 $h_m$ & Mass transfer coeff., $\mathrm{kg_{da}/(m^2\cdot s)}$ & $L$ & Channel flow length, $\mathrm{m}$ \\
 $\mathrm{Le}_f$ & Lewis factor, $-$ & $M$ & Maranzana axial conduction no., $-$ \\
 $\dot{m}_{da}$ & Dry-air mass flow rate, $\mathrm{kg_{da}/s}$ & $N$ & Effective NTU ($\mathrm{NTU}^*$), $-$ \\
@@ -85,42 +79,7 @@ $makeup$ & Makeup liquid water & $sys, vc$ & Packaged system / VC chiller \\
 %% -------------------------------------------------------------------------
 \section{Introduction}\label{sec:intro}
 
-Space cooling accounts for a growing share of building electricity demand worldwide, creating strong pressure to replace refrigerant-intensive vapor-compression (VC) systems with low-carbon, sensible cooling alternatives in hot and arid regions \cite{Sajjad2021,Caliskan2011}. Direct evaporative coolers lower dry-bulb temperature toward the inlet wet-bulb limit ($T_{wb}$) but add moisture to the supply stream, whereas conventional indirect evaporative coolers (IECs) maintain constant supply humidity ratio while remaining bounded above $T_{wb}$. Regenerative dew-point IECs based on the Maisotsenko cycle (M-cycle) overcome the wet-bulb barrier by diverting a fraction $r$ of the pre-cooled dry-channel stream into an adjacent wet channel in counter-flow, driving the supply air temperature toward the inlet dew-point temperature ($T_{dp}$) \cite{Riangvilaikul2010,Anisimov2014,Sajjad2021}.
-
-Extensive first-law modeling and experimental studies have established the thermodynamic potential of counter-flow dew-point IECs \cite{Riangvilaikul2010,Cui2014,Lin2016,Xu2017,Lin2018,Pakari2019,Liu2019}, alongside laminar hydraulic models quantifying pressure-drop penalties in plate channels \cite{Ham2016,Moshari2017}. Because simultaneous heat transfer, water evaporation, and viscous dissipation determine real-world performance, second-law and entropy generation minimization (EGM) frameworks pioneered by Bejan \cite{Bejan1996} and formalized for psychrometric HVAC processes \cite{Wepfer1979,Chengqin2002,Qureshi2003,Caliskan2011,Farahani2012} have recently gained traction for M-cycle coolers. Notably, Wang et al. \cite{Wang2019} introduced an entropy-assisted optimization model for counter-flow M-cycle exchangers, and more recent studies examined local entropy generation \cite{Yang2024a}, unsteady entropy evolution \cite{Yang2024b}, and evolutionary multi-objective optimization (NSGA-II) \cite{Li2025} as well as water-energy-exergy-economic (4E) cooling metrics \cite{Caliskan2012,Kousar2022,Zare2025}.
-
-However, a structured literature gap screen across 402 snowballed works in OpenAlex and CrossRef reveals an empty intersection (\textit{Virgin Gap = 0} under title/abstract Boolean screening; maximum Jaccard title similarity $0.333$ against Ref.~\cite{Yang2024a}) when simultaneously requiring: (i) counter-flow regenerative M-cycle dew-point IECs, (ii) coupled three-component EGM explicitly resolving local $\dot{S}_{gen,\Delta T}$, $\dot{S}_{gen,\Delta \omega}$, and $\dot{S}_{gen,\Delta P}$ with local $(T(x),P(x))$, (iii) closed-form analytical Karush--Kuhn--Tucker (KKT) optimality conditions and generalized Bejan-number ($\mathrm{Be}_{th}$) scaling, and (iv) post-optimality two-tier 4E evaluation. Table~\ref{tab:wang_diff} summarizes the scope differentiation relative to the primary reference study of Wang et al. \cite{Wang2019} and recent 2024--2025 works. Because full-text PDFs of Ref.~\cite{Wang2019} and certain paywalled benchmarks were unavailable during this study, comparisons to Ref.~\cite{Wang2019} strictly reflect its verified abstract, preview metadata, and documented two-term (thermal + diffusive) parametric structure rather than unverified full-text equations.
-
-\begin{table*}[t]
-\centering
-\caption{Methodological and modeling differentiation between the present study, Wang et al. \cite{Wang2019} (metadata/abstract scope), and recent 2024--2025 counter-flow M-cycle studies.}
-\label{tab:wang_diff}
-\small
-\begin{tabular}{@{}p{4.0cm}p{3.6cm}p{3.8cm}p{4.3cm}@{}}
-\toprule
-Criterion & Wang et al. (2019) \cite{Wang2019} & Recent 2024--2025 Works \cite{Yang2024a,Yang2024b,Li2025,Zare2025} & Present Study \\
-\midrule
-Entropy components & Coupled thermal + diffusive parametric evaluation & Local/unsteady entropy \cite{Yang2024a,Yang2024b}; NSGA-II \cite{Li2025} & Coupled 3-component: $\dot{S}_{gen,\Delta T} + \dot{S}_{gen,\Delta \omega} + \dot{S}_{gen,\Delta P}$ with local $(T(x),P(x))$ \\
-Stack packaging & Fixed dimensional box ($1.2\times 1.2\times 0.32\,\mathrm{m}^3$) & Geometry-specific / metaheuristic search & Fixed $A_f$, bounded $V_{core}\le V_{max}$, adaptive $N_{ch}(H)$, $\sigma(H)$ \\
-Analytical optimality & Parametric sweep recommendations & Numerical / evolutionary (no closed-form KKT) & Exact 6-regime KKT (LICQ/SOSC) + conditional Thm.~1 ($\mathrm{Be}_{th}^*=0.50$) \\
-2nd-law metric triad & Entropy production number & Local entropy / Pareto trade-offs & $(N_s, \mathrm{Be}_{th}, \phi_m)$ separating friction and diffusion \\
-Pareto methodology & Single-pass parametric curves & NSGA-II \cite{Li2025} & Exact $\varepsilon$-constraint verified vs. Sobol cloud ($+37.68\%$ HV) \\
-4E architecture & First/second-law only & Selected thermo-economic/water \cite{Zare2025} & Two-tier: pure physics core + scenario 4E (packaged $\mathrm{COP}_{e,\mathrm{sys}}$, VC chiller) \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-The core contributions of this paper are fourfold:
-\begin{enumerate}
-\item We formulate a mathematically closed ($\mathrm{DOF}=0$), constant-dry-air-basis 1D BVP model with coupled thermal, diffusive, and laminar frictional entropy generation under fixed-$A_f$, bounded-$V_{core}$ compact heat-exchanger packaging \cite{Shah2003,Bejan1996}, separating critical branch pressure drop ($\propto 1+r$) from frictional hydraulic power ($\propto 1+r^2$).
-\item We derive analytical KKT optimality conditions over a block-triangular linearized model ($\mathrm{Le}_f=1$) with removable-singularity protection at $C^*=1$, enumerate all six mutually exclusive active-set regimes with LICQ/SOSC checks ($0/81$ fallbacks), and prove a conditional Level-2 asymptotic theorem establishing $H^*=(\mathcal{B}/\mathcal{A})^{1/4}$ and $\mathrm{Be}_{th}^*=0.50$ under five explicit premises.
-\item We verify the coupled Crank--Nicolson FVM solver via two-control-volume (\texttt{CV-Core} / \texttt{CV-System}) conservation closure, dual Clausius--Clapeyron (\texttt{cc}) and raw/offset-adjusted Buck (\texttt{buck}) diagnostics, formal Richardson extrapolation ($p_{obs,fine}=2.000$), guard telemetry, and open-access experimental benchmarking against 18 published test points from Liu et al. \cite{Liu2019}.
-\item We execute ceteris-paribus ablation against the two-term formulation, construct an exact $\varepsilon$-constraint Pareto front ($\max \varepsilon_{dp}$ vs. $\min N_s$), evaluate realistic packaged-unit 4E metrics against a reference VC chiller across a water-stressed tariff matrix, and run converged unclamped global Sobol sensitivity analysis ($N_{base}=512$, 95\% bootstrap CIs, 3-seed Spearman $\rho_s=1.0000$).
-\end{enumerate}
-
-%% -------------------------------------------------------------------------
-%% SECTION 2: PHYSICAL AND MATHEMATICAL MODEL
-%% -------------------------------------------------------------------------
+Regenerative cooling diverts part of the cooled air to a wet return passage \cite{Riangvilaikul2010,Lin2016}. Reducing its gap improves transfer but raises the pressure requirement. The abstract of Wang et al. \cite{Wang2019} includes pressure loss in its combined entropy measure. The full equations remain unverified. Kousar et al. \cite{Kousar2022} compared cooler configurations using 4E. Our study pairs an explicit three-term entropy balance and analytical KKT conditions with nonlinear feasibility replay, conditional Bejan behavior, and 4E comparisons at matched cooling duty.
 \section{Physical Configuration and Mathematical Model}\label{sec:model}
 
 \subsection{Compact Stack Packaging and Design Variables}
@@ -129,61 +88,61 @@ The exchanger consists of stacked flat-plate parallel channels separated by impe
 
 Following compact heat-exchanger packaging principles \cite{Shah2003,Bejan1996}, optimization is performed at \emph{fixed total frontal area} $A_f = W H_{stack}$ and \emph{bounded core volume} $V_{core} = A_f L \le V_{max}$ (i.e., $L\le L_{max}=V_{max}/A_f$), avoiding the singular degeneracies ($L\to 0, N_{ch}\to\infty$) of unconstrained channel-count formulations. The design vector is $\mathbf{x}=(H, L, r, u_f)$, with adaptive channel-pair count and porosity:
 \begin{align}
-N_{ch}(H) &= \frac{H_{stack}}{2(H + t_w)}, \qquad \sigma(H) = \frac{H}{H + t_w}, \label{eq:1} \\
-A_{c,d}(H) &= \frac{A_f}{2}\sigma(H), \qquad D_h = 2H, \qquad P_w = N_{sides} W, \label{eq:2} \\
-A_s(H,L) &= 2N_{ch}(H)WL = \frac{A_f L}{H+t_w}, \qquad u_f = \frac{1}{2}\sigma(H)u_{in}, \label{eq:3}
+N_{ch}(H) &= \frac{H_{stack}}{2(H + t_w)}, \quad \sigma(H) = \frac{H}{H + t_w}, \label{eq:1} \\
+A_{c,d}(H) &= \frac{A_f}{2}\sigma(H), \quad D_h = 2H, \quad \mathcal P = N_{sides} W, \label{eq:2} \\
+A_s(H,L) &= 2N_{ch}(H)WL = \frac{A_f L}{H+t_w}, \quad u_f = \frac{1}{2}\sigma(H)u_{in}, \label{eq:3}
 \end{align}
 where $N_{sides}=2$ represents a symmetric interior channel pair and $N_{sides}=1$ is reserved for single-sided bench diagnostics \cite{Riangvilaikul2010}. Reference stack parameters are $A_f=0.25\,\mathrm{m^2}$, $H_{stack}=W=0.5\,\mathrm{m}$, $t_w=0.1\,\mathrm{mm}$ ($k_w=0.2\,\mathrm{W/(m\cdot K)}$), and $\delta_f=0.05\,\mathrm{mm}$ ($k_l=0.6\,\mathrm{W/(m\cdot K)}$).
 
 \subsection{Coupled 1D Conservation Equations and Boundary Conditions}
 
-All governing equations are written on a \emph{constant dry-air mass flow rate} basis ($\dot{m}_{da,in}=\text{const}$, $\dot{m}_{da,w}=r\dot{m}_{da,in}=\text{const}$) with constant reference specific heats $(c_{p,a}, c_{p,v}, c_{p,l})$ and reference enthalpy of vaporization $h_{fg,0}$ inside enthalpy and entropy definitions so the Gibbs--Duhem identity holds to machine precision. Temperature- and humidity-dependent transport properties $(\mu, k, D_{va}, \rho)$ follow Tsilingiris \cite{Tsilingiris2008}, and saturation vapor pressure $p_{v,sat}(T)$ is evaluated using Buck \cite{Buck1981} alongside an exact Clausius--Clapeyron (\texttt{cc}) verification mode for thermodynamic closure auditing.
+All governing equations are written on a \emph{constant dry-air mass flow rate} basis ($\dot{m}_{da,in}=\text{const}$, $\dot{m}_{da,w}=r\dot{m}_{da,in}=\text{const}$) with constant reference specific heats $(c_{p,a}, c_{p,v}, c_{p,l})$ and reference enthalpy of vaporization $h_{fg,0}$ inside enthalpy and entropy definitions so the Gibbs--Duhem identity holds to machine precision. Temperature- and humidity-dependent transport properties $(\mu, k, D_{va}, \rho)$ follow Tsilingiris \cite{Tsilingiris2008}, and saturation vapor pressure $p_{v,sat}(T)$ is evaluated using Buck \cite{Buck1981} alongside an exact Clausius--Clapeyron (CC) verification mode for thermodynamic closure auditing.
 
 For a representative single channel pair with symmetry factor $N_{sides}$, steady-state mass and energy balances over differential length $dx$ yield \cite{Ren2006,Lin2016,Lin2018}:
 \begin{align}
-\frac{d\omega_d}{dx} &= 0, \qquad \dot{m}_{da,in}\frac{dh_d}{dx} = -q'_d(x), \label{eq:4_5} \\
-\dot{m}_{da,w}\frac{d\omega_w}{dx} &= -\dot{m}'_{evap}(x), \nonumber\\
-\dot{m}_{da,w}\frac{dh_w}{dx} &= -q'_{sens,w}(x) - \dot{m}'_{evap}(x)h_v(T_{film}), \label{eq:6_7}
+\frac{d\omega_d}{dx} &= 0, \quad \dot{m}_{da,in}\frac{dh_d}{dx} = -q'_d(x), \label{eq:4_5} \\
+\dot{m}_{da,w}\frac{d\omega_w}{dx} &= -\dot{m}'_{evap}, \nonumber\\
+\dot{m}_{da,w}\frac{dh_w}{dx} &= -q'_{sens,w} - \dot{m}'_{evap}h_v(T_{film}), \label{eq:6_7}
 \end{align}
 with interfacial fluxes defined per unit axial length:
 \begin{align}
-q'_d(x) &= P_w U_d \big(T_d - T_{film}\big), \qquad U_d = \left(\frac{1}{h_d} + R''_{cond}\right)^{-1}, \label{eq:8} \\
-R''_{cond} &= \frac{t_w}{k_w} + \frac{\delta_f}{k_l}, \qquad q'_{sens,w}(x) = P_w h_w \big(T_{film} - T_w\big), \label{eq:9_10} \\
-\dot{m}'_{evap}(x) &= P_w h_m \big(\omega_{sat}(T_{film}, P_w) - \omega_w\big). \label{eq:11}
+q'_d(x) &= \mathcal P U_d \big(T_d - T_{film}\big), \quad U_d = \left(\frac{1}{\alpha_d} + R''_{cond}\right)^{-1}, \label{eq:8} \\
+R''_{cond} &= \frac{t_w}{k_w} + \frac{\delta_f}{k_l}, \quad q'_{sens,w} = \mathcal P \alpha_w \big(T_{film} - T_w\big), \label{eq:9_10} \\
+\dot{m}'_{evap} &= \mathcal P h_m \big(\omega_{sat}(T_{film}, P_w) - \omega_w\big). \label{eq:11}
 \end{align}
 The local water-film temperature $T_{film}(x)$ satisfies the coupled algebraic energy balance including makeup water supplied at $T_{makeup}$:
 \begin{equation}\label{eq:12}
-q'_d(x) + \dot{m}'_{evap}(x) h_l(T_{makeup}) = q'_{sens,w}(x) + \dot{m}'_{evap}(x) h_v(T_{film}).
+q'_d(x) + \dot{m}'_{evap} h_l(T_{makeup}) = q'_{sens,w} + \dot{m}'_{evap} h_v(T_{film}).
 \end{equation}
 Two-point boundary conditions enforce intake state at $x=0$ and regenerative splitting at $x=L$:
 \begin{align}
 x=0: &\quad T_d(0)=T_{in},\; \omega_d(0)=\omega_{in},\; P_d(0)=P_{in}, \label{eq:13} \\
-x=L: &\quad T_w(L)=T_d(L),\; \omega_w(L)=\omega_d(L),\; P_w(L)=P_d(L). \label{eq:14}
+x=L: &\quad T_w(L)=T_d(L),\; \omega_w(L)=\omega_{in},\; P_w(L)=P_d(L). \label{eq:14}
 \end{align}
-The wet-side mass transfer coefficient is linked to $h_w$ via the Kloppers--Kr\"oger Lewis factor \cite{Kloppers2005}:
+The wet-side mass transfer coefficient is linked to $\alpha_w$ via the Kloppers--Kr\"oger Lewis factor \cite{Kloppers2005}:
 \begin{align}\label{eq:15}
-h_m &= \frac{h_w}{c_{p,ma}\,\mathrm{Le}_f}, \nonumber\\
+h_m &= \frac{\alpha_w}{c_{p,ma}\,\mathrm{Le}_f}, \nonumber\\
 \mathrm{Le}_f &= 0.865^{0.667}\frac{(\omega_{s,w}+0.622)/(\omega_w+0.622)-1}{\ln\big[(\omega_{s,w}+0.622)/(\omega_w+0.622)\big]},
 \end{align}
-evaluated safely with \texttt{log1p} and a third-order Taylor series for $|(\omega_{s,w}-\omega_w)/(\omega_w+0.622)| < 10^{-6}$ to eliminate $0/0$ cancellation. Axial wall conduction is checked post-solution using the Maranzana criterion \cite{Maranzana2004}, $M = (k_w t_w)/(\dot{m}_{da,in} c_{p,ma} L / P_w) < 0.01$. Counting independent differential/algebraic equations against unknowns ($T_d, \omega_d, T_w, \omega_w, T_{film}, P_d, P_w$) yields exact closure ($\mathrm{DOF}=0$). For the iterative wet-channel discretization, Crank--Nicolson temperature marching is used during fixed-point iterations:
+evaluated safely with the logarithmic increment and a third-order Taylor series for $|(\omega_{s,w}-\omega_w)/(\omega_w+0.622)| < 10^{-6}$ to eliminate $0/0$ cancellation. Axial wall conduction is checked post-solution using the Maranzana criterion \cite{Maranzana2004}, $M = (k_w t_w)/(\rho_{in}c_{p,a}Hu_{in}L) < 0.01$. Counting independent differential/algebraic equations against unknowns ($T_d, \omega_d, T_w, \omega_w, T_{film}, P_d, P_w$) yields exact closure ($\mathrm{DOF}=0$). For the iterative wet-channel discretization, Crank--Nicolson temperature marching is used during fixed-point iterations:
 \begin{equation}\label{eq:16}
-\dot{m}_{da,w} c_{p,ma}(T_w)\frac{dT_w}{dx} = -q'_{sens,w}(x) - \dot{m}'_{evap}(x) c_{p,v}\big(T_{film} - T_w\big),
+\dot{m}_{da,w} c_{p,ma}(T_w)\frac{dT_w}{dx} = -q'_{sens,w} - \dot{m}'_{evap} c_{p,v}\big(T_{film} - T_w\big),
 \end{equation}
 followed by a single exact conservative wet-enthalpy projection upon convergence, preventing the $h_{fg,0}/c_{p,a}\approx 2500$ residual amplification inherent to explicit enthalpy inversion.
 
 \subsection{Laminar Hydrodynamics and Exact Fanning Scaling}
 
-Within the laminar regime ($\mathrm{Re}_{D_h}\le 2300$), the baseline fully developed flat-plate constants are $(f_F\mathrm{Re})_{fd}=24$ and $\mathrm{Nu}_{fd}=7.54$ (constant wall temperature) \cite{Muzychka2004,Muzychka2009}. Because developing-flow correlation blending constants and minor-loss coefficients ($K_c, K_{turn}, K_e$) in Refs.~\cite{Muzychka2004,Shah2003,Ham2016,Moshari2017} are gated pending primary PDF extraction, the active verified solver operates in \texttt{baseline\_fd} mode ($K_c=K_{turn}=K_e=0$) with explicit architectural hooks for developing/minor terms once verified.
 
+We assume fully developed laminar channels with $f_F\mathrm{Re}=24$ and $\mathrm{Nu}=7.54$. Entrance, exit and turn losses are set to zero. This assumption limits extrapolation to short channels and manifolds.
 Integrating local momentum equations along $x$ gives axial pressure gradients:
 \begin{equation}\label{eq:17_20}
-\frac{dP_d}{dx} = -\frac{2(f_F\mathrm{Re})\mu_d u_d}{D_h^2}, \qquad \frac{dP_w}{dx} = +\frac{2(f_F\mathrm{Re})\mu_w u_w}{D_h^2},
+\frac{dP_d}{dx} = -\frac{2(f_F\mathrm{Re})\mu_d u_d}{D_h^2}, \quad \frac{dP_w}{dx} = +\frac{2(f_F\mathrm{Re})\mu_w u_w}{D_h^2},
 \end{equation}
 yielding dry-channel pressure drop in the constant-property limit:
 \begin{equation}\label{eq:21}
 \Delta P_d = \frac{12\mu L}{H^2}u_{in} = \frac{24\mu u_f L (H+t_w)}{H^3}.
 \end{equation}
-Critically, for laminar flow where $u_w = r u_{in}$, the \emph{critical branch pressure drop} (fan head constraint) and \emph{frictional hydraulic power} (entropy dissipation) scale with \emph{distinct} split-ratio factors---never the turbulent $(1+r^3)$ factor:
+With constant properties and negligible volume change from evaporation, $u_w = r u_{in}$. Variable local volume flow is retained in the nonlinear integration.
 \begin{align}
 \Delta P_{branch,w} &= \Delta P_d + \Delta P_w \propto (1 + r), \label{eq:22a} \\
 \dot{W}_{hyd,fric} &= \dot{V}_d \Delta P_d + \dot{V}_w \Delta P_w \propto (1 + r^2). \label{eq:22b}
@@ -192,69 +151,79 @@ Critically, for laminar flow where $u_w = r u_{in}$, the \emph{critical branch p
 \subsection{Three-Component Entropy Generation and Two-CV Exergy Closure}
 
 Local entropy generation rates per unit axial length decompose into thermal ($\Delta T$), diffusive/evaporative ($\Delta\omega$), and local viscous frictional ($\Delta P$) terms \cite{Bejan1996,Qureshi2003,Yang2024a}:
+
+Use $e=\dot m'_{evap}$, $T_f=T_{film}$ and $T_\mu=T_{makeup}$. The rates below refer to one channel pair. The stack multiplies extensive rates by $N_{ch}$. Vapor pressure uses $p_{v,w}=P_w\omega_w/(R_a/R_v+\omega_w)$.
+
 \begin{align}
-\dot{s}'_{gen,\Delta T} &= q'_d\!\left(\frac{1}{T_{film}} - \frac{1}{T_d}\right) + q'_{sens,w}\!\left(\frac{1}{T_w} - \frac{1}{T_{film}}\right), \label{eq:23} \\
-\dot{s}'_{gen,\Delta\omega} &= \dot{m}'_{evap}\!\left[R_v \ln\!\left(\frac{\omega_{sat}(T_{film},P_w)}{\omega_w}\cdot\frac{\omega_w+0.622}{\omega_{sat}(T_{film},P_w)+0.622}\right)\right] \nonumber \\
-&\quad + \dot{m}'_{evap}\!\bigg[s_v(T_{film},p_{v,sat}) - s_l(T_{makeup}) \nonumber \\
-&\qquad\qquad - \frac{h_v(T_{film}) - h_l(T_{makeup})}{T_{film}}\bigg], \label{eq:24} \\
-\dot{s}'_{gen,\Delta P} &= \frac{\dot{m}_{da,in}}{\rho_d T_d}\left|\frac{dP_d}{dx}\right| + \frac{\dot{m}_{da,w}}{\rho_w T_w}\left|\frac{dP_w}{dx}\right|. \label{eq:25}
+\dot s'_T &= q'_d(1/T_f-1/T_d) \nonumber\\
+ &+ q'_{sens,w}(1/T_w-1/T_f) \nonumber\\
+ &+e c_{p,v}[\ln(T_w/T_f)+(T_f-T_w)/T_w] \nonumber\\
+ &+e[s_l(T_f)-s_l(T_\mu)] \nonumber\\
+ &-e[h_l(T_f)-h_l(T_\mu)]/T_f,\label{eq:23}\\
+\dot s'_m &=e R_v\ln[p_{sat}(T_f)/p_{v,w}],\label{eq:24}\\
+\dot s'_P &=\sum_{j=d,w}\dot m_{da,j}(R_a+\omega_j R_v)|P'_j|/P_j.\label{eq:25}
 \end{align}
-Integrating over $[0,L]$ and scaling to the full stack gives $\dot{S}_{gen,tot} = \dot{S}_{gen,\Delta T} + \dot{S}_{gen,\Delta\omega} + \dot{S}_{gen,\Delta P}$ and the dimensionless second-law triad:
-\begin{align}\label{eq:26}
-N_s &= \frac{\dot{S}_{gen,tot}}{\dot{m}_{da,in} c_{p,a}}, \qquad \mathrm{Be}_{th} = \frac{\dot{S}_{gen,\Delta T}+\dot{S}_{gen,\Delta\omega}}{\dot{S}_{gen,tot}}, \nonumber\\
-\phi_m &= \frac{\dot{S}_{gen,\Delta\omega}}{\dot{S}_{gen,\Delta T}+\dot{S}_{gen,\Delta\omega}}.
-\end{align}
-
-To eliminate any double-counting between flow-exergy pressure work and shaft work, exergy balances are strictly separated across two control volumes using the ambient inlet dead state $(T_0, P_0, \mathrm{RH}_0) = (T_{in}, P_{in}, \mathrm{RH}_{in})$ \cite{Caliskan2011,Farahani2012,Wepfer1979} and the exact solver $T_{makeup}$:
-\begin{itemize}
-\item \textbf{CV-Core (stationary exchanger walls, zero shaft work crossing the boundary):} Because moist-air specific exergy $ex(T,\omega,P)$ already embeds the isothermal pressure-exergy term $R_{ma} T_0 \ln(P/P_0)$, $+\dot{W}_{hyd}$ is \emph{not} added to the core fuel side:
-\begin{align}\label{eq:27}
-\dot{E}x_{dest,\mathrm{core}} &= \dot{E}x_{in} + \dot{E}x_{makeup}(T_{makeup}) - \dot{E}x_{sup} - \dot{E}x_{exh} \nonumber\\
-&= T_0 \dot{S}_{gen,tot}.
-\end{align}
-\item \textbf{CV-System (core + fan/motor + optional external parasitic loads):} Electrical work $\dot{W}_{elec}$ crosses the boundary to overcome $\Delta P_{branch,w} + \Delta P_{ext}$ plus auxiliary load $\dot{W}_{aux}$:
 \begin{align}
-\dot{W}_{elec} &= \frac{\dot{V}_{in}(\Delta P_{branch,w} + \Delta P_{ext})}{\eta_{fan}\eta_{motor}} + \dot{W}_{aux}, \label{eq:28} \\
-\dot{E}x_{dest,\mathrm{sys}} &= \dot{E}x_{dest,\mathrm{core}} + \big(\dot{W}_{elec} - \dot{W}_{hyd,\mathrm{core}}\big), \label{eq:29} \\
-\eta_{ex,\mathrm{core}} &= \frac{\dot{E}x_{sup}}{\dot{E}x_{in} + \dot{E}x_{makeup}}, \nonumber\\
-\eta_{ex,\mathrm{sys}} &= \frac{\dot{E}x_{sup}}{\dot{E}x_{in} + \dot{E}x_{makeup} + \dot{W}_{elec}}. \label{eq:30}
-\end{align}
-\end{itemize}
-Note that Eqs.~(\ref{eq:27})--(\ref{eq:30}) distinguish \emph{functional} exergy efficiency ($\dot{E}x_{product}/\dot{E}x_{fuel}$) from the complete Gouy--Stodola balance retaining effluent exergy $\dot{E}x_{exh}$.
-
-%% -------------------------------------------------------------------------
-%% SECTION 3: ANALYTICAL KKT DERIVATION
-%% -------------------------------------------------------------------------
-\section{Analytical KKT Optimality and Conditional Asymptotic Scaling}\label{sec:kkt}
-
-\subsection{Psychrometric Linearization and Block-Triangular Reduction}
-
-Over climate-adapted wet-film operating intervals $[T_{dp,in},\; 0.5(T_{in}+T_{wb,in})]$, the saturation humidity ratio is linearized against Buck \cite{Buck1981} as:
-\begin{align}\label{eq:K7}
-\omega_{sat}(T_{film}) &\approx \alpha_\omega + \beta_\omega T_{film}, \nonumber\\
-T_{dp,lin} &= \frac{\omega_{in}-\alpha_\omega}{\beta_\omega}, \qquad \Delta T_{dp} = T_{in} - T_{dp,lin}.
-\end{align}
-Verified across four benchmark climates (\texttt{Hot-Dry}, \texttt{Moderate-Dry}, \texttt{Humid}, \texttt{Cool-Dry}), wet-bulb linearization residuals remain $\le 1.06\times 10^{-9}$. Setting $\mathrm{Le}_f = 1$ collapses the coupled wet-side thermal/mass equations into an effective enthalpy-capacity form with $c_{sat} = c_{p,ma} + h_{fg,0}\beta_\omega$, yielding the block-triangular capacity ratio $C^*$, effective NTU $N$, and closed-form regenerative dew-point effectiveness:
-\begin{equation}\label{eq:K11b}
-\varepsilon_{dp}(C^*, N) = \frac{\psi_{diff}\, C^*\, \varepsilon(C^*, N)}{1 - \psi_{sens}\, C^*\, \varepsilon(C^*, N)}, \qquad \delta = 1 - C^*,
-\end{equation}
-where $\varepsilon(C^*, N)$ is computed using overflow-safe \texttt{math.expm1} for $C^*\gtrless 1$ and a third-order Taylor expansion for $|1 - C^*| < 5\times 10^{-4}$ (accuracy $<10^{-10}$).
-
-\subsection{Closed-Form Onsager--Bejan Transport Integral}
-
-Solving the linear $2\times 2$ ODE system produces closed-form temperature and humidity trajectories along $\xi = x/L \in [0,1]$, allowing the combined thermal and diffusive entropy generation $\dot{S}_{gen,trans}^* = \dot{S}_{gen,\Delta T}^* + \dot{S}_{gen,\Delta\omega}^*$ to be integrated analytically (verified against $16\times 64$ Gauss--Legendre quadrature to $1.56\times 10^{-13}$):
-\begin{align}\label{eq:K17}
-\dot{S}_{gen,tot}^*(H, L, r, u_f) &= \dot{S}_{gen,trans}^*(H, L, r, u_f) \nonumber\\
-&\quad + \frac{24\mu A_f u_f^2 L (H+t_w)}{\bar{T}\,H^3}(1+r^2).
+S_i &=\int_0^L \dot s'_i dx,\quad S=S_T+S_m+S_P,\nonumber\\
+N_s&=S/(\dot m_{da,in}c_{p,a}),\quad
+\phi_m=S_m/(S_T+S_m),\nonumber\\
+\mathrm{Be}_{th}&=(S_T+S_m)/S,\label{eq:26}\\
+S_{adj}&=S-\int_0^L eR_v\ln\frac{p_{Buck}(T_f)}{p_{CC}(T_f)}dx.\label{eq:27}
 \end{align}
 
-\subsection{Constrained Lagrangian and Six KKT Active-Set Regimes}
+The objective uses the unadjusted local rate $S$. The constant-heat-capacity Clausius--Clapeyron reference supplies $p_{CC}$. Only the closure test uses $S_{adj}$. At the ambient inlet dead state, the core exergy balance includes inlet air and makeup water less product and exhaust streams. Pressure exergy is already embedded in these streams. The corresponding destruction is $T_{in}S_{adj}$ for the adjusted balance.
+\section{Analytical design model}
+Fit $\omega_{sat}\simeq\alpha_\omega+\beta_\omega T_f$ in each climate. Evaluate properties at $T_{ref}=(T_{in}+T_{dp,l})/2$ in the screening model and use inlet density for nonlinear mass flow. Set $E=N/(1+N)$ at $C=1$.
 
-Minimizing $\dot{S}_{gen,tot}^*$ subject to cooling capacity $g_Q = \dot{Q}_{req} - \dot{Q}_{cool} \le 0$, core volume/length $g_L = L - L_{max} \le 0$, branch pressure drop $g_P = \Delta P_{branch,w} - \Delta P_{max} \le 0$, laminar limit $g_{\mathrm{Re}} = \mathrm{Re}_{D_h} - 2300 \le 0$, and box bounds on $(H,L,r,u_f)$ yields the Lagrangian $\mathcal{L} = \dot{S}_{gen,tot}^* + \lambda_Q g_Q + \mu_L g_L + \mu_P g_P + \mu_{\mathrm{Re}} g_{\mathrm{Re}} + \sum \mu_b g_b$. Because $\dot{S}_{gen,tot}^*$ decreases strictly as delivered cooling decreases, the capacity constraint is provably active ($\lambda_Q > 0$, $g_Q = 0$) at every optimum. Mutually compatible active sets up to size 4 are enumerated directly with $O(1)$ variable/constraint scaling, checking primal/dual feasibility, stationarity, complementary slackness, linear independence constraint qualification (LICQ), and second-order sufficient conditions (SOSC). Any fallback to SLSQP is flagged explicitly (\texttt{is\_slsqp\_fallback}), never disguised as a direct KKT root. Table~\ref{tab:kkt_regimes} classifies the six principal active-set regimes.
+\begin{align}
+c&=c_{p,a}+\omega_{in}c_{p,v},\quad c_s=c+h_{fg,0}\beta_\omega,\nonumber\\
+\psi&=c/c_s,\quad C=r/\psi,\quad
+T_{dp,l}=(\omega_{in}-\alpha_\omega)/\beta_\omega,\nonumber\\
+U^{-1}&=R''_{cond}+2H(1+\psi)/(\mathrm{Nu}\,k),\nonumber\\
+N&=UL/[r\rho_{da}c_s u_f(H+t_w)],\nonumber\\
+E&=\frac{1-\exp[-(1-C)N]}{1-C\exp[-(1-C)N]},\quad C\ne1,\nonumber\\
+D&=1-\psi CE,\quad \varepsilon_{dp,l}=(1-\psi)CE/D,\nonumber\\
+\Phi&=\frac{(1-\psi)^2 CE[2-(1+C)E]}{2D^2},\nonumber\\
+F&=\rho_{da} A_f c u_f \left(\frac{T_{in}-T_{dp,l}}{T_{ref}}\right)^2\Phi\nonumber\\
+&+\frac{24\mu A_f u_f^2 L(H+t_w)(1+r^2)}{T_{ref}H^3}.\label{eq:K17}
+\end{align}
+\begin{align}
+g_Q&=\dot Q_{req}-(1-r)\rho_{da}A_f u_f c\nonumber\\
+&\quad\times (T_{in}-T_{dp,l})\varepsilon_{dp,l},\nonumber\\
+g_P&=(1+r)\Delta P_d-\Delta P_{max},\nonumber\\
+g_R&=4\rho u_f(H+t_w)/\mu-2300,\nonumber\\
+0&=\nabla F+\sum_i\lambda_i\nabla g_i,\nonumber\\
+g_i&\le0,\quad\lambda_i\ge0,\quad \lambda_i g_i=0.
+\end{align}
 
+For a least-squares fit over the interval from the inlet dew point to the mean of inlet and wet-bulb temperatures, $t_{in}$ is in degrees Celsius and $\beta_\omega$ is per kelvin. Use $\alpha_\omega=\alpha_C-273.15\beta_\omega$ with absolute temperatures. The inlet pressure is 101325 Pa and makeup is at 298.15 K.
+
+\begin{center}\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Climate & $t_{in}$ & $10^3\omega_{in}$ & $10^3\alpha_C$ & $10^3\beta_\omega$\\
+\midrule
+Hot-Dry & 45 & 6.9 & -4.51576 & 1.03108\\
+Moderate-Dry & 35 & 11.2 & -6.34776 & 1.06436\\
+Humid & 34 & 19.0 & -25.85258 & 1.85735\\
+Cool-Dry & 25 & 6.9 & -0.73380 & 0.77034\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{align}
+a&=2(1+\psi)/(\mathrm{Nu}\,k),\quad C_r=1/\psi,\nonumber\\
+\nabla\ln N&=\left(-aU-\frac{1}{H+t_w},\frac1L,-\frac1r,-\frac1{u_f}\right),\nonumber\\
+z&=\exp[-(1-C)N],\quad E_N=\frac{(1-C)^2 z}{(1-Cz)^2},\nonumber\\
+E_C&=\frac{z[1-z-(1-C)N]}{(1-Cz)^2},\quad C\ne1,\nonumber\\
+d\varepsilon_{dp,l}&=\frac{1-\psi}{D^2}(C E_N dN+(E+C E_C)dC).
+\end{align}
+Subscripts on $E$ denote partial derivatives. At $C=1$, $E_N=(1+N)^{-2}$ and $E_C=-N^2/[2(1+N)^2]$. Substitution gives the load gradient. For friction, the logarithmic gap derivative is $1/(H+t_w)-3/H$. At $C=1$ the transfer factor reduces exactly to $(1-\psi)^2 N/[1+(1-\psi)N]^2$. The quadratic approximation requires $(1-\psi)N\gg1$ so that $\Phi\sim1/N$ and $N\propto H^{-2}$.
+
+The constraints include both bounds on each variable. The design box is $1.5\le H\le12$ mm, $0.2\le L\le1.2$ m, $0.15\le r\le0.70$ and $0.2\le u_f\le4$ m/s. We limit branch pressure drop to 300 Pa. The six cases illustrate possible combinations. Other active bounds are possible. Test linear independence of active gradients and second-order sufficiency before interpreting a stationary point as a local solution.
 \begin{table}[t]
 \centering
-\caption{Classification of the six mutually exclusive KKT active-set regimes verified independently with LICQ and SOSC checks.}
+\caption{Six candidate active sets in the linear model.}
 \label{tab:kkt_regimes}
 \footnotesize
 \resizebox{\columnwidth}{!}{\begin{tabular}{@{}clp{4.1cm}@{}}
@@ -277,10 +246,10 @@ VI & $\{g_Q=0, g_L=0, H=H_{min}\}$ & Compact spacing lower-bound active \\
 Consider the Level-2 reduced objective under fixed $(A_f, u_f, L)$ in the following five explicit premises:
 \begin{enumerate}
 \item Fully developed laminar flat-plate flow ($f_F\mathrm{Re}=24$, $\mathrm{Nu}_{fd}=7.54$);
-\item Thin wall and negligible conductive resistance ($t_w \ll H$, $R''_{cond} \ll h_d^{-1}$);
-\item Balanced, high-NTU asymptotic limit ($C^*=1$, $N \gg 1$);
+\item Thin wall and negligible conductive resistance ($t_w \ll H$, $R''_{cond} \ll \alpha_d^{-1}$);
+\item Balanced, high-NTU asymptotic limit ($C=1$, $(1-\psi)N\gg1$);
 \item Linearized saturation curve ($\omega_{sat}=\alpha_\omega + \beta_\omega T_{film}$);
-\item Inactive pressure, Reynolds, and channel-spacing bounds ($\mu_P = \mu_{\mathrm{Re}} = \mu_{H} = 0$).
+\item At fixed $r$, inactive load, pressure, Reynolds and channel-spacing constraints ($\mu_P = \mu_{\mathrm{Re}} = \mu_{H} = 0$).
 \end{enumerate}
 Then, because both $u_{in} \to 2u_f$ is independent of $H$ and $\dot{S}_{gen,trans}^* = \mathcal{A} H^2$ while $\dot{S}_{gen,\Delta P}^* = \mathcal{B} H^{-2}$, minimizing $\mathcal{A}H^2 + \mathcal{B}H^{-2}$ yields the unique closed-form optimum:
 \begin{align}\label{eq:K20_21}
@@ -289,264 +258,94 @@ H^* &= \left(\frac{\mathcal{B}}{\mathcal{A}}\right)^{1/4}, \nonumber\\
 \end{align}
 \end{theorem}
 
-Theorem~\ref{thm:bejan} is strictly a \emph{conditional Level-2 asymptotic theorem}, \emph{not} a universal law for all M-cycle coolers. In full nonlinear BVP optimization, finite $R''_{cond}$, Buck saturation curvature, non-unit $C^*$, and active bounds shift $\mathrm{Be}_{th}^*$ physically above $0.50$ (Section~\ref{sec:results}).
+Holding $r$ fixed as well, differentiation gives $F_H=2\mathcal A H-2\mathcal B H^{-3}$ and $F_{HH}>0$ for positive coefficients. For powers $p$ and $-q$ the transport fraction becomes $q/(p+q)$. The half split is a consequence of equal exponents in magnitude, consistent with classical entropy minimization \cite{Bejan1996}. An active load constraint that changes the other variables can invalidate the scalar argument.
 
-%% -------------------------------------------------------------------------
-%% SECTION 4: NUMERICAL METHOD, VERIFICATION & VALIDATION
-%% -------------------------------------------------------------------------
-\section{Numerical Method, Verification, and Open-Access Experimental Validation}\label{sec:validation}
+\section{Numerical checks and experimental evidence}
+We discretize the counterflow balances by finite volumes with a Crank--Nicolson wet temperature update and a final conservative enthalpy projection. Four-point Gauss quadrature integrates entropy within each cell. The 120-cell replay requires convergence without clamping, five normalized cell residuals below $10^{-8}$ and adjusted entropy and exergy residuals below $10^{-11}$. The following comparison evaluates previously selected analytical candidates at their original coordinates.
 
-\subsection{Coupled Wet-Cell FVM Solver and Local Residual Auditing}
-
-The nonlinear 1D BVP is discretized using second-order cell-centered finite volumes (\texttt{n\_cells=120}, tolerance \texttt{1e-13}). Wet-channel temperature is updated via unconditionally stable Crank--Nicolson marching (Eq.~\ref{eq:16}) coupled with safeguarded Anderson acceleration, converging robustly in $14\text{--}15$ iterations even at the tightest split ratio $r=0.15$ (resolving the slow Picard stall). After convergence, a single conservative wet-enthalpy projection enforces exact enthalpy closure, after which \emph{all five local discrete cell residuals} (dry enthalpy, wet enthalpy, wet humidity, wet film balance, and pressure momentum) are evaluated directly on the final post-projection arrays ($<10^{-10}$). Numerical safety guards (\texttt{P >= 5000 Pa}, \texttt{omega >= 1e-7}) are tracked via \texttt{guard\_counts} and \texttt{guards\_active}; every reported optimum, Pareto point, and Sobol evaluation satisfies \texttt{guards\_active = False}.
-
-\subsection{Dual Thermodynamic Closure and Richardson GCI}
-
-To ensure Buck saturation curvature cannot mask solver errors, \emph{both} raw and offset-adjusted Buck entropy/exergy residuals are reported alongside exact Clausius--Clapeyron (\texttt{cc}) closure. Across all five benchmark geometries, \texttt{cc} entropy residuals remain $\le 5.91\times 10^{-13}$ (exergy $\le 1.20\times 10^{-13}$). In Buck mode, raw entropy residuals of $1.31\times 10^{-3}\text{--}2.07\times 10^{-3}$ arise solely from the empirical curvature mismatch between Buck's vapor-pressure fit and ideal Clausius--Clapeyron integration; accounting for this exact thermodynamic offset reduces residuals to $\le 5.08\times 10^{-13}$. Two-CV exergy closure achieves \texttt{6.17e-14} (\texttt{CV-Core}) and \texttt{6.05e-14} (\texttt{CV-System}) in \texttt{cc} mode (\texttt{7.24e-14} / \texttt{7.07e-14} offset-adjusted Buck).
-
-Formal grid-independence verification via Richardson extrapolation over $N\in\{50, 100, 200, 400\}$ (Table~\ref{tab:gci}) confirms exact second-order asymptotic convergence ($p_{obs,fine}=2.000$) and $\mathrm{GCI}_{fine} \le 9.55\times 10^{-6}\%$ across all primary outputs.
-
-\begin{table}[t]
-\centering
-\caption{Richardson extrapolation and Grid Convergence Index (GCI) verification ($N=50, 100, 200, 400$).}
-\label{tab:gci}
-\footnotesize
-\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lcccc@{}}
+\begin{center}\footnotesize
+\begin{tabular}{lrrr}
 \toprule
-Metric & $N=50$ & $N=400$ & $p_{obs,fine}$ & $\mathrm{GCI}_{fine}$ (\%) \\
+Climate & Required W & Delivered W & Deficit (\%) \\
 \midrule
-$T_{sup}$ [K] & 294.495886 & 294.495951 & 2.000 & 0.00000 \\
-$\varepsilon_{dp}$ [-] & 0.710240 & 0.710237 & 2.000 & 0.00001 \\
-$\Delta P_{branch,w}$ [Pa] & 36.024854 & 36.024795 & 2.000 & 0.00000 \\
-$\dot{S}_{gen,tot}$ [W/K] & 0.329687 & 0.329688 & 2.000 & 0.00000 \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\subsection{Open-Access Experimental Validation (\texttt{BM5\_OA}: Liu et al., 2019)}
-
-Because full-text tabular PDFs for four classical literature benchmarks---\texttt{BM1} \cite{Riangvilaikul2010}, \texttt{BM2} \cite{Lin2016,Pakari2019}, \texttt{BM3} \cite{Xu2017,Moshari2017}, and \texttt{BM4} \cite{Wang2019}---are behind paywalls and remain explicitly flagged as \texttt{PENDING\_PDF\_TABLE} (diagnostic closure only; \emph{never} claimed as completed experimental validation), experimental benchmarking was performed on the fully verifiable open-access prototype dataset \textbf{\texttt{BM5\_OA}} of Liu et al. \cite{Liu2019} (\textit{Energy and Buildings} 197, 120--130; 17 Table~2 tests + Table~3 Test~8 pump-off stagnant thin-film test, $L=1.05\,\mathrm{m}$, $W=0.716\,\mathrm{m}$, $H=4.3\,\mathrm{mm}$, $N_{ch}=117$, aluminum plate $k_w=205\,\mathrm{W/(m\cdot K)}$, assumed $t_w=0.5\,\mathrm{mm}$ with sensitivity $<0.0005^\circ\mathrm{C}$ over $0.2\text{--}1.0\,\mathrm{mm}$).
-
-Table~\ref{tab:bm5} summarizes the quantitative comparison together with explicit physical mismatch notes: Liu et al.'s prototype employs corrugated porous-fiber plates ($>10\%$ higher $\varepsilon_{wb}$ than flat plates), a $175\,\mathrm{mm}$ flat air-entrance section, and in Table~2 a warm recirculating falling water film ($360\text{--}960\,\mathrm{L/h}$ at $T_{water}=20\text{--}27^\circ\mathrm{C}$). Consequently, our adiabatic stagnant-film model exhibits an expected cold bias across Table~2 ($\mathrm{MAE}=3.22^\circ\mathrm{C}$, $\mathrm{RMSE}=3.50^\circ\mathrm{C}$, mean bias $-3.22^\circ\mathrm{C}$). When the recirculating pump is turned off (Table~3 Test~8, thin porous-layer film), directly matching the adiabatic film assumption, agreement tightens markedly to $1.23^\circ\mathrm{C}$ ($6.89\%$) on $T_{sup}$ and $1.30\%$ on $\dot{Q}_{cool}$.
-
-\begin{table}[t]
-\centering
-\caption{Open-access experimental validation against Liu et al. \cite{Liu2019} (\texttt{BM5\_OA}). Diagnostic benchmarks \texttt{BM1--BM4} remain \texttt{PENDING\_PDF\_TABLE} (not claimed as experimentally validated).}
-\label{tab:bm5}
-\footnotesize
-\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lcc@{}}
-\toprule
-Metric & Table~2 (17 Falling-Film) & Table~3 Test~8 (Pump-Off) \\
-\midrule
-$T_{in}$ / $\mathrm{RH}_{in}$ & 25.4--38.8$^\circ$C / 15.9--34.6\% & 38.6$^\circ$C / 17.0\% \\
-$T_{sup}$ exp. vs. pred. [$^\circ$C] & $\mathrm{MAE}=3.22$ ($\mathrm{Bias}=-3.22$) & 17.8 vs. 16.57 (err. 1.23 / 6.89\%) \\
-$T_{sup}$ RMSE [$^\circ$C] & 3.50 & 1.23 \\
-$\varepsilon_{wb}$ exp. vs. pred. & $\mathrm{MAE}=0.202$ & 1.14 vs. 1.197 (err. 4.98\%) \\
-$\dot{Q}_{cool}$ exp. vs. pred. [W] & $\mathrm{MAE}=946$ ($\mathrm{Bias}=+940$) & 10829 vs. 10688 (err. 1.30\%) \\
-$t_w$ sensitivity (0.2--1.0 mm) & --- & $<0.0005^\circ\mathrm{C}$ \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-%% -------------------------------------------------------------------------
-%% SECTION 5: RESULTS AND DISCUSSION
-%% -------------------------------------------------------------------------
-\section{Results and Discussion}\label{sec:results}
-
-\subsection{Axial Thermo-Psychrometric and Local Entropy Profiles}
-
-Figure~\ref{fig:axial} displays representative axial temperature, humidity, and local three-component entropy generation profiles along $x/L\in[0,1]$. Dry-channel air cools sensibly at constant $\omega_d$ below $T_{wb}$, entering the wet channel at $x=L$ where evaporation drives an initial jump in diffusive entropy generation $\dot{s}'_{gen,\Delta\omega}$ before tapering toward the saturated exhaust at $x=0$. Local frictional entropy generation $\dot{s}'_{gen,\Delta P}$ varies gently with local density and temperature $(T(x), P(x))$, accounting for a non-negligible share of total irreversibility whenever channel spacing narrows.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{../figures/fig1_bvp_axial_profiles.pdf}
-\caption{Axial profiles of dry/wet air and water-film temperatures, humidity ratio, and local three-component entropy generation rates ($\dot{s}'_{gen,\Delta T}$, $\dot{s}'_{gen,\Delta\omega}$, $\dot{s}'_{gen,\Delta P}$) from the coupled nonlinear FVM BVP solver.}
-\label{fig:axial}
-\end{figure}
-
-\subsection{Ceteris-Paribus Ablation Against Two-Term EGM (Wang et al., 2019)}
-
-To test whether including $\dot{S}_{gen,\Delta P}$ produces a substantive, non-trivial design shift under identical constraints (Red Line 1), Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} compare the two-term objective ($\dot{S}_{gen,\Delta T}+\dot{S}_{gen,\Delta\omega}$) against the coupled three-term objective across all four climates at fixed frontal velocity ($u_f=1.2\,\mathrm{m/s}$) and at fixed cooling load ($\dot{Q}_{cool}=1500\,\mathrm{W}$, \texttt{Moderate-Dry}). Without frictional entropy, the optimizer systematically collapses to the minimum allowable spacing $H^*_{\text{2-term}}=1.50\,\mathrm{mm}$ in every scenario, incurring branch pressure drops of $247.6\text{--}261.5\,\mathrm{Pa}$ at fixed $u_f$ ($91.9\,\mathrm{Pa}$ at fixed $\dot{Q}_{cool}$). Adding $\dot{S}_{gen,\Delta P}$ shifts the optimum cleanly to interior gaps of $1.75\,\mathrm{mm}$ (\texttt{Hot-Dry}), $2.50\,\mathrm{mm}$ (\texttt{Moderate-Dry}), $2.75\,\mathrm{mm}$ (\texttt{Cool-Dry}), and $8.00\,\mathrm{mm}$ (\texttt{Humid}, where latent driving potential is weak), cutting pressure drop by $26.8\%\text{--}96.6\%$ at fixed $u_f$ and by $55.5\%$ ($91.9\to 40.9\,\mathrm{Pa}$) at fixed $\dot{Q}_{cool}=1500\,\mathrm{W}$.
-
-\begin{table*}[t]
-\centering
-\caption{Ceteris-paribus ablation comparing two-term ($\Delta T + \Delta\omega$, structural analog of Wang et al. \cite{Wang2019}) versus coupled three-term EGM over $H\in[1.5, 8.0]\,\mathrm{mm}$.}
-\label{tab:ablation}
-\small
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-Scenario (Climate / Constraint) & $H^*_{\text{2-term}}$ [mm] & $\Delta P_{\text{2-term}}$ [Pa] & $H^*_{\text{3-term}}$ [mm] & $\Delta P_{\text{3-term}}$ [Pa] & $\mathrm{Be}_{th}^*$ & $\phi_m^*$ \\
-\midrule
-Fixed $u_f=1.2\,\mathrm{m/s}$ --- Hot-Dry & 1.50 & 247.6 & 1.75 & 181.3 & 0.792 & 0.134 \\
-Fixed $u_f=1.2\,\mathrm{m/s}$ --- Moderate-Dry & 1.50 & 256.0 & 2.50 & 91.1 & 0.744 & 0.147 \\
-Fixed $u_f=1.2\,\mathrm{m/s}$ --- Humid & 1.50 & 261.5 & 8.00 & 9.0 & 0.929 & 0.275 \\
-Fixed $u_f=1.2\,\mathrm{m/s}$ --- Cool-Dry & 1.50 & 259.9 & 2.75 & 75.7 & 0.681 & 0.213 \\
-Fixed $\dot{Q}_{cool}=1500\,\mathrm{W}$ --- Moderate-Dry & 1.50 & 91.9 & 2.25 & 40.9 & 0.828 & 0.135 \\
+Hot--dry$^\dagger$ &1800&1641.38&8.81\\
+Moderate--dry&1500&1448.75&3.42\\
+Humid&800&668.36&16.45\\
+Cool--dry&1100&1062.05&3.45\\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{center}
+The hot--dry candidate also exceeded the local residual threshold of $10^{-8}$ in a 120-cell replay. Its reported capacity is provisional. Of 17 earlier trade-off designs, two failed the same test. Excluding them moved both normalized distance and chord selections from row 14 to row 10 under renormalization. This sensitivity precludes a definitive knee claim.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
+\centering\includegraphics[width=.94\linewidth]{../figures/capacity.pdf}
+\caption{Cooling deficits at analytical designs. The orange bar failed the numerical checks.}\end{figure}
+\begin{figure}[tbp]
+\centering\includegraphics[width=.94\linewidth]{../figures/liu_errors.pdf}
+\caption{Supply-temperature errors for steady observations from Liu et al.}\end{figure}
+\begin{figure}[tbp]
+\centering\includegraphics[width=.94\linewidth]{../figures/residuals.pdf}
+\caption{Cell residuals after projection. The dashed line marks the rejection threshold.}\end{figure}
+\begin{figure}[tbp]
+\centering\includegraphics[width=.94\linewidth]{../figures/closure.pdf}
+\caption{Raw and corrected entropy closure for the original design set.}\end{figure}
+\begin{figure}[tbp]
+\centering\includegraphics[width=.94\linewidth]{../figures/archive_front.pdf}
+\caption{Replay of earlier candidates. Orange markers indicate exclusions.}\end{figure}
+
+The dagger marks that failed numerical check. No candidate qualifies for a comparison of entropy savings at equal duty. The nonlinear design objectives are to maximize dew-point effectiveness and minimize $N_s$. The original sampling box excluded every earlier trade-off point. We withdraw the hypervolume improvement claim pending a common-domain comparison with independent samples.
+
+All 17 steady falling-film observations in Table 2 of Liu et al. \cite{Liu2019} gave negative supply-temperature errors. Mean absolute and root mean square errors were 3.2234 and 3.4954 K. The pump-off observation is transient. Corrugation and recirculating water distinguish the experiment from the model. The comparison cannot verify pressure loss or optimal geometry.
+
+Omitting one steady test at a time gives a mean absolute error range of 3.0265--3.3680 K. For the 15 retained designs the selection is unchanged when the adjusted entropy replaces the raw objective. The selected candidate has $H=1.8213$ mm, $L=0.70593$ m, $r=0.29303$ and $u_f=0.40893$ m/s. These diagnostics do not imply global optimality.
+\section{Energy, exergy, emissions and cost}
+A split fan arrangement supplies each path separately ($W_b$). A common fan with throttling supplies the critical head to all inlet air ($W_c$). Neither scenario feeds fan heat back into the thermal model.
+
+\begin{align}
+W_b&=\sum_{j=d,w}\int_0^L\dot V_j|P'_j|dx,\nonumber\\
+W_c&=\dot V_{in}\Delta P_{branch,w},\nonumber\\
+W_{el}&=\frac{W_h+\dot V_{in}\Delta P_{ext}}{\eta_f\eta_m}+W_{aux},\label{eq:28}\\
+\mathrm{COP}_{sys}&=\dot Q_{cool}/W_{el},\quad W_h\in\{W_b,W_c\},\nonumber\\
+\mathrm{UCC}&=\frac{(\mathrm{CRF}+f_{OM})I+p_e E+p_w V}{\tau \dot Q_{req}}.
+\end{align}
+
+Here $I$ is installed cost, $E$ and $V$ are annual electricity and water use, and $p_e,p_w$ are tariffs. The denominator uses required kW and operating hours. We credit no surplus. Grid emissions avoided equal the annual electricity difference times the grid factor. The system adds $W_{el}-W_b$ to the core destruction estimate. This accounting assumes external losses dissipate at ambient temperature.
+
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{../figures/fig2_wang2019_vs_coupled_egm.pdf}
-\caption{Ceteris-paribus comparison of two-term vs. coupled three-term EGM objective landscapes across channel spacing $H$, illustrating boundary collapse without $\dot{S}_{gen,\Delta P}$ versus interior optima with frictional coupling.}
-\label{fig:ablation}
-\end{figure}
+\includegraphics[width=.94\textwidth]{../figures/service.pdf}
 
-\subsection{Linearized KKT vs. Nonlinear BVP Optima and Active-Set Regime Map}
+\caption{Fixed nonlinear candidates at equal useful duty. Separate and common fans yield similar costs. The vertical lines show compression cooling cost and the assumed electricity tariff.}
+\end{figure*}
+For separate fixed nonlinear designs meeting the numerical criteria, annual operation of 2000 h at 0.12 USD/kWh electricity, 1.50 USD per cubic metre of water, a 15-year lifetime and nominal capital assumptions gives split-fan cooling costs of 0.3630, 0.5181 and 0.4810 USD/kWh in moderate-dry, humid and cool-dry conditions. Compression cooling costs 0.0657 USD/kWh. Break-even electricity tariffs are approximately 1.083, 1.668 and 1.500 USD/kWh. All 486 admissible scenarios cost more than compression cooling. The hot-dry design failed the adjusted closure test. These scenario estimates do not establish market prices or a new optimum.
 
-Table~\ref{tab:kkt_bvp} benchmarks the analytical linearized KKT (\texttt{v2.1}) optima against full nonlinear BVP optimization under exact constraints (\texttt{n\_cells=120}, \texttt{tol=1e-13}, \texttt{guards\_active=False}). Across all four climates, KKT accurately identifies the active constraint regime (Regime V: core-length/volume limited) and closely predicts optimal spacing (exact $3.31\,\mathrm{mm}$ match in \texttt{Humid}, $+0.11\text{--}0.22\,\mathrm{mm}$ in \texttt{Cool-Dry}/\texttt{Moderate-Dry}, and $+0.71\,\mathrm{mm}$ in \texttt{Hot-Dry} where saturation curvature is strongest). Objective gaps remain $5.04\%\text{--}6.34\%$ in moderate/cool dry climates and $15.04\%\text{--}21.14\%$ in extreme humidity/temperature climates, while nonlinear $\mathrm{Be}_{th}^*\in[0.501, 0.879]$ reflects the finite-resistance and curvature departure from the conditional Level-2 limit of Theorem~\ref{thm:bejan}. Figure~\ref{fig:kkt_map} maps the $9\times 9$ active-set KKT landscape on \texttt{Moderate-Dry}, achieving \emph{zero} SLSQP fallbacks (\texttt{0/81}) with every point directly verified for LICQ and SOSC.
+The comparison assumes 80 Pa external pressure, 15 W auxiliary load, fan and motor efficiencies of 0.65 and 0.85, a compression COP of 3 and a grid factor of 0.45 kg per kWh. At the reference tariffs the moderate-dry split design draws 36.73 W and avoids 416.95 kg of grid carbon dioxide annually. A common fan draws 38.05 W. Electricity savings are insufficient to recover the assumed capital premium. The scenario grid combines electricity tariffs of 0.08, 0.12 and 0.25 USD/kWh with water prices of 1.5, 5 and 10 USD per cubic metre, lifetimes of 10, 15 and 20 years and cooler capital factors of 0.5, 1 and 1.5.
 
-\begin{table*}[t]
-\centering
-\caption{Analytical linearized KKT (\texttt{v2.1}) versus nonlinear BVP optima across four benchmark climates (exact constraints, \texttt{n\_cells=120}, \texttt{guards\_active=False}).}
-\label{tab:kkt_bvp}
-\small
-\begin{tabular}{@{}lccccccccc@{}}
-\toprule
-Climate & $\dot{Q}_{req}$ [W] & KKT Regime & $H^*_{KKT}$ [mm] & $H^*_{BVP}$ [mm] & $r^*_{KKT}$ & $r^*_{BVP}$ & $\mathrm{Be}_{th,BVP}^*$ & $\Delta T_{lin}$ [K] & $\dot{S}_{tot}$ Gap [\%] \\
-\midrule
-Hot-Dry & 1800 & V & 1.78 & 2.49 & 0.283 & 0.198 & 0.879 & 1.23 & 21.14 \\
-Moderate-Dry & 1500 & V & 2.38 & 2.60 & 0.278 & 0.241 & 0.614 & 0.08 & 5.04 \\
-Humid & 800 & V & 3.31 & 3.31 & 0.184 & 0.216 & 0.501 & 1.41 & 15.04 \\
-Cool-Dry & 1100 & V & 2.56 & 2.67 & 0.344 & 0.335 & 0.579 & 0.13 & 6.34 \\
-\bottomrule
-\end{tabular}
-\end{table*}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{../figures/fig3_kkt_regime_map.pdf}
-\caption{Active-set KKT regime map ($9\times 9$ grid over \texttt{Moderate-Dry}), solved directly with \texttt{0/81} SLSQP fallbacks.}
-\label{fig:kkt_map}
-\end{figure}
+Functional exergy efficiency divides the positive supply exergy increment by makeup exergy plus electricity. The reference split cases yield 27.56, 17.09 and 23.36 percent, respectively. Exhaust exergy is retained in the balance. We assume an 8 percent discount rate, annual maintenance of 3 percent of investment, and compression equipment at 350 USD per kW. The assumed cooler cost in USD is $(45 A_s+0.8 W_{el}+150)(800/567.5)$ with area in square metres and power in watts. The index ratio and unit costs are illustrative inputs. They require independent quotations before investment decisions.
 
-\subsection{Constrained \texorpdfstring{$\varepsilon$}{eps}-Constraint Pareto Front (\texorpdfstring{$\max\varepsilon_{dp}$}{max eps\_dp} vs. \texorpdfstring{$\min N_s$}{min N\_s})}
+For the 15 retained moderate-dry candidates we separately rescaled annual accounts to 1.5 kW of useful cooling. Packaged COP ranged from 36.45 to 41.48, functional exergy efficiency from 27.54 to 30.02 percent, avoided emissions from 412.85 to 417.36 kg per year and cooling cost from 0.2824 to 0.4572 USD/kWh. The chord selection cost 0.3029 USD/kWh. The lowest cost occurred at a different geometry. The two thermo-hydraulic objectives therefore do not identify the least-cost design even within this small sample.
 
-Figure~\ref{fig:pareto} presents the strictly two-objective nonlinear Pareto front generated via constrained $\varepsilon$-constraint optimization under exact hard constraints ($\dot{Q}_{cool}\ge 1500\,\mathrm{W}$, $\Delta P_{branch,w}\le 300\,\mathrm{Pa}$, $\mathrm{Re}_{D_h}\le 2300$, \texttt{guards\_active=False}). All 17 non-dominated points strictly dominate 100\% (\texttt{6/6}) of the baseline 128-point Sobol Pareto cloud, expanding the hypervolume from $1.4113\times 10^{-4}$ to $1.9431\times 10^{-4}$ ($+37.68\%$). Both independent compromise selectors---\emph{Normalized Utopia-Distance Compromise} and \emph{Max-Curvature / Chord-Distance Knee}---co-locate at \texttt{idx=13} ($\varepsilon_{dp}=0.9804$, $\varepsilon_{wb}=1.4485$, $N_s=0.000459$, $\mathrm{Be}_{th}=0.676$, $\phi_m=0.130$, $H=2.14\,\mathrm{mm}$, $L=1.20\,\mathrm{m}$, $r=0.336$, $u_f=0.416\,\mathrm{m/s}$, $\Delta P_{branch,w}=62.3\,\mathrm{Pa}$, $\mathrm{Re}_{D_h}=233.5$, $A_s=134.1\,\mathrm{m^2}$).
+\section{Nonlinear search and sensitivity}
 
-At the high-effectiveness extreme (\texttt{idx=16}, $H=1.50\,\mathrm{mm}$, $L=1.20\,\mathrm{m}$, $\Delta P_{branch,w}=299.1\,\mathrm{Pa}$), $\varepsilon_{dp}$ reaches $1.0017$ (slightly exceeding unity referenced to $T_{dp}(P_{in})$). This is physically consistent: the $299.1\,\mathrm{Pa}$ pressure drop in the wet channel lowers local vapor partial pressure $p_{v,w}$ and depresses the local wet-channel dew-point temperature by $\sim 0.032\,\mathrm{K}$ below $T_{dp}(P_{in})$.
+The hot--dry linear design also failed both adjusted entropy and exergy tests. The nonlinear search found no accepted solution there, but a separate feasibility check at $H=3$ mm, $L=1$ m, $r=0.3$ and $u_f=0.5$ m/s delivered 3068.50 W. Search failure therefore does not imply infeasibility.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{../figures/fig4_pareto_2obj_epsdp_Ns.pdf}
-\caption{Constrained two-objective $\varepsilon$-constraint Pareto front (\texttt{17} points, exact hard constraints) versus baseline Sobol sampling cloud, showing \texttt{+37.68\%} hypervolume gain and co-located Utopia/Max-Curvature knee at \texttt{idx=13}.}
-\label{fig:pareto}
-\end{figure}
+In a separate moderate-dry search at 1500 W, we replayed 16 candidate records on 120 cells, checking both channels at their ends and cell centres for peak Reynolds number. Two records described the same design. One further design reached a dry-side relative humidity of 1.000521 at local pressure, violating the constant humidity assumption. Among the 14 remaining distinct candidates, minimum normalized distance to utopia selected effectiveness 0.9433 and maximum chord distance selected 0.9315. Their respective gaps were 2.316 and 2.351 mm. Cooling costs across the set ranged from 0.3467 to 0.4373 USD/kWh. These selections depend on the sampled range. The search does not certify global optimality.
 
-%% -------------------------------------------------------------------------
-%% SECTION 6: TIER-2 4E & SOBOL SENSITIVITY
-%% -------------------------------------------------------------------------
-\section{Tier-2 Scenario-Based 4E Assessment and Global Sobol Sensitivity}\label{sec:4e}
+Three scrambled Sobol batches initially failed numerical checks in 66 of 4096, 32 of 2048 and 34 of 2048 evaluations. This affected 76 sampling rows. We repeated all 132 failed evaluations at their original coordinates on the same 40-cell mesh. Increasing the Gauss--Legendre order from 4 to 16 and the Anderson history from 10 to 36 while tightening the relative film tolerance to $4\times10^{-15}$ resolved the recorded numerical failures under the historical guard accounting. Under cumulative guard tracking, one replay reproduced the residual recovery and also exposed transient humidity clamps. However, 4943 of 8192 inputs exceeded the laminar limit ($\mathrm{Re}>2300$) at the dry inlet alone. We therefore withhold sensitivity rankings for that domain. In the separate spacing sweep, 241 of 425 cases passed the original screening criteria.
 
-\subsection{Bare-Core vs. Realistic Packaged-Unit 4E Performance}
+The second Sobol study used independent uniform inputs. We tested all 64 corners and 1024 random interior coordinates before freezing the bounds. All 1088 qualification runs passed at 28--42 degrees Celsius, 15--50 percent inlet relative humidity, 5.5--6.5 mm channel height, 0.20--0.30 m length, 0.45--0.65 split ratio and 0.9--1.2 m/s frontal velocity. At each point, both channels had to satisfy the Reynolds limit and remain at or below saturation at all mesh faces and cell centers. All solver attempts were screened for pressure, humidity-ratio and film-temperature state clamps. Acceptance required convergence, all five local residuals below $10^{-8}$, energy closure below $10^{-12}$ and both offset-adjusted entropy and exergy closure below $10^{-11}$. The same 40-cell mesh was used for the 256- and 512-row nested designs for seeds 42, 137 and 2026. We estimated centered first-order and total-order indices for entropy generation, the entropy generation number, the Bejan number, core and packaged COP, functional exergy efficiency, annual carbon dioxide mitigation and the unit cost of cooling. We kept signed estimates and used 1000 paired row-resamples for the 95 percent intervals. Pairwise Spearman correlations compare the scrambles separately from the within-scramble intervals. Those intervals quantify empirical resampling uncertainty. This design covers short cores and does not establish sensitivities for the longer Pareto candidates. The Sobol screen establishes physical and numerical acceptance at sampled points. Pareto feasibility also requires the specified cooling capacity and allowable pressure drop.
 
-Post-optimality 4E evaluation normalizes equipment costs via \texttt{CEPCI} to \texttt{2024 USD} ($\mathrm{CEPCI}_{2017}=567.5$, $\mathrm{CEPCI}_{2024}=800.0$) \cite{Jamil2017}, with discount rate $8\%$, lifetime $15\,\mathrm{yr}$, $2000\,\mathrm{hr/yr}$ operation, emission factor $0.45\,\mathrm{kg\,CO_2/kWh}$, $\eta_{fan}=0.65$, and $\eta_{motor}=0.85$ (all labeled \texttt{ASSUMED\_BASELINE\_SENSITIVITY\_SWEPT} \cite{Caliskan2012,Kousar2022,Zare2025}). Figure~\ref{fig:4e} maps all four pillars across the 17 Pareto points, while Table~\ref{tab:4e_knee} separates the aerodynamic bare core from realistic packaged and high-static ducted installations at the knee point (\texttt{idx=13}, $\dot{Q}_{cool}=1504.4\,\mathrm{W}$). Adding typical filter/header pressure drop ($80\,\mathrm{Pa}$) and pump/control auxiliary power ($15\,\mathrm{W}$) reduces electrical COP from the idealized core value $\mathrm{COP}_{e,\mathrm{core}}=161.3$ to a realistic packaged $\mathrm{COP}_{e,\mathrm{sys}}=38.2$ (and $24.0$ for high-static ducted units at $150\,\mathrm{Pa}, 25\,\mathrm{W}$), aligning closely with experimental prototype COPs reported by Liu et al. \cite{Liu2019} ($20.0\text{--}42.8$).
+All 12,288 production evaluations passed on the first attempt, with zero state clamps. From 256 to 512 rows, the largest absolute index changes were 0.03034 for first-order effects and 0.01435 for total-order effects. At 256 rows, the lowest pairwise Spearman coefficient was 0.886 for the first-order ranking of the entropy generation number. At 512 rows, every pairwise coefficient was 1. Inlet relative humidity led both index families for seven responses, and inlet temperature led for exergy efficiency. At 512 rows, 15, 14 and 13 of the 48 first-order intervals included zero for seeds 42, 137 and 2026, respectively. The numerical supplement reports all intervals and rank comparisons.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{../figures/fig5_4e_pareto_pillars.pdf}
-\caption{Post-optimality 4E evaluation (Energy, Exergy, Environmental $\mathrm{CO_2}$ mitigation, and Economic $\mathrm{UCC}$) across the 17 Pareto-optimal designs.}
-\label{fig:4e}
-\end{figure}
+\begin{figure}[!t]\centering\includegraphics[width=.94\linewidth]{../figures/batch_quality.pdf}\caption{Residuals after retry, grouped by seed. Each point shows the maximum of five local residuals or of the two adjusted entropy and exergy residuals, divided by the corresponding limit.}\end{figure}
 
-\begin{table}[t]
-\centering
-\caption{Knee-point (\texttt{idx=13}, $\dot{Q}_{cool}=1504.4\,\mathrm{W}$) 4E metrics across parasitic loss scenarios versus a reference VC chiller ($\mathrm{COP}_{vc}=3.0$).}
-\label{tab:4e_knee}
-\footnotesize
-\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lccccc@{}}
-\toprule
-Scenario & $\dot{W}_{elec}$ & $\mathrm{COP}_e$ & $\eta_{ex}$ & $\Delta\dot{m}_{\mathrm{CO_2}}$ & $\mathrm{UCC}$ \\
- & [W] & [-] & [\%] & [kg/yr] & [USD/kWh] \\
-\midrule
-Bare Core (0 Pa, 0 W) & 9.32 & 161.3 & 37.04 & 442.9 & 0.4293 \\
-Packaged Unit (80 Pa, 15 W) & 39.39 & 38.2 & 29.66 & 415.9 & 0.4333 \\
-High-Static (150 Pa, 25 W) & 62.58 & 24.0 & 25.71 & 395.0 & 0.4364 \\
-Ref. VC Chiller & 501.47 & 3.0 & --- & 0.0 (base) & 0.0657$^\dagger$ \\
-\bottomrule
-\multicolumn{6}{@{}l}{\scriptsize $^\dagger$Total VC $\mathrm{UCC}_{vc,\mathrm{tot}}$ (\texttt{0.0400} operating + annualized CAPEX/O\&M at \$350/kW).}
-\end{tabular}}
-\end{table}
+\begin{figure*}[p]\centering\includegraphics[height=.67\textheight]{../figures/qualified_sobol.pdf}\caption{Unclamped Sobol indices for the 512-row design with seed 42. The bars show paired bootstrap intervals. The supplement reports both sizes for all three seeds.}\end{figure*}
 
-\subsection{Water-Stressed Tariff Matrix and CAPEX Trade-Off}
+\clearpage
+\section{Conclusions}
 
-Table~\ref{tab:tariff} compares $\mathrm{UCC}_{pkg}$ against the reference VC chiller ($\mathrm{COP}_{vc}=3.0$, $c_{vc}=350\,\mathrm{USD/kW}$) across a $3\times 3$ water-stressed/electricity tariff grid. Because pure entropy minimization drives the design toward large heat-transfer surface area ($A_s=134.1\,\mathrm{m^2}$ at \texttt{idx=13}) to slash temperature differences and pressure drop, annualized heat-exchanger CAPEX dominates $\mathrm{UCC}_{pkg}$ ($0.4323\text{--}0.4507\,\mathrm{USD/kWh}$). Consequently, even though $\mathrm{UCC}_{pkg}/\mathrm{UCC}_{vc,\mathrm{tot}}$ drops from $8.52\times$ (cheap electricity \$0.08/kWh, scarce water \$10/m$^3$) to $4.01\times$ (expensive electricity \$0.25/kWh, cheap water \$1.50/m$^3$), a pure EGM optimum is \emph{not} automatically cost-optimal without explicit thermo-economic (CAPEX--OPEX) trade-off selection. One-at-a-time $\pm 50\%$ economic sweeps confirm $\mathrm{CEPCI}$/CAPEX dominates $\mathrm{UCC}_{pkg}$ (0.2195 / 0.6472 USD/kWh), whereas $\pm 50\%$ shifts in water or electricity tariffs alter $\mathrm{UCC}_{pkg}$ by less than $0.002\,\mathrm{USD/kWh}$.
-
-\begin{table}[t]
-\centering
-\caption{Water-stressed tariff matrix comparing packaged-unit $\mathrm{UCC}_{pkg}$ against reference VC chiller $\mathrm{UCC}_{vc,\mathrm{tot}}$ (2024 USD/kWh).}
-\label{tab:tariff}
-\footnotesize
-\resizebox{\columnwidth}{!}{\begin{tabular}{@{}cccccc@{}}
-\toprule
-Water & Elec. & $\mathrm{UCC}_{pkg}$ & $\mathrm{UCC}_{vc,\mathrm{op}}$ & $\mathrm{UCC}_{vc,\mathrm{tot}}$ & Ratio \\
-\scriptsize[USD/m$^3$] & \scriptsize[USD/kWh] & \scriptsize[USD/kWh] & \scriptsize[USD/kWh] & \scriptsize[USD/kWh] & $\mathrm{pkg/vc}$ \\
-\midrule
-1.50 & 0.08 & 0.4323 & 0.0267 & 0.0524 & 8.26$\times$ \\
-1.50 & 0.12 & 0.4333 & 0.0400 & 0.0657 & 6.60$\times$ \\
-1.50 & 0.25 & 0.4367 & 0.0833 & 0.1090 & 4.01$\times$ \\
-5.00 & 0.12 & 0.4390 & 0.0400 & 0.0657 & 6.68$\times$ \\
-10.00 & 0.08 & 0.4462 & 0.0267 & 0.0524 & 8.52$\times$ \\
-10.00 & 0.12 & 0.4472 & 0.0400 & 0.0657 & 6.81$\times$ \\
-10.00 & 0.25 & 0.4507 & 0.0833 & 0.1090 & 4.13$\times$ \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\subsection{Converged Unclamped Global Sobol Sensitivity}
-
-Global variance-based Sobol sensitivity was executed across a convergence ladder $N_{base}\in\{16, 64, 256, 512\}$ (up to $4{,}096$ BVP evaluations per ladder rung, $8{,}192$ total runs including multi-seed stability checks, \texttt{0} unconverged, \texttt{0} guard-active), retaining \emph{unclamped} raw indices with 95\% bootstrap confidence intervals ($B=1{,}000$). Maximum CI half-widths for $S_{Ti}$ tighten monotonically from $0.411\text{--}0.619$ at $N_{base}=16$ to $0.082\text{--}0.108$ at $N_{base}=512$. Three independent random seeds (\texttt{42, 137, 2026} at $N_{base}=256$) yield exact Spearman rank-order stability $\rho_s = 1.0000$ across all three outputs. Table~\ref{tab:sobol} and Fig.~\ref{fig:sobol} show distinct physical ownership: ambient relative humidity dominates entropy generation ($S_{T,\mathrm{RH}}(N_s)=0.700$), channel spacing dominates the thermo-hydraulic balance ($S_{T,H}(\mathrm{Be}_{th})=0.645$), and frontal velocity/length dominate unit cooling cost ($S_{T,u_f}(\mathrm{UCC})=0.363$, $S_{T,\mathrm{RH}}=0.279$, $S_{T,L}=0.194$).
-
-\begin{table}[t]
-\centering
-\caption{Converged unclamped total-order Sobol indices $S_{Ti}$ [95\% bootstrap CI] at $N_{base}=512$ ($4{,}096$ BVP runs; Spearman $\rho_s=1.0000$).}
-\label{tab:sobol}
-\footnotesize
-\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lccc@{}}
-\toprule
-Input & $S_{Ti}(N_s)$ & $S_{Ti}(\mathrm{Be}_{th})$ & $S_{Ti}(\mathrm{UCC})$ \\
-\midrule
-$T_{in}$ [$^\circ$C] & 0.107 [0.091, 0.126] & 0.032 [0.025, 0.039] & 0.047 [0.038, 0.058] \\
-$\mathrm{RH}_{in}$ & \textbf{0.700 [0.609, 0.806]} & 0.175 [0.143, 0.211] & 0.279 [0.218, 0.352] \\
-$H$ [mm] & 0.039 [0.030, 0.050] & \textbf{0.645 [0.545, 0.762]} & 0.127 [0.095, 0.162] \\
-$L$ [m] & 0.008 [0.006, 0.009] & 0.129 [0.104, 0.157] & 0.194 [0.149, 0.251] \\
-$r$ & 0.173 [0.145, 0.206] & 0.042 [0.033, 0.053] & 0.075 [0.060, 0.094] \\
-$u_f$ [m/s] & 0.060 [0.047, 0.075] & 0.057 [0.046, 0.070] & \textbf{0.363 [0.289, 0.453]} \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{../figures/fig6_sobol_sensitivity_4e.pdf}
-\caption{Converged unclamped total-order Sobol sensitivity indices ($N_{base}=512$, 95\% bootstrap CIs) for $N_s$, $\mathrm{Be}_{th}$, and $\mathrm{UCC}$.}
-\label{fig:sobol}
-\end{figure}
-
-%% -------------------------------------------------------------------------
-%% SECTION 7: LIMITATIONS AND CONCLUSIONS
-%% -------------------------------------------------------------------------
-\section{Limitations and Conclusions}\label{sec:conclusions}
-
-\subsection{Key Scientific Limitations}
-\begin{itemize}
-\item \textbf{Experimental validation scope:} Open-access validation covers a single corrugated-plate prototype (\texttt{BM5\_OA} \cite{Liu2019}, 18 points). Four classical flat-plate benchmarks (\texttt{BM1--BM4}) and full-text equations of Ref.~\cite{Wang2019} remain paywalled (\texttt{PENDING\_PDF\_TABLE}) and are \emph{not} claimed as experimentally validated here.
-\item \textbf{Hydrodynamic baseline mode:} Active BVP/KKT runs use fully developed laminar constants (\texttt{baseline\_fd}, $f_F\mathrm{Re}=24$, $\mathrm{Nu}=7.54$, $K_c=K_{turn}=K_e=0$); developing-flow and minor-loss terms await primary PDF coefficient verification.
-\item \textbf{1D geometry and economic assumptions:} Three-dimensional entrance effects, spacer obstructions, and fouling are excluded; Tier-2 cost parameters are scenario-based (\texttt{ASSUMED\_BASELINE\_SENSITIVITY\_SWEPT}), not vendor quotes, and do not modify the pure-physics Tier-1 Pareto front.
-\end{itemize}
-
-\subsection{Conclusions}
-\begin{enumerate}
-\item Incorporating local frictional entropy generation $\dot{S}_{gen,\Delta P}$ with exact Fanning laminar scaling ($\Delta P_{branch,w}\propto 1+r$, $\dot{W}_{hyd,fric}\propto 1+r^2$) prevents boundary collapse ($H^*_{\text{2-term}}=1.50\,\mathrm{mm}$), shifting optimal gaps to $1.75\text{--}8.00\,\mathrm{mm}$ and reducing pressure drop by $26.8\%\text{--}96.6\%$ across climates ($55.5\%$ at fixed $\dot{Q}_{cool}=1500\,\mathrm{W}$).
-\item Analytical six-regime KKT conditions solve directly with \texttt{0/81} fallbacks, matching nonlinear BVP active sets across all four climates ($5.04\%\text{--}21.14\%$ objective gap). Theorem~\ref{thm:bejan} proves $\mathrm{Be}_{th}^*=0.50$ strictly as a conditional Level-2 asymptotic optimum under five explicit premises; nonlinear effects elevate $\mathrm{Be}_{th}^*$ to $0.501\text{--}0.879$.
-\item Exact $\varepsilon$-constraint optimization yields 17 verified Pareto points (\texttt{guards\_active=False}), dominating 100\% of a Sobol baseline ($+37.68\%$ hypervolume), with co-located Utopia and Max-Curvature knee at $\varepsilon_{dp}=0.9804$, $N_s=0.000459$, and $\mathrm{Be}_{th}=0.676$.
-\item Separating bare-core ($\mathrm{COP}_{e,\mathrm{core}}=161.3$) from realistic packaged-unit operation ($\mathrm{COP}_{e,\mathrm{sys}}=38.2$ at \texttt{80 Pa, 15 W}, matching experimental ranges \cite{Liu2019}) and comparing against a reference VC chiller reveals the strong CAPEX penalty ($A_s=134.1\,\mathrm{m^2}$, $\mathrm{UCC}_{pkg}=0.4333$ vs. $\mathrm{UCC}_{vc,\mathrm{tot}}=0.0657\,\mathrm{USD/kWh}$) of pure-EGM designs.
-\item Converged unclamped Sobol indices ($N_{base}=512$, $\rho_s=1.0000$) establish $\mathrm{RH}_{in}$ ($0.700$), $H$ ($0.645$), and $u_f$ ($0.363$) as the primary drivers of $N_s$, $\mathrm{Be}_{th}$, and $\mathrm{UCC}$, providing clear guidance for climate-tailored M-cycle design.
-\end{enumerate}
-
-\section*{Data Availability}
-All Python solver scripts, verification tests, numerical datasets (\texttt{data/phase3\_*.{json,csv}}), figure-generation scripts, and DOI verification manifests are openly available in the project repository (\url{https://github.com/Zahed316/iec-egm-paper}).
+The three numerically accepted linear designs all missed their loads under nonlinear evaluation. The reduction can supply starting points, but sizing requires a nonlinear load check. COP and functional exergy efficiency use full output. Only cost and avoided emissions credit the requested duty. The system exergy residual follows algebraically from the core balance and supplies no independent validation. The observed temperature bias and higher cooling cost limit claims of field performance.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}

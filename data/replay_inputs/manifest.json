@@ -1,0 +1,10 @@
+{
+  "commit": "3894ddc075ff8bbf200d215026ec4747a69d9718",
+  "sha256": {
+    "phase3_kkt_vs_bvp.json": "14be4e3ebaf2d691b0908773db8346484c8cc1d4bd645c8d05945864aae2f89c",
+    "phase3_pareto_front.csv": "308a03ca78820a6556cc47a2a6864ece41888861b92b66e76c246a0330673091",
+    "phase3_benchmark_validation.json": "4fb7353c8a914b3b57772e85257eff4f98aa1c9aaadae696e1ea7803cf1b0722",
+    "phase3_params.json": "fce266e443a6ae1f27497bbbf5b6337d8a8c78e508ad0886e0fdd875576461c3",
+    "phase3_pareto_4e.csv": "870ffdd125e0f839df9aa8d2e3b4898db2c09befdc78ac790cbf6a0686a6f062"
+  }
+}
