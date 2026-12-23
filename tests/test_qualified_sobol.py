@@ -1,5 +1,6 @@
 """Regression coverage for the physical and statistical Sobol gates."""
 from dataclasses import replace
+import json
 from pathlib import Path
 import runpy
 
@@ -89,3 +90,23 @@ def test_checkpoint_rejects_coordinate_and_content_changes(tmp_path):
     path.write_text(path.read_text().replace("2.5", "2.6"))
     with pytest.raises(ValueError, match="integrity failure"):
         read_checkpoint(path, identity, [[1.5]])
+
+
+def test_qualification_cannot_downgrade_published_state(tmp_path):
+    update = runpy.run_path(str(SCRIPT))["update_state"]
+    state_file = tmp_path / "active_run.json"
+    for stage in ("complete", "blocked"):
+        terminal = dict(signature="archived", stage=stage, evaluations=12288)
+        update(state_file, terminal)
+        update(state_file, dict(signature="new", stage="qualified"))
+        assert json.loads(state_file.read_text()) == terminal
+
+
+def test_bilingual_sobol_anchor_checks_reject_wrong_value(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    from manuscript_evidence import FILES, MANUSCRIPT, mismatched_blocks
+
+    sources = {name: (MANUSCRIPT / name).read_text() for name in FILES}
+    assert not mismatched_blocks(sources)
+    sources["manuscript_en.md"] = sources["manuscript_en.md"].replace("0.03034", "0.09034", 1)
+    assert mismatched_blocks(sources) == ["manuscript_en.md"]

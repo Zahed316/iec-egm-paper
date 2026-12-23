@@ -1,0 +1,25 @@
+name: Research checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checkout-audit:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy scipy pytest
+      - run: python scripts/check_archive_hashes.py
+      - run: python scripts/23_qualified_sobol.py --smoke --workers 2
+      - run: python -m pytest -q
+      - run: python scripts/24_report_qualified_sobol.py
+      - run: python scripts/11_audit_manuscript_consistency.py
+      - run: git diff --exit-code

@@ -17,7 +17,7 @@
 
 [Publication decision and run provenance](docs/final_review.md) · [Independent Energy review](docs/energy_review.md) · [Screened nonlinear selections](data/front_summary.json)
 
-40 tests and 16 document checks passed. The new search returned 16 rows. After replay, saturation screening and deduplication, 14 distinct designs remain.
+42 tests and 18 document checks passed. The new search returned 16 rows. After replay, saturation screening and deduplication, 14 distinct designs remain.
 
 This revision replays historical designs and tests equal-duty economic scenarios. It does not claim a new certified Pareto front, superior hypervolume, sensitivity results transferable to long Pareto cores or priority over Wang et al. Both papers are anonymous research drafts. The consistency audit checks the documents and their numerical sources. It cannot certify experimental accuracy.
 
@@ -53,10 +53,11 @@ python3 scripts/13_common_service.py
 python3 scripts/14_plot_service.py
 python3 scripts/15_diagnostic_summary.py
 python3 scripts/16_service_crosscheck.py
-(cd manuscript && pdflatex main_en.tex && bibtex main_en && pdflatex main_en.tex && pdflatex main_en.tex)
-(cd manuscript && xelatex main_fa.tex && bibtex main_fa && xelatex main_fa.tex && xelatex main_fa.tex)
-python3 scripts/11_audit_manuscript_consistency.py
+PDF_QA_DIR="$(mktemp -d)" sh scripts/25_finalize_manuscripts.sh
+python3 scripts/check_archive_hashes.py
 ```
+
+The finalizer checks the Sobol evidence, regenerates the figure and result paragraphs, and builds both PDFs in a temporary directory. It records the source, figure and PDF hashes. Set `PDF_QA_DIR` to an absolute directory to export page images for visual review. On Termux, the manuscript build can use a Debian proot toolchain through `TEX_RUNNER`, an executable that runs the requested command from the same build directory with access to its sibling `figures/`. `BIBTEX` selects the BibTeX executable and `PYTHON` selects the project Python.
 
 The diagnostic figures use the archived predictions for Liu. Script 11 compares them with the [independent replay](data/liu_replay.csv). [Recalculated annual accounts](data/service_crosscheck.csv) test the economic results on the 15 retained designs. The live experimental pipeline is in script 07. The public benchmark inputs are in [benchmarks_verified.json](data/benchmarks_verified.json). No author-supplied laboratory files are required.
 
@@ -64,15 +65,15 @@ The diagnostic figures use the archived predictions for Liu. Script 11 compares 
 
 ```sh
 export OPENBLAS_NUM_THREADS=1
-python3 scripts/23_qualified_sobol.py --workers 4
 python3 scripts/24_report_qualified_sobol.py
+python3 scripts/23_qualified_sobol.py --smoke --workers 2
 ```
 
 The qualified box completed 12288 production evaluations with 0 invalid samples. See the [numerical report](data/qualified_sobol_v1/report.md).
 
 ![Sobol point estimates and confidence intervals](figures/qualified_sobol.png)
 
-The run qualifies and freezes a short-core domain before sampling. The [reproduction guide](docs/qualified_sobol.md) describes the checks, nested designs, bootstrap and checkpoints. The [independent Energy reassessment](docs/energy_sobol_reassessment.md) reviews the remaining publication issues.
+The audit runs from a checkout. A fresh simulation uses a separate working directory and leaves the published evidence intact. The [reproduction guide](docs/qualified_sobol.md) describes the checks, nested designs, bootstrap and checkpoints. The [independent Energy reassessment](docs/energy_sobol_reassessment.md) reviews the remaining publication issues.
 
 ## Historical optimization and sensitivity runs
 

@@ -1,6 +1,6 @@
 # Independent reassessment for Energy
 
-**Major revision. Hold submission.** This reassessment considers the approved sensitivity redesign alongside the manuscript’s existing design, benchmark and economic evidence. A successful sensitivity run would resolve the earlier invalid sample design for the new box only. It would leave the experimental and systems-level questions below open.
+**Major revision. Hold submission.** This reassessment considers the approved sensitivity redesign alongside the manuscript’s existing design, benchmark and economic evidence. The completed sensitivity run resolves the earlier invalid sample design for the new box only. The experimental and systems-level questions below remain open.
 
 ## Novelty and journal fit
 

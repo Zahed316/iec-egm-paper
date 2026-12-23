@@ -1,5 +1,7 @@
 # Numerical recovery of the original Sobol samples
 
+For the qualified short-core study and its checkout or full archive audits, see the [reproduction guide](qualified_sobol.md). This page describes the historical design.
+
 All 132 original rejections were reproduced. Every retry passed the same numerical tests at the same six input values and the same 40-cell resolution. The [complete numeric table](../data/sobol_numeric.csv) contains 8192 unique seed, block and row combinations. It retains the original 8060 successful outputs and uses the new solves only for missing outputs. No rows were removed, substituted or imputed.
 
 | Seed | Original failures | Affected paired rows | Failed after retry | Inlet Re above 2300 |

@@ -2,6 +2,8 @@
 
 **Major revision. Hold submission.** The [independent reviewer](energy_review.md) assessed the draft before the last edits. This follow-up records the authors’ checks. It is not a second independent endorsement.
 
+The [independent Sobol reassessment](energy_sobol_reassessment.md) is the current publication review. This document records the earlier revision.
+
 ## What changed
 
 - The conditional half-Bejan result now requires an inactive load constraint and fixed split. Active load multipliers can change the spacing derivative. The theorem alone does not establish priority.

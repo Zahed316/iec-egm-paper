@@ -1,6 +1,6 @@
 # Physically screened Sobol study
 
-The frozen domain passed 64 corner and 1024 interior tests. The 40-cell production run recorded 12288 evaluations. All 824 original file hashes were verified.
+The frozen domain passed 64 corner and 1024 interior tests. The 40-cell production run recorded 12288 evaluations. The original run verified all 824 archived file hashes. The checkout audit recomputes the results from the published records. The full audit also checks the original files and local checkpoints.
 
 | Input | Lower | Upper |
 |---|---:|---:|

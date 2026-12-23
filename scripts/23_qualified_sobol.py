@@ -6,15 +6,17 @@ from itertools import combinations, product
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import scipy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from iec_egm.bvp_solver import StackConfig
+from iec_egm.bvp_solver import PairGeometry, StackConfig
 from iec_egm.four_e import FourEConfig, evaluate_four_e
 from iec_egm.hydrodynamics import HydroConfig
+from iec_egm.properties import moist_air_transport, omega_from_pv, p_v_sat
 from iec_egm.screening import numerical_failures, sampled_stream_limits
 from iec_egm.sensitivity import BASE, REFINED, solve_sample
 from iec_egm.sobol_study import (
@@ -37,18 +39,39 @@ def file_hashes(paths):
     return {str(p.relative_to(ROOT)): file_hash(p) for p in paths if p.is_file()}
 
 
-def original_hashes():
-    return file_hashes(sorted(DATA.glob("sobol_*")) + sorted(
-        p for folder in CACHE.iterdir() if folder.name != OUTPUT.name
-        for p in folder.rglob("*")
-    ))
-
-
 def verify_originals(hashes):
-    changed = [name for name, old in hashes.items()
-               if not (ROOT / name).is_file() or file_hash(ROOT / name) != old]
+    missing = [name for name in hashes if not (ROOT / name).is_file()]
+    if missing:
+        raise FileNotFoundError(f"Missing {len(missing)} archived files (first: {missing[0]}). "
+                                "Restore the archive described in docs/qualified_sobol.md.")
+    changed = [name for name, old in hashes.items() if file_hash(ROOT / name) != old]
     if changed:
-        raise ValueError(f"Original Sobol files changed: {changed}")
+        raise ValueError(f"Checksum mismatch for {len(changed)} archived files (first: {changed[0]})")
+
+
+def dry_inlet_re(x, stack):
+    t, rh, h, length, _, speed = map(float, x)
+    t += 273.15
+    h /= 1000
+    omega = omega_from_pv(rh * p_v_sat(t, "buck"), stack.P_in)
+    transport = moist_air_transport(t, omega, stack.P_in)
+    velocity = 2 * speed * (h + stack.t_w) / h
+    return transport["rho"] * velocity * PairGeometry(h, length, stack.W).D_h / transport["mu"]
+
+
+def preflight(lo, hi):
+    designs = {seed: sobol_blocks(lo, hi, seed, 9) for seed in SEEDS}
+    model = StackConfig()
+    for seed, blocks in designs.items():
+        if blocks.shape != (8, 512, len(VARIABLES)):
+            raise ValueError(f"Invalid Sobol shape for seed {seed}: {blocks.shape}")
+        np.testing.assert_array_equal(blocks[:, :256], sobol_blocks(lo, hi, seed, 8))
+        if not np.all(np.isfinite(blocks) & (blocks >= lo) & (blocks <= hi)):
+            raise ValueError(f"Out-of-bounds Sobol coordinates for seed {seed}")
+        row_re = [dry_inlet_re(x, model) for x in blocks.reshape(-1, len(VARIABLES))]
+        print(f"Seed {seed} dry inlet Re: {max(row_re):.2f} max, "
+              f"{sum(not 0 <= re <= 2300 for re in row_re)} inadmissible", flush=True)
+    return designs
 
 
 def init_worker():
@@ -87,6 +110,12 @@ def attempt(result, x, settings):
 
 
 def evaluate(x):
+    inlet_re = dry_inlet_re(x, stack)
+    if not 0 <= inlet_re <= 2300:
+        errors = ["laminar"]
+        return dict(x=x, errors=errors, metrics={}, attempts=[
+            dict(settings="inlet_preflight", errors=errors, Re_dry_in=finite(inlet_re)),
+        ])
     attempts = []
     metrics = {}
     for settings in (BASE, REFINED):
@@ -150,25 +179,54 @@ def stats(records, shape, seed):
     return result
 
 
+def update_state(path, state):
+    if path.is_file() and state["stage"] == "qualified":
+        old = json.loads(path.read_text())
+        if old["stage"] in {"complete", "blocked"}:
+            return
+    write_json(path, state)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--qualify-only", action="store_true")
+    parser.add_argument("--preflight-only", action="store_true")
+    parser.add_argument("--smoke", action="store_true", help="Solve and reload one production checkpoint")
+    parser.add_argument("--output", type=Path, default=DATA / "qualified_sobol_work",
+                        help="Run directory outside the published snapshot")
+    parser.add_argument("--verify-archive", action="store_true")
     args = parser.parse_args()
-    OUTPUT.mkdir(exist_ok=True)
-    originals = OUTPUT / "original_hashes.json"
-    if not originals.exists():
-        write_json(originals, original_hashes())
-    hashes = json.loads(originals.read_text())
-    verify_originals(hashes)
+    midpoint = (LOWER + UPPER) / 2
+    radius = .5 * (UPPER - LOWER)
+    designs = preflight(midpoint - radius, midpoint + radius)
+    if args.verify_archive:
+        verify_originals(json.loads((OUTPUT / "original_hashes.json").read_text()))
+    if args.preflight_only:
+        return
+    if args.smoke:
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch) / "production_smoke"
+            rows = designs[SEEDS[0]][:, 0].tolist()
+            with ProcessPoolExecutor(args.workers, initializer=init_worker) as pool:
+                first = collect(pool, path, "production_smoke", rows)
+            second = collect(None, path, "production_smoke", rows)
+            if first != second or any(record["errors"] for record in second):
+                raise ValueError("Production checkpoint smoke test failed")
+        print("One production checkpoint passed and was reused.")
+        return
+    output = args.output.resolve()
+    if output == OUTPUT or OUTPUT in output.parents:
+        parser.error("Use a run directory outside the published snapshot")
+    output.mkdir(parents=True, exist_ok=True)
+    state_path = output / "active_run.json"
     provenance = dict(files=file_hashes(FILES), python=sys.version,
                       numpy=np.__version__, scipy=scipy.__version__, n_cells=40)
     signature = digest(provenance)
-    version = OUTPUT / signature
+    version = output / signature
     version.mkdir(exist_ok=True)
-    bins = CACHE / OUTPUT.name / signature
+    bins = output / ".checkpoints" / signature
     quantiles = np.random.default_rng(8149).random((1024, len(VARIABLES)))
-    midpoint = (LOWER + UPPER) / 2
     with ProcessPoolExecutor(args.workers, initializer=init_worker) as pool:
         for contraction in range(9):
             radius = .5 * (UPPER - LOWER) * .8 ** contraction
@@ -184,7 +242,6 @@ def main():
             if not invalid:
                 break
         else:
-            verify_originals(hashes)
             raise SystemExit("No qualified domain; production withheld")
         domain = dict(variables=VARIABLES, lo=lo.tolist(), hi=hi.tolist(), contraction=contraction,
                       qualification=label, provenance=provenance, signature=signature)
@@ -192,24 +249,26 @@ def main():
         if frozen.exists() and digest(json.loads(frozen.read_text())) != digest(domain):
             raise ValueError("Frozen domain differs from the qualified domain")
         write_json(frozen, domain)
-        write_json(OUTPUT / "active_run.json", dict(signature=signature, stage="qualified"))
+        update_state(state_path, dict(signature=signature, stage="qualified"))
         if args.qualify_only:
-            verify_originals(hashes)
             return
+        if domain["contraction"]:
+            designs = preflight(lo, hi)
         batches = {}
         for seed in SEEDS:
-            blocks = sobol_blocks(lo, hi, seed, 9)
+            blocks = designs[seed]
             name = f"production_{seed}"
             records = collect(pool, bins / name, signature, blocks.reshape(-1, len(VARIABLES)).tolist())
             write_json(version / f"{name}.json", dict(seed=seed, ordering="A,B,AB_1..AB_6",
                                                        shape=blocks.shape[:2], records=records))
             batches[seed] = records
 
-    verify_originals(hashes)
+    if args.verify_archive:
+        verify_originals(json.loads((OUTPUT / "original_hashes.json").read_text()))
     invalid = {seed: sum(bool(r["errors"]) for r in records) for seed, records in batches.items()}
     status = dict(signature=signature, evaluations=sum(map(len, batches.values())), invalid=invalid)
     if any(invalid.values()):
-        write_json(OUTPUT / "active_run.json", dict(**status, stage="blocked"))
+        update_state(state_path, dict(**status, stage="blocked"))
         raise SystemExit("Invalid production evaluations; all rankings withheld")
     ladder = {seed: stats(records, blocks.shape[:2], seed) for seed, records in batches.items()}
     rank = {str(size): {
@@ -219,7 +278,7 @@ def main():
         for a, b in combinations(SEEDS, 2)} for size in SIZES}
     write_json(version / "statistics.json", dict(**status, domain=domain, ladder=ladder,
                                                   rank_spearman=rank, bootstrap_replicates=1000))
-    write_json(OUTPUT / "active_run.json", dict(**status, stage="complete"))
+    update_state(state_path, dict(**status, stage="complete"))
 
 
 if __name__ == "__main__":

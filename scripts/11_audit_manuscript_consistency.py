@@ -7,6 +7,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from manuscript_evidence import MANIFEST, mismatched_blocks, pdf_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
 TEX_PATH = ROOT / "manuscript" / "main_en.tex"
@@ -46,6 +47,12 @@ def main() -> int:
     pdf_fa_path = ROOT / "manuscript" / "main_fa.pdf"
     pdf_fa_bytes = pdf_fa_path.stat().st_size if pdf_fa_path.exists() else 0
     checks.append(("Compiled main_fa.pdf exists (>100 KB)", pdf_fa_bytes > 100_000, f"{pdf_fa_bytes:,} bytes"))
+    expected_pdf_evidence = json.loads(MANIFEST.read_text()) if MANIFEST.is_file() else {}
+    actual_pdf_evidence = pdf_evidence(ROOT) if all(p.is_file() for p in (PDF_PATH, pdf_fa_path)) else {}
+    stale = sorted(key for key in expected_pdf_evidence.keys() | actual_pdf_evidence.keys()
+                   if expected_pdf_evidence.get(key) != actual_pdf_evidence.get(key))
+    checks.append(("Both PDFs match the recorded build and current source and figure hashes",
+                   bool(expected_pdf_evidence) and not stale, f"Changed inputs or PDFs: {stale}"))
 
     # 2. Citation & BibTeX integrity
     cite_keys: set[str] = set()
@@ -103,6 +110,10 @@ def main() -> int:
                            f"{state['evaluations']} runs, {invalid} invalid"))
         if state["stage"] == "complete":
             figs += ("qualified_sobol",)
+            mismatch = mismatched_blocks({"main_en.tex": tex, "main_fa.tex": tex_fa,
+                                          "manuscript_en.md": md_en, "manuscript_fa.md": md_fa})
+            checks.append(("Generated Sobol results match all four manuscript sources",
+                           not mismatch, f"Mismatched or duplicate blocks: {mismatch}"))
     missing = [name for name in figs if not all(
         f"../figures/{name}.{ext}" in doc and (ROOT / f"figures/{name}.{ext}").is_file()
         for doc, ext in zip(docs, ("pdf", "pdf", "png", "png")))]

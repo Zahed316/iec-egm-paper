@@ -38,3 +38,6 @@ manuscript/*.fls
 manuscript/*.fdb_latexmk
 
 
+
+# Local Sobol runs and finalization outputs
+data/qualified_sobol_work/

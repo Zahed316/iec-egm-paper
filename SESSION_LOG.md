@@ -1,6 +1,6 @@
 # گزارش فشرده و تصمیم‌محور پژوهش (`iec-egm-paper`)
 
-- **مخزن:** `Zahed316/iec-egm-paper` | **بازه:** `2026-12-18` تا `2026-12-21`
+- **مخزن:** `Zahed316/iec-egm-paper` | **بازه:** `2026-12-18` تا `2026-12-23`
 - **استاندارد ثبت (قفل‌شده در `AGENTS.md`):** فقط تصمیم‌های قفل‌شده، مکالمات کلیدی، اصلاحات مهم و آمار خلاصه (بدون جداول تکراری موجود در `data/`).
 
 ---
@@ -122,3 +122,8 @@
 
 - 2026-12-23 — The approved Sobol redesign froze the original short-core box after 64 corners and 1024 interior probes passed. Cumulative guard accounting exposed transient humidity clamps in a legacy replay. The archived batches were preserved and 824 data and cache file hashes verified. A coordinate-broadcasting correction preceded production, with checksum-verified qualification records carried forward to the corrected signature.
 - 2026-12-23 — Sobol production recorded 12288 evaluations and 0 invalid samples. The numerical audit, 40 tests and 16 manuscript checks passed. Diagnostics and estimates are linked from [Sobol report](data/qualified_sobol_v1/report.md). Independent Energy reassessment remains Major Revision.
+
+### 2026-12-23 — Reproducibility and release checks
+- Published the scientific revision in `80dccae`; Git attributes preserve the archived replay bytes. Kept the full local archives and the published run signature unchanged.
+- Separated the checkout Sobol audit from the full checkpoint audit. Added coordinate and Reynolds preflight, a resumable checkpoint smoke test, and an isolated working directory for independent runs.
+- Added a repeatable bilingual finalizer, generated Sobol result blocks, PDF build hashes and a checkout workflow for tests, staged archive hashes and both audits. Updated the [handoff](HANDOFF.md) and linked technical review procedures from the project rules.

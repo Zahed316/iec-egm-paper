@@ -1,10 +1,13 @@
 """Audit the recorded Sobol study and render its report and figure."""
+import argparse
 from collections import Counter
+from hashlib import sha256
+from itertools import combinations, product
 import json
 from pathlib import Path
 import runpy
+import subprocess
 
-import matplotlib.pyplot as plt
 import numpy as np
 
 RUNNER = runpy.run_path(str(Path(__file__).with_name("23_qualified_sobol.py")))
@@ -45,18 +48,23 @@ def verify_records(records, rows, expected_count):
         assert all(np.isfinite(record["metrics"][m]) for m in METRICS)
 
 
-def verify_checkpoints(records, name, signature):
-    cache = RUNNER["CACHE"] / OUTPUT.name / signature / name
+def verify_checkpoints(records, name, signature, checkpoint_root):
+    cache = checkpoint_root / signature / name
     for offset in range(0, len(records), 8):
         chunk = records[offset:offset + 8]
+        path = cache / f"{offset:05d}.json"
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing checkpoint {path}. Restore the run checkpoints from backup.")
         recovered = RUNNER["read_checkpoint"](
-            cache / f"{offset:05d}.json", dict(signature=signature, batch=name, offset=offset),
+            path, dict(signature=signature, batch=name, offset=offset),
             [r["x"] for r in chunk],
         )
         assert recovered == chunk
 
 
-def render_plot(ladder):
+def render_plot(ladder, destination):
+    import matplotlib.pyplot as plt
+
     figure, axes = plt.subplots(4, 2, figsize=(10, 11), layout="constrained")
     y = np.arange(6)
     for ax, metric, label in zip(axes.flat, METRICS, LABELS, strict=True):
@@ -75,7 +83,7 @@ def render_plot(ladder):
     figure.suptitle("Sobol indices and paired 95% intervals · seed 42, N = 512")
     figure.supxlabel("Unclamped sensitivity index")
     for extension in ("png", "pdf"):
-        figure.savefig(ROOT / f"figures/qualified_sobol.{extension}", dpi=240)
+        figure.savefig(destination / f"figures/qualified_sobol.{extension}", dpi=240)
     plt.close(figure)
 
 
@@ -84,25 +92,57 @@ def fmt_range(values):
     return f"{min(values):.4g} to {max(values):.4g}"
 
 
+def verify_source(provenance, signature):
+    revisions = load(OUTPUT / "source_revisions.json")
+    revision = revisions.get(signature)
+    for path, expected in provenance["files"].items():
+        if revision:
+            source = subprocess.check_output(["git", "show", f"{revision}:{path}"], cwd=ROOT)
+        else:
+            source = (ROOT / path).read_bytes()
+        if sha256(source).hexdigest() != expected:
+            raise ValueError(f"Source checksum mismatch: {path}")
+
+
 def main():
-    active = load(OUTPUT / "active_run.json")
+    if not __debug__:
+        raise SystemExit("Run the audit without Python optimization so verification checks execute.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--full", action="store_true", help="Require saved checkpoints and archived files")
+    parser.add_argument("--render", action="store_true", help="Regenerate the published report and figure")
+    parser.add_argument("--destination", type=Path, default=ROOT, help="Destination tree for rendered artifacts")
+    parser.add_argument("--run-dir", type=Path, default=OUTPUT)
+    args = parser.parse_args()
+    run_dir = args.run_dir.resolve()
+    if args.render and run_dir != OUTPUT:
+        parser.error("Rendering targets the published run. Audit an experimental directory without --render.")
+    checkpoint_root = (RUNNER["CACHE"] / OUTPUT.name if run_dir == OUTPUT
+                       else run_dir / ".checkpoints")
+    active = load(run_dir / "active_run.json")
+    if args.render and active["stage"] != "complete":
+        parser.error("Rendering the published figure requires a complete, admissible run.")
     signature = active["signature"]
-    version = OUTPUT / signature
+    version = run_dir / signature
     domain = load(version / "domain.json")
     assert RUNNER["digest"](domain["provenance"]) == signature
-    assert RUNNER["file_hashes"](RUNNER["FILES"]) == domain["provenance"]["files"]
+    assert domain["signature"] == signature
+    originals = load(OUTPUT / "original_hashes.json")
+    tracked_originals = {name: value for name, value in originals.items()
+                         if not name.startswith("data/.sobol_cache/")}
+    RUNNER["verify_originals"](originals if args.full else tracked_originals)
+    if args.full:
+        verify_source(domain["provenance"], signature)
     frozen = load(version / f"{domain['qualification']}.json")
     migration = version / "qualification_import.json"
-    if migration.is_file():
+    if args.full and migration.is_file():
         source = load(migration)
         previous = source["previous_signature"]
-        old_cache = RUNNER["CACHE"] / OUTPUT.name / previous
+        old_cache = checkpoint_root / previous
         for name, checksum in source["previous_checksums"].items():
             old = load(old_cache / name)
-            new = load(RUNNER["CACHE"] / OUTPUT.name / signature / name)
+            new = load(checkpoint_root / signature / name)
             assert old["sha256"] == checksum == RUNNER["digest"](old["payload"])
             assert old["payload"]["records"] == new["payload"]["records"]
-    from itertools import product
     lo = np.array(domain["lo"])
     hi = np.array(domain["hi"])
     for step in range(domain["contraction"] + 1):
@@ -112,13 +152,13 @@ def main():
         rows = [list(c) for c in product(*zip(low, high, strict=True))]
         rows.extend(low + np.random.default_rng(8149).random((1024, len(lo))) * (high - low))
         verify_records(trial["records"], rows, STAGE["qualification"])
-        verify_checkpoints(trial["records"], name, signature)
+        if args.full:
+            verify_checkpoints(trial["records"], name, signature, checkpoint_root)
         assert trial["invalid"] == sum(bool(r["errors"]) for r in trial["records"])
         assert bool(trial["invalid"]) == (step < domain["contraction"])
     assert frozen["lo"] == domain["lo"] and frozen["hi"] == domain["hi"]
-    originals = load(OUTPUT / "original_hashes.json")
-    RUNNER["verify_originals"](originals)
-    print(f"Verified {len(originals)} original file hashes and all qualification checkpoints.")
+    print(f"Verified {len(originals) if args.full else len(tracked_originals)} original file hashes "
+          "and all qualification records.")
     if active["stage"] == "qualified":
         return
 
@@ -129,7 +169,8 @@ def main():
         name = f"production_{seed}"
         batch = load(version / f"{name}.json")["records"]
         verify_records(batch, design.reshape(-1, len(lo)), STAGE["production"])
-        verify_checkpoints(batch, name, signature)
+        if args.full:
+            verify_checkpoints(batch, name, signature, checkpoint_root)
         batches[str(seed)] = batch
     invalid = {seed: sum(bool(r["errors"]) for r in batch) for seed, batch in batches.items()}
     assert invalid == active["invalid"]
@@ -139,7 +180,9 @@ def main():
     lines = ["# Physically screened Sobol study", "",
              f"The frozen domain passed 64 corner and 1024 interior tests. "
              f"The 40-cell production run recorded {len(all_records)} evaluations. "
-             f"All {len(originals)} original file hashes were verified.", "",
+             f"The original run verified all {len(originals)} archived file hashes. "
+             "The checkout audit recomputes the results from the published records. "
+             "The full audit also checks the original files and local checkpoints.", "",
              "| Input | Lower | Upper |", "|---|---:|---:|"]
     lines.extend(f"| {k} | {a:g} | {b:g} |" for k, a, b in zip(domain["variables"], lo, hi, strict=True))
     links = [f"[Frozen domain]({signature}/domain.json)",
@@ -158,12 +201,29 @@ def main():
     else:
         saved = load(version / "statistics.json")
         ladder = saved["ladder"]
+        assert saved["signature"] == signature and saved["domain"] == domain
+        assert saved["bootstrap_replicates"] == 1000 and saved["invalid"] == invalid
+        assert saved["evaluations"] == len(all_records)
+        assert set(ladder) == set(map(str, SEEDS))
         for seed, records in batches.items():
-            assert RUNNER["stats"](records, (8, 512), int(seed)) == ladder[seed]
+            recomputed = RUNNER["stats"](records, (8, 512), int(seed))
+            assert set(ladder[seed]) == set(recomputed)
+            for size, metrics in recomputed.items():
+                assert set(ladder[seed][size]) == set(metrics)
+                for metric, estimates in metrics.items():
+                    assert set(ladder[seed][size][metric]) == set(estimates)
+                    for order, values in estimates.items():
+                        np.testing.assert_allclose(ladder[seed][size][metric][order], values,
+                                                   rtol=1e-11, atol=1e-13)
+        assert set(saved["rank_spearman"]) == set(map(str, SIZES))
         for size in SIZES:
-            for pair, entries in saved["rank_spearman"][str(size)].items():
+            pairs = saved["rank_spearman"][str(size)]
+            assert set(pairs) == {f"{a}-{b}" for a, b in combinations(SEEDS, 2)}
+            for pair, entries in pairs.items():
                 a, b = pair.split("-")
+                assert set(entries) == set(METRICS)
                 for metric, orders in entries.items():
+                    assert set(orders) == {"S1_raw", "ST_raw"}
                     for order, rho in orders.items():
                         assert rho == RUNNER["compare_ranks"](ladder[a][str(size)][metric][order],
                                                              ladder[b][str(size)][metric][order])
@@ -213,10 +273,16 @@ def main():
                       "included zero for seeds 42, 137 and 2026, respectively. The JSON includes every "
                       "interval and both sizes. All indices retain their original numerical signs.",
                       "", "![Seed 42, 512-row sensitivity with paired intervals](../../figures/qualified_sobol.png)"])
-        render_plot(ladder)
+        if args.render:
+            (args.destination / "figures").mkdir(parents=True, exist_ok=True)
+            render_plot(ladder, args.destination)
 
-    (OUTPUT / "report.md").write_text("\n".join(lines) + "\n")
-    print(f"Sobol audit passed for {len(all_records)} evaluation records. Invalid by seed: {invalid}")
+    if args.render:
+        destination = args.destination / OUTPUT.relative_to(ROOT)
+        destination.mkdir(parents=True, exist_ok=True)
+        (destination / "report.md").write_text("\n".join(lines) + "\n")
+    mode = "Full" if args.full else "Checkout"
+    print(f"{mode} Sobol audit passed for {len(all_records)} evaluation records. Invalid by seed: {invalid}")
 
 
 if __name__ == "__main__":
