@@ -19,6 +19,20 @@ run_tex() {
 build=$(mktemp -d "${TMPDIR:-/tmp}/iec-manuscripts.XXXXXX")
 trap 'rm -rf "$build"' EXIT
 mkdir "$build/manuscript" "$build/figures"
+if [ "${1:-}" = "--preflight" ]; then
+    "$python_command" -c 'import sys, matplotlib, numpy, scipy; print(sys.version); print("NumPy", numpy.__version__, "SciPy", scipy.__version__, "Matplotlib", matplotlib.__version__)'
+    (
+        cd "$build/manuscript"
+        for executable in pdflatex xelatex "${BIBTEX:-bibtex}"; do
+            run_tex "$executable" --version
+        done
+        run_tex pdftoppm -v
+        for package in elsarticle.cls xepersian.sty; do
+            run_tex kpsewhich "$package"
+        done
+    )
+    exit 0
+fi
 cp manuscript/*.tex manuscript/*.bib manuscript/manuscript_??.md "$build/manuscript/"
 cp figures/*.pdf "$build/figures/"
 "$python_command" scripts/24_report_qualified_sobol.py --render --destination "$build" "$@"

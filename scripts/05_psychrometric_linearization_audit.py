@@ -316,6 +316,7 @@ def main():
         ex = "YES (Unsafe)" if data["comparison_exceeds_Tin"] else "No"
         md_lines.append(f"| {clim_name} | {data['T_in_C']:.1f} | {data['omega_in']:.4f} | {data['T_dp_C']:.2f} | {data['T_wb_C']:.2f} | {data['RH_pct']:.1f}% | [{ad_w[0]:.1f}, {ad_w[1]:.1f}] | {ad_fit['R2']:.6f} | {ad_fit['max_abs_err_g_kg']:.4f} | [{cp_w[0]:.1f}, {cp_w[1]:.1f}] | {ex} |")
 
+    max_residual = max(row["wb_residual"] for row in part_b_results.values())
     md_lines.extend([
         "",
         "---",
@@ -323,7 +324,7 @@ def main():
         "## 4. Key Physical & Mathematical Insights",
         "1. **Climate Dependency of Linearization Coefficients:** The coefficients (alpha_omega, beta_omega) depend strictly on incoming air thermodynamic state (T_in, omega_in) via the adaptive window limits [T_dp,in, 0.5(T_in + T_wb,in)]. However, **they remain completely constant** with respect to design decision variables (H, L, r, u_in) for any given climate, enabling rigorous analytical KKT derivation and shape optimization.",
         "2. **Comparison Window Pitfall:** In high-humidity climates (e.g., Humid climate where T_in = 34°C), the fixed offset comparison window [T_dp, T_wb + 10°C] extends **above** the incoming air temperature T_in, leading to physical contradiction and unwarranted property extrapolation. The adaptive window [T_dp, 0.5(T_in + T_wb)] guarantees absolute thermodynamic safety.",
-        "3. **Exact Bisection Closure:** Exact adiabatic wet-bulb bisection solvers verified residue convergence below 1.0e-12."
+        f"3. **Wet-bulb closure:** The maximum absolute energy residual after bisection was {max_residual:.3e} J/kg dry air. The iteration stops at either the residual or the temperature interval tolerance."
     ])
 
     md_path = "data/linearization_audit.md"

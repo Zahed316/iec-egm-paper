@@ -1,0 +1,54 @@
+[
+  {
+    "climate": "Hot-Dry",
+    "fitted_dew_point_C": 11.071676916777205,
+    "exact_dew_point_C": 8.52474440216065,
+    "original_Q_W": 1799.9999999999998,
+    "anchored_Q_W": 1935.020148123412,
+    "nonlinear_Q_W": 1734.509508382246,
+    "nonlinear_issues": [
+      "guards",
+      "cells",
+      "entropy",
+      "exergy",
+      "capacity",
+      "stream_limits"
+    ]
+  },
+  {
+    "climate": "Moderate-Dry",
+    "fitted_dew_point_C": 16.486688462885684,
+    "exact_dew_point_C": 15.775360313516785,
+    "original_Q_W": 1499.9999999999998,
+    "anchored_Q_W": 1557.5726270059142,
+    "nonlinear_Q_W": 1492.8518689689,
+    "nonlinear_issues": [
+      "capacity",
+      "stream_limits"
+    ]
+  },
+  {
+    "climate": "Humid",
+    "fitted_dew_point_C": 24.14869428870849,
+    "exact_dew_point_C": 24.104885210523662,
+    "original_Q_W": 799.9999999999999,
+    "anchored_Q_W": 803.5550702798333,
+    "nonlinear_Q_W": 678.9309801571326,
+    "nonlinear_issues": [
+      "capacity",
+      "stream_limits"
+    ]
+  },
+  {
+    "climate": "Cool-Dry",
+    "fitted_dew_point_C": 9.909632196571739,
+    "exact_dew_point_C": 8.52474440216065,
+    "original_Q_W": 1100.0,
+    "anchored_Q_W": 1200.819201092828,
+    "nonlinear_Q_W": 1088.4980505463272,
+    "nonlinear_issues": [
+      "capacity",
+      "stream_limits"
+    ]
+  }
+]

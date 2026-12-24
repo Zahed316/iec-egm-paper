@@ -11,7 +11,7 @@ MANUSCRIPT = ROOT / "manuscript"
 MANIFEST = MANUSCRIPT / "pdf_build_manifest.json"
 FILES = ("main_en.tex", "main_fa.tex", "manuscript_en.md", "manuscript_fa.md")
 FIGURE_NAMES = ("capacity", "liu_errors", "residuals", "closure", "archive_front",
-                "service", "batch_quality", "qualified_sobol")
+                "service", "batch_quality", "qualified_sobol", "liu_capacity_review")
 
 
 def read_json(path):

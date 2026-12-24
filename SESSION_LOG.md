@@ -129,3 +129,20 @@
 - Added a repeatable bilingual finalizer, generated Sobol result blocks, PDF build hashes and a checkout workflow for tests, staged archive hashes and both audits. Updated the [handoff](HANDOFF.md) and linked technical review procedures from the project rules.
 - A fresh checkout passed the checkpoint smoke test and qualified all 1,088 points with zero invalid cases. The full audit verified 824 archive hashes and 12,288 production records. All 42 tests and 18 manuscript checks passed. The audit rejected an altered Sobol value and a stale PDF.
 - Regenerated the Sobol report and figure, rebuilt both PDFs and visually inspected the figure and all 21 pages. The [independent Energy reassessment](docs/energy_sobol_reassessment.md) verified the completed Sobol results and retained Major Revision. GitHub Actions passed after adding the missing Matplotlib dependency in `01d418d`.
+
+### 2026-12-23 — Cooling-capacity review
+
+- Aligned inlet density across the design models and independently verified a 1,519.25 W moderate-dry example against 1,500 W required. Added the Liu capacity pairs and Lin flat-plate comparison. Rebuilt both drafts. All 43 tests and 21 document checks passed. The full Sobol audit passed, and a fresh capacity run reproduced all three review data files. Frozen evidence was preserved. *Energy* remains at major revision. [Results and blockers](docs/capacity_review_revision.md). Local only.
+
+
+### 2026-12-24 — Energy evidence follow-up
+
+- Wang full text and the Lin workbook remain unavailable. Checked printed Lin temperature profiles against the author manuscript and retained the small wet-channel supersaturation finding.
+- Reconstructed the 17 Liu duty residuals and tested existing saturation and Nusselt assumptions. Ran the common-duty-target KKT and nonlinear search in all four climates and independently replayed three direct candidates and a separate feasible cool-dry design.
+- Updated both local manuscripts and the [readiness decision](docs/capacity_review_revision.md#follow-up-submission-evidence). Major revision remains. Frozen benchmark and Sobol evidence preserved.
+
+### 2026-12-24 — Submission workflow safeguards
+
+- Recorded the reference inventory and updated the Wang comparison guidance. Checked design table units and climate rows in both languages, bound verification to its input parameters and coordinates, and added climate-level search recovery. Corrected the generated wet-bulb residual statement. [Access and evidence](docs/submission_source_review.md) · [Verification and recovery](docs/capacity_review_revision.md#verification-limits-and-recovery)
+
+- Prepared the bilingual research drafts and capacity evidence for the GitHub release. The release checks passed 47 tests and 26 manuscript checks. The full Sobol audit verified 824 original file hashes and 12,288 evaluations. The journal decision remains Major Revision.

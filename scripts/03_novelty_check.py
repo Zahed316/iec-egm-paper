@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify novelty and title non-collision on OpenAlex and CrossRef for Phase 1 Topic Lock."""
+"""Screen bibliographic metadata for related work and similar titles."""
 
 import json
 import os
@@ -256,18 +256,20 @@ def run_niche_probe(api_key: str, probe: dict) -> dict:
 
 def build_markdown_report(payload: dict) -> str:
     lines = [
-        "# گزارش آزمون اصالت عنوان و عدم هم‌پوشانی (`data/novelty_report.md`)",
+        "# گزارش جست‌وجوی فراداده و تشابه عنوان (`data/novelty_report.md`)",
         "",
         "## ۱. عنوان نهایی قفل‌شده (Phase 1 Locked Title)",
         f"- **عنوان انگلیسی:** *{payload['locked_title']['en']}*",
         f"- **عنوان فارسی:** {payload['locked_title']['fa']}",
         "",
         "## ۲. آزمون بولی خلأ پژوهشی در OpenAlex (`title_and_abstract.search`)",
-        "| کد آزمون | توصیف ترکیب بولی | تعداد مقالات موجود در جهان | وضعیت شکاف |",
+        "> نتایج به پوشش نمایه و عبارت جست‌وجو محدودند. ارزیابی نوآوری به بررسی متن کامل و معادلات مطالعات مرتبط نیاز دارد.",
+        "",
+        "| کد آزمون | توصیف ترکیب بولی | تعداد رکوردهای بازیابی‌شده | نتیجهٔ جست‌وجو |",
         "| --- | --- | --- | --- |",
     ]
     for p in payload["boolean_probes"]:
-        status = "خلأ کامل (Virgin Gap = 0)" if p["count"] == 0 else f"کمیاب ({p['count']} رکورد)"
+        status = "بدون نتیجه در این جست‌وجو" if p["count"] == 0 else "رکورد یافت شد"
         lines.append(
             f"| `{p['name']}` | {escape_md(p['description'])} | **{p['count']}** | {status} |"
         )
@@ -284,7 +286,7 @@ def build_markdown_report(payload: dict) -> str:
     lines.extend([
         "",
         "## ۳. آزمون تشابه واژگانی عنوان‌ها در OpenAlex و CrossRef (Jaccard Title Overlap)",
-        "> آستانه هشدار تشابه عنوان: `Jaccard >= 0.50`. تمامی کاندیدها بسیار پایین‌تر از آستانه هشدار هستند.",
+        "> آستانه هشدار تشابه عنوان: `Jaccard >= 0.50`. مقدار مشاهده‌شده برای هر عنوان در ادامه آمده است.",
         "",
     ])
 

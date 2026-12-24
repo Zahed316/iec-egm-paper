@@ -3,14 +3,15 @@
   "figures/batch_quality.pdf": "49e7306ae5deedb082baa081136dce22284274590448bf05b46cc18b1eaae119",
   "figures/capacity.pdf": "983c198ec3d4bec94bcc0194477aef7bab7240e59edf56984fa61ad318bc19d7",
   "figures/closure.pdf": "f9a27e85029f8d45b2755ac57116e26911ef61367fc7df49b2d151f8a9961d7f",
+  "figures/liu_capacity_review.pdf": "795337bd1d2827bb1d594944ebdfb5c7a61d14bb7ccd4903bed8c46dbbced1e6",
   "figures/liu_errors.pdf": "460e9f5989b29c19210f612481b631f1cf0a606b94c267f04bf1faa8be2f1f51",
   "figures/qualified_sobol.pdf": "e9f82f95c24b8379524081ec4e38180c17efd6d418f369b02379962e07e02731",
   "figures/residuals.pdf": "a5fbe324bd55ee71f489630e9bdc4cefeb93bb02edefb0446f2868b1d1360382",
   "figures/service.pdf": "ff6bab025fa701a1c4dfda0cbe4d557e6a4de7967492fc5c6a0cfc3624f2c100",
-  "manuscript/highlights_en.tex": "bd138e6187668443685776ecb67f278eeb9fbb1695dfe14728e5c065a6b64a99",
-  "manuscript/main_en.pdf": "0f525d092bb780e1a1a3be78fb9351ffab04fd3710811f082826def9f243c44a",
-  "manuscript/main_en.tex": "c7f277c6b92670fb2e65ba1a97d8067dac5748063432b5f2b222005c17db81cf",
-  "manuscript/main_fa.pdf": "dae46c5ead0da50935976884dff4f41f0237f6cacf0d7a04164bf7fa543a6927",
-  "manuscript/main_fa.tex": "b7d84fc0b46eb0b9c43a73801f9e92f77a1494ed3d16cf0ff25708f8c22e8a03",
-  "manuscript/references.bib": "d109872fe0ed236bc86417390084a24d97114d60db769f0c381e915471b4fba2"
+  "manuscript/highlights_en.tex": "f1ac94633f35aa257ecfd178f6d2b51eb44c9c4d575685f720d8e48c5bbcbc70",
+  "manuscript/main_en.pdf": "4d972ec3c36e1b42c8bb4498833635d75d39bde440fb1ad8e340363f4d825918",
+  "manuscript/main_en.tex": "31963ead14bdb465dcb948c2acb60e1294d55815c8430fb676e414a6a5753417",
+  "manuscript/main_fa.pdf": "23a523507933ccaea962a04e002271b5f05d6ae59c8a78573ee8f65a63a994e7",
+  "manuscript/main_fa.tex": "3a57f96100769116da414b1773d1bcade84f07027beb6571e75813577fef4f83",
+  "manuscript/references.bib": "f1c514de6db2df0a88c25932dea777f9e5418f2b0ef4f7cc5d2c93631c76922f"
 }

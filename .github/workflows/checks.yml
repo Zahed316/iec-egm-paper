@@ -22,4 +22,10 @@ jobs:
       - run: python -m pytest -q
       - run: python scripts/24_report_qualified_sobol.py
       - run: python scripts/11_audit_manuscript_consistency.py
-      - run: git diff --exit-code
+      - name: Check that audits leave the checkout clean
+        run: |
+          status="$(git status --porcelain)"
+          if [ -n "$status" ]; then
+            printf '%s\n' "$status"
+            exit 1
+          fi

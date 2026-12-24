@@ -39,9 +39,11 @@ OUT_MANIFEST = ROOT / "data" / "manuscript_refs_manifest.json"
 CURATED_ENTRIES = [
     # --- Group 1: Governing heat & mass transfer + mother paper ---
     ("Wang2019", "10.1016/j.energy.2019.01.099", "wang", "Mother paper (BM4 diagnostic)"),
+    ("WangRelated2019", "10.2298/TSCI180602304W", "wang", "Related regenerative-cooler exergy and fan analysis"),
     ("Ren2006", "10.1016/j.ijheatmasstransfer.2005.08.019", "ren", "Analytical H&M model"),
     ("Kloppers2005", "10.1016/j.ijheatmasstransfer.2004.09.004", "kloppers", "Lewis factor formulation"),
     ("Cui2014", "10.1016/j.enconman.2014.08.056", "cui", "Modified LMTD M-cycle model"),
+    ("LinPressure2018", "10.1016/j.applthermaleng.2018.07.092", "lin", "Flat-plate experimental pressure and temperature"),
     ("Lin2018", "10.1016/j.apenergy.2018.02.120", "lin", "Counter-flow H&M fundamentals"),
     ("Maranzana2004", "10.1016/j.ijheatmasstransfer.2004.04.016", "maranzana", "Axial wall conduction criterion"),
     # --- Group 2: Thermophysical & psychrometric properties ---

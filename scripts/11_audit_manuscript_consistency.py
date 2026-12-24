@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import csv
 import json
+import math
+from statistics import mean
 import re
 import sys
 from pathlib import Path
@@ -28,6 +30,62 @@ def strip_latex_for_len(s: str) -> str:
     s = s.replace("$", "").replace("{", "").replace("}", "").replace(r"\%", "%")
     s = re.sub(r"\s+", " ", s).strip()
     return s
+
+
+def shared_design_table_matches(document, search, *, persian, latex):
+    labels = dict(zip(
+        ("Hot-Dry", "Moderate-Dry", "Humid", "Cool-Dry"),
+        ("گرم خشک", "معتدل خشک", "مرطوب", "خنک خشک") if persian else
+        ("Hot-dry", "Moderate-dry", "Humid", "Cool-dry"), strict=True))
+    if latex:
+        header = (r"اقلیم & بار (وات) & بازپخش تحلیلی (وات) & جست‌وجوی مستقیم (وات) & آنتروپی مستقیم (وات/کلوین) \\" if persian
+                  else "Climate & Target & KKT & Direct & Direct entropy " + r"\\" + "\n"
+                  + r"        & (W) & (W) & (W) & (W/K) \\")
+        end = r"\bottomrule"
+        separator = "&"
+    else:
+        header = ("| اقلیم | بار (وات) | بازپخش تحلیلی (وات) | جست‌وجوی مستقیم (وات) | آنتروپی مستقیم (وات/کلوین) |" if persian else
+                  "| Climate | Target (W) | KKT replay (W) | Direct (W) | Direct entropy (W/K) |")
+        end = "\n\n"
+        separator = "|"
+    if document.count(header) != 1:
+        return False
+    block = document.split(header, 1)[1].lstrip("\n").split(end, 1)[0]
+    expected = {}
+    for row in search:
+        selected = row["nonlinear"]["selected"]
+        final = selected["grids"][-1] if selected else None
+        expected[labels[row["climate"]]] = [
+            f'{row["params"]["Q_req"]:g}', f'{row["kkt"]["replay"]["Q_W"]:.2f}',
+            f'{final["Q_W"]:.2f}' if final else "—",
+            f'{final["S_W_K"]:.4f}' if final else "—",
+        ]
+    actual = {}
+    for line in block.splitlines():
+        if separator not in line:
+            continue
+        line = line.removesuffix(r"\\").strip().strip("|")
+        label, *values = [cell.strip() for cell in line.split(separator)]
+        if label.startswith("---"):
+            continue
+        if label in actual:
+            return False
+        actual[label] = [re.sub(r"\\lr\{([^}]+)\}", r"\1", value) for value in values]
+    return actual == expected
+
+
+def replay_binds_design(search, replay):
+    if search["climate"] != replay["climate"] or search["params"] != replay.get("params"):
+        return False
+    if "kkt" in search:
+        if search["kkt"]["x"] != replay["kkt"].get("x"):
+            return False
+        selected = search["nonlinear"]["selected"]
+    else:
+        selected = search["selected"]
+    records = replay["nonlinear"]
+    return (len(records) == 2 and all(row.get("x") == selected["x"] for row in records)
+            if selected else not records)
 
 
 def main() -> int:
@@ -85,7 +143,7 @@ def main() -> int:
     ))
 
     docs = [tex, tex_fa, md_en, md_fa]
-    figs = ("capacity", "liu_errors", "residuals", "closure", "archive_front", "service", "batch_quality")
+    figs = ("capacity", "liu_errors", "residuals", "closure", "archive_front", "service", "batch_quality", "liu_capacity_review")
     sobol_path = ROOT / "data/qualified_sobol_v1"
     if (sobol_path / "active_run.json").is_file():
         state = json.loads((sobol_path / "active_run.json").read_text())
@@ -178,6 +236,105 @@ def main() -> int:
     anchors.extend([str(len(spacing)),str(sum(not v.get("reasons") for v in spacing))])
     checks.append(("Distinct screened search designs", summary["count"]==14 and summary["excluded"]==[16],
                    str(summary["count"])))
+    liu = records("capacity_review/liu_capacity.csv")
+    archived_rows = {int(r["test_no"]): r for r in steady}
+    cap_errors = [float(r["Q_base_W"]) - float(r["Q_obs_W"]) for r in liu]
+    outlet_errors = [float(r["Q_outlet_scenario_W"]) - float(r["Q_obs_W"]) for r in liu]
+    checks.append(("Capacity review reproduces steady Liu replay",
+                   len(liu) == 17 and {int(r["test"]) for r in liu} == archived_rows.keys()
+                   and all(abs(e - float(archived_rows[int(r["test"])]["Q_error_W"])) < 1e-8
+                           and abs(float(r["T_base_C"]) - float(r["T_obs_C"])
+                                   - float(archived_rows[int(r["test"])]["T_error_K"])) < 1e-8
+                           for r, e in zip(liu, cap_errors, strict=True))
+                   and sum(e > 0 for e in cap_errors) == 16
+                   and sum(abs(float(r["Q_base_error_pct"])) > 6.4 for r in liu) == 13,
+                   f"{len(liu)} steady cases"))
+    anchors.extend(f"{v:.2f}" for v in (mean(cap_errors), mean(map(abs, cap_errors)),
+                                       math.sqrt(mean(e*e for e in cap_errors)), mean(outlet_errors)))
+    current = json.loads((ROOT / "data/capacity_review/capacity_designs.json").read_text())
+    moderate = next(r for r in current if r["climate"] == "Moderate-Dry")
+    last = moderate["redesign"][-1]
+    checks.append(("Airflow redesign meets unchanged load on three grids",
+                   [r["cells"] for r in moderate["redesign"]] == [60, 120, 240]
+                   and all(not r["issues"] and r["Q_W"] >= moderate["load_W"]
+                           for r in moderate["redesign"]), f"{last['Q_W']:.2f} W on 240 cells"))
+    anchors.extend([f"{last['Q_W']:.2f}", f"{last['dP_Pa']:.2f}",
+                    f"{moderate['equal_duty']['UCC_iec_USD_kWh']:.4f}"])
+    lin = records("capacity_review/lin_flat_plate.csv")
+    checks.append(("Flat-plate comparison uses two printed endpoints",
+                   len(lin) == 12 and len({(r["u_in_m_s"], r["inlet_C"], r["omega_in"]) for r in lin}) == 12
+                   and {(float(r["u_in_m_s"]), float(r["T_obs_C"]), float(r["dP_product_obs_Pa"]),
+                         float(r["dP_working_obs_Pa"])) for r in lin}
+                   == {(1.11, 18.4, 16., 19.9), (1.96, 20.3, 27.1, 39.1)}, f"{len(lin)} comparisons"))
+
+    bias = records("capacity_review/liu_bias_diagnostics.csv")
+    temperature_effect = [float(r["temperature_drop_effect_W"]) for r in bias]
+    flow_effect = [float(r["flow_basis_effect_W"]) for r in bias]
+    dew = json.loads((ROOT / "data/capacity_review/dew_point_diagnostics.json").read_text())
+    humid = next(r for r in dew if r["climate"] == "Humid")
+    checks.append(("Capacity bias decomposition and humid dew-point sensitivity",
+                   len(bias) == len(cap_errors) == 17
+                   and all(abs(e - a - b) < 1e-8 for e, a, b in
+                           zip(cap_errors, temperature_effect, flow_effect, strict=True))
+                   and len(dew) == 4 and humid["nonlinear_Q_W"] < humid["original_Q_W"] < humid["anchored_Q_W"]
+                   and "stream_limits" in humid["nonlinear_issues"], "17 Liu tests and four climates"))
+    anchors.extend(f"{v:.2f}" for v in (mean(temperature_effect), abs(mean(flow_effect)), humid["anchored_Q_W"]))
+
+    profiles = records("capacity_review/lin_profiles.csv")
+    profile_keys = ("test", "u_in_m_s", "dry_air_split_proxy", "location", "x_m")
+    by_grid = {n: {tuple(r[k] for k in profile_keys): r for r in profiles if r["n_cells"] == n}
+               for n in ("120", "180")}
+    coarser, finer = by_grid.values()
+    checks.append(("Lin paired temperatures and mesh comparison",
+                   len(profiles) == 126 and len(finer) == 63 and coarser.keys() == finer.keys()
+                   and all(float(r["peak_wet_RH"]) > 1 for r in finer.values())
+                   and all(abs(float(coarser[k]["T_predicted_C"]) - float(r["T_predicted_C"])) < .002
+                           for k, r in finer.items()), "two experiments, two mesh sizes"))
+
+    def json_lines(name):
+        return [json.loads(line) for line in (ROOT / "data/capacity_review" / name).read_text().splitlines()]
+
+    search = json_lines("shared_design_search.jsonl")
+    shared_replay = {r["climate"]: r for r in json_lines("shared_design_verification.jsonl")}
+    targets = {r["climate"]: r["load_W"] for r in current}
+    found = {r["climate"] for r in search if r["nonlinear"]["selected"]}
+    probe, = json_lines("cool_dry_feasibility.jsonl")
+    probe_replay, = json_lines("cool_dry_verification.jsonl")
+    checks.append(("Shared-domain search and independent design replay",
+                   len(search) == len(shared_replay) == 4
+                   and {r["climate"] for r in search} == shared_replay.keys() == targets.keys()
+                   and found == targets.keys() - {"Cool-Dry"}
+                   and all(r["params"]["Q_req"] == targets[r["climate"]] and r["kkt"]["direct"]
+                           and r["kkt"]["replay"]["issues"] and shared_replay[r["climate"]]["kkt"]["failures"]
+                           and r["nonlinear"]["sample_count"] == 64
+                           and len(r["nonlinear"]["exits"]) == 3
+                           for r in search)
+                   and all([g["cells"] for g in r["nonlinear"]["selected"]["grids"]] == [120, 240]
+                           and all(g["Q_W"] >= targets[r["climate"]] and not g["issues"]
+                                   for g in r["nonlinear"]["selected"]["grids"])
+                           and [g["cells"] for g in shared_replay[r["climate"]]["nonlinear"]] == [180, 360]
+                           and all(not g["failures"] for g in shared_replay[r["climate"]]["nonlinear"])
+                           for r in search if r["climate"] in found)
+                   and probe["climate"] == probe_replay["climate"] == "Cool-Dry"
+                   and probe["params"]["Q_req"] == targets["Cool-Dry"]
+                   and [g["cells"] for g in probe["selected"]["grids"]] == [120, 240, 360]
+                   and all(not g["issues"] for g in probe["selected"]["grids"])
+                   and [g["cells"] for g in probe_replay["nonlinear"]] == [180, 360]
+                   and all(not g["failures"] for g in probe_replay["nonlinear"]),
+                   "three finite-budget solutions and a separate cool-dry feasibility check"))
+    checks.append(("Saved design coordinates and inputs match verification",
+                   all(replay_binds_design(row, shared_replay[row["climate"]]) for row in search)
+                   and replay_binds_design(probe, probe_replay), "four climates and feasibility probe"))
+    table_mismatches = [name for name, doc in zip(
+        ("main_en.tex", "main_fa.tex", "manuscript_en.md", "manuscript_fa.md"), docs, strict=True)
+        if not shared_design_table_matches(doc, search, persian="_fa." in name, latex=name.endswith(".tex"))]
+    checks.append(("Shared-domain table values and units by climate",
+                   not table_mismatches, f"mismatches={table_mismatches}"))
+    anchors.extend(f"{r['kkt']['replay']['Q_W']:.2f}" for r in search)
+    anchors.extend(f"{r['nonlinear']['selected']['grids'][-1]['Q_W']:.2f}"
+                   for r in search if r["climate"] in found)
+    anchors.append(f"{probe['selected']['grids'][-1]['Q_W']:.2f}")
+
     translate = str.maketrans("۰۱۲۳۴۵۶۷۸۹٫","0123456789.")
     absent = [(i,a) for i,d in enumerate(docs) for a in anchors if
               not re.search(r"(?<![\d.])"+re.escape(a)+r"(?!\d)",d.translate(translate))]

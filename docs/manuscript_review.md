@@ -11,3 +11,5 @@
 
 
 Build and verify both manuscript PDFs with the [documented finalizer](../README.md#reproduce-the-diagnostic-manuscript). For published changes, review the Git index with `python3 scripts/check_archive_hashes.py`. The checkout workflow runs the staged hash check, Sobol smoke, pytest, numerical checkout audit and manuscript audit. Use the independent reviewer for novelty, physical validity and the limits of experimental and economic claims.
+
+For design comparisons, check the capacity and entropy values in each climate row in all four manuscript sources. The replay checks saved parameters and design coordinates before accepting the corresponding record. Explain which calculations use the same governing solver and which conclusions rely on measurements. [Experimental and literature source register](submission_source_review.md)

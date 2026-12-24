@@ -61,6 +61,7 @@ class KKTParams:
         dT_dp = self.T_in_C - T_dp_lin_C
         T_ref = 0.5 * (self.T_in_C + T_dp_lin_C) + 273.15
         tr = moist_air_transport(T_ref, self.omega_in, self.P_in)
+        inlet = moist_air_transport(self.T_in_C + 273.15, self.omega_in, self.P_in)
         cp_ma = CP_A + self.omega_in * CP_V
         c_sat = cp_ma + H_FG_0 * self.beta_C
         psi_sens = cp_ma / c_sat
@@ -69,8 +70,9 @@ class KKTParams:
             "T_dp_lin_C": T_dp_lin_C,
             "dT_dp": dT_dp,
             "T_ref": T_ref,
-            "rho_da": tr["rho_da"],
-            "rho": tr["rho"],
+            "rho_da": inlet["rho_da"],
+            "rho": inlet["rho"],
+            "mu_in": inlet["mu"],
             "mu": tr["mu"],
             "k_air": tr["k"],
             "cp_ma": cp_ma,
@@ -125,7 +127,8 @@ def evaluate_kkt_model(x: np.ndarray, params: KKTParams) -> dict[str, Any]:
     """Evaluate S_tot, constraints g_i, and exact analytical gradients at x = [H, L, r, u_f]."""
     H, L, r, u_f = float(x[0]), float(x[1]), float(x[2]), float(x[3])
     d = params.derived()
-    rho_da, rho, mu, k_air = d["rho_da"], d["rho"], d["mu"], d["k_air"]
+    rho_da, mu, k_air = d["rho_da"], d["mu"], d["k_air"]
+    re_factor = 4.0 * d["rho"] / d["mu_in"]
     cp_ma, c_sat, T_ref, dT_dp = d["cp_ma"], d["c_sat"], d["T_ref"], d["dT_dp"]
     psi_sens, psi_diff, C_ratio = d["psi_sens"], d["psi_diff"], d["C_ratio"]
 
@@ -152,7 +155,7 @@ def evaluate_kkt_model(x: np.ndarray, params: KKTParams) -> dict[str, Any]:
     K_Q = rho_da * params.A_f * cp_ma * dT_dp
     Q_cool = K_Q * (1.0 - r) * u_f * eps_dp
     dP_branch = 24.0 * mu * u_f * L * ((H + params.t_w) / (H ** 3)) * (1.0 + r)
-    Re_Dh = 4.0 * rho * u_f * (H + params.t_w) / mu
+    Re_Dh = re_factor * u_f * (H + params.t_w)
 
     # Analytical gradients
     dPhi_deps = (psi_diff * psi_diff * C_star * (1.0 - (1.0 + psi_diff * C_star) * eps)) / (D ** 3)
@@ -195,10 +198,10 @@ def evaluate_kkt_model(x: np.ndarray, params: KKTParams) -> dict[str, Any]:
         dP_branch / u_f,
     ])
     grad_gRe = np.array([
-        4.0 * rho * u_f / mu,
+        re_factor * u_f,
         0.0,
         0.0,
-        4.0 * rho * (H + params.t_w) / mu,
+        re_factor * (H + params.t_w),
     ])
 
     g_dict = {

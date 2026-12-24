@@ -1,6 +1,6 @@
 {
-  "total_entries": 33,
-  "doi_verified_count": 32,
+  "total_entries": 35,
+  "doi_verified_count": 34,
   "no_doi_historical_count": 1,
   "entries": [
     {
@@ -16,6 +16,21 @@
       "pages": "1206-1216",
       "source": "crossref",
       "role": "Mother paper (BM4 diagnostic)",
+      "no_doi": false
+    },
+    {
+      "cite_key": "WangRelated2019",
+      "doi": "10.2298/TSCI180602304W",
+      "doi_url": "https://doi.org/10.2298/TSCI180602304W",
+      "expected_author": "wang",
+      "author_verified": true,
+      "first_author": "Lei Wang",
+      "year": 2019,
+      "journal": "Thermal Science",
+      "volume": "23",
+      "pages": "3615-3626",
+      "source": "crossref",
+      "role": "Related regenerative-cooler exergy and fan analysis",
       "no_doi": false
     },
     {
@@ -61,6 +76,21 @@
       "pages": "372-381",
       "source": "crossref",
       "role": "Modified LMTD M-cycle model",
+      "no_doi": false
+    },
+    {
+      "cite_key": "LinPressure2018",
+      "doi": "10.1016/j.applthermaleng.2018.07.092",
+      "doi_url": "https://doi.org/10.1016/j.applthermaleng.2018.07.092",
+      "expected_author": "lin",
+      "author_verified": true,
+      "first_author": "Jie Lin",
+      "year": 2018,
+      "journal": "Applied Thermal Engineering",
+      "volume": "143",
+      "pages": "34-47",
+      "source": "crossref",
+      "role": "Flat-plate experimental pressure and temperature",
       "no_doi": false
     },
     {

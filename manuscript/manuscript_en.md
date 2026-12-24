@@ -2,11 +2,11 @@
 
 ## Abstract
 
-We assess whether stationary designs from a linearized model satisfy the cooling demand of a nonlinear counterflow cooler. Re-evaluation of four archived designs gave capacity shortfalls of 3.42–16.45%. A separate comparison with 17 falling-film tests showed a mean supply temperature bias of −3.2234 K. We distinguish numerical closure, experimental agreement and design feasibility. Only three of the four capacity estimates passed the numerical checks. An equal split between transport and friction follows only under reciprocal quadratic scaling. At a common load, the selected candidate cost 0.3029 USD/kWh compared with 0.0657 USD/kWh for compression cooling under the stated assumptions.
+We test analytical designs for a regenerative evaporative cooler against a nonlinear model. Three archived designs passed the numerical checks and missed their cooling loads by 3.42–16.45%. Using the same inlet air density in both models reduced two of the discrepancies, while the humid case retained a substantial deficit. A moderate-dry example met its load on three grids with a shorter core and higher airflow. Under common design bounds and load targets, none of the four reduced-model candidates passed nonlinear screening. Direct nonlinear search found acceptable candidates in three climates. Against 17 steady measurements on a corrugated falling-film prototype, the model predicted supply air 3.2234 K too cold on average and overpredicted capacity by 940 W on average. Separate flat-plate comparisons cover endpoint and internal temperatures and path pressure losses. At matched duty the modeled evaporative cooler used less electricity and cost more under the stated assumptions.
 
 ## 1. Research question
 
-The accessible description of [Wang et al.](https://doi.org/10.1016/j.energy.2019.01.099) mentions pressure drop alongside heat and mass transfer. Its full formulation was unavailable for comparison. We make no claim of priority for including friction. Building on [entropy analysis](https://doi.org/10.1115/1.4065740), we ask when the simplified balance predicts a feasible channel spacing and when nonlinear reoptimization is necessary.
+The accessible description of [Wang et al.](https://doi.org/10.1016/j.energy.2019.01.099) mentions pressure drop alongside heat and mass transfer. Its full formulation was unavailable for comparison. [A separate paper by the same authors](https://doi.org/10.2298/TSCI180602304W) evaluates channel losses and fan power. Building on [entropy analysis](https://doi.org/10.1115/1.4065740), we ask when the simplified balance predicts a feasible channel spacing and when nonlinear reoptimization is necessary.
 
 ## 2. Conservation and irreversibility
 
@@ -89,6 +89,8 @@ $$
 
 Subscripts on $E$ denote partial derivatives. At $C=1$, $E_N=(1+N)^{-2}$ and $E_C=-N^2/[2(1+N)^2]$. Substitution gives the load gradient. For friction, the logarithmic gap derivative is $1/(H+t_w)-3/H$. At $C=1$ the transfer factor reduces exactly to $(1-\psi)^2 N/[1+(1-\psi)N]^2$. The quadratic approximation requires $(1-\psi)N\gg1$ so that $\Phi\sim1/N$ and $N\propto H^{-2}$.
 
+Fit $\omega_{sat}\simeq\alpha_\omega+\beta_\omega T_f$ in each climate. Both models use dry-air density at the actual inlet for $\dot m_{da,in}=\rho_{da,in}A_fu_f$. The reduced model keeps conductivity and hydraulic viscosity at $T_{ref}=(T_{in}+T_{dp,l})/2$. Its inlet Reynolds number uses moist-air density and viscosity at the inlet. Archived analytical designs used reference-temperature density. Set $E=N/(1+N)$ at $C=1$.
+
 ## 4. Diagnostic results
 
 The following archived candidates were evaluated using the nonlinear boundary-value model. The last column is $100(1-Q/Q_{req})$. Different historical speed bounds confound comparisons. These values diagnose the earlier design procedure.
@@ -100,9 +102,39 @@ The following archived candidates were evaluated using the nonlinear boundary-va
 |Humid|800|668.36|16.45|
 |Cool–dry|1100|1062.05|3.45|
 
-The hot–dry candidate also exceeded the local residual threshold of $10^{-8}$ in a 120-cell replay. Its reported capacity is provisional. Of 17 earlier trade-off designs, two failed the same test. Excluding them moved both normalized distance and chord selections from row 14 to row 10 under renormalization. This sensitivity precludes a definitive knee claim.
 
-Across all 17 steady tests in [Liu et al., Table 2](https://doi.org/10.1016/j.enbuild.2019.05.038), predicted supply temperatures were lower than measured values. MAE was 3.2234 K and RMSE was 3.4954 K. Corrugation and circulating water differ from the flat-plate model. The 17.8 °C pump-off observation is transient and excluded. These tests do not verify pressure loss or optimal geometry.
+At the archived coordinates, matching inlet density at the original temperature drops explains 45.06 W of the 51.25 W moderate-dry deficit, 27.84 W of the 37.95 W cool-dry deficit and 12.83 W of the 131.64 W humid deficit. Re-solving the reduced stationarity equations with the corrected basis gave nonlinear capacities of 1492.85, 678.93 and 1088.50 W against targets of 1500, 800 and 1100 W, respectively. All three passed the numerical checks but slightly exceeded saturation in the wet channel. For a separate moderate-dry design with a 4 mm gap, 0.30 m core length and 0.45 split, the reduced model met the load at 0.95315 m/s. At the same speed the nonlinear model gave 1488.87 W and exceeded saturation. The nonlinear load crossing was near 0.97001 m/s. At 1.00 m/s, all grids passed the physical and numerical checks. The finest grid gave 1519.25 W at 11.77 Pa core branch pressure drop. The supporting data include the mesh checks and exact coordinates.
+
+For the humid corrected candidate, the fitted inlet dew point was 24.149 degrees Celsius and the Buck value was 24.105 degrees Celsius. Anchoring the saturation line at the Buck dew point with its slope and the design coordinates fixed raised predicted duty from 800.00 to 803.56 W. The nonlinear replay produced 678.93 W and exceeded wet-channel saturation. Correcting the dew point alone cannot explain this shortfall.
+
+The hot--dry linear design also failed both adjusted entropy and exergy tests. The historical Pareto search found no accepted solution there, but a separate feasibility check at $H=3$ mm, $L=1$ m, $r=0.3$ and $u_f=0.5$ m/s delivered 3068.50 W. Search failure therefore does not imply infeasibility.
+
+### Design comparison under common conditions
+
+The two design methods also minimized total core entropy generation for the same four inlet climates, stack and minimum cooling duties. Both used the same bounds on channel gap (1.5–12 mm), length (0.20–1.20 m), working-air fraction (0.15–0.70) and frontal velocity (0.20–4.00 m/s), with a 300 Pa core pressure budget and a Reynolds-number limit of 2300. The analytical method applied the constraints of the reduced model and its candidate was then replayed with the nonlinear equations. The direct search screened 64 Sobol points and ran three local searches per climate on a 60-cell grid. Candidates from both routes faced the same nonlinear capacity, pressure, saturation and laminar-flow checks. The best accepted nonlinear candidate was checked on finer grids. This finite search does not certify global optimality. The common cooling duties are lower bounds, so delivered capacities can differ.
+
+All four analytical candidates missed their cooling duties and exceeded wet-channel saturation on the nonlinear replay. The direct search found acceptable designs in three climates. It found none in the cool-dry case within the stated budget. A separate cool-dry feasibility scan found 1408.79 W at a 5 mm gap, 0.55 m length, 0.40 split and 1.30 m/s frontal velocity. It met the 1100 W duty and all checks through 360 cells. The direct search used 239–313 coarse-grid solves per climate and took 8.4–15.6 min on the test device. The reduced solves took 0.21–0.39 s, followed by one nonlinear replay per climate. The timings are approximate because the device also ran verification jobs. Since the analytical candidates failed feasibility, their entropy values cannot establish a design advantage.
+
+| Climate | Target (W) | KKT replay (W) | Direct (W) | Direct entropy (W/K) |
+| --- | ---: | ---: | ---: | ---: |
+| Hot-dry | 1800 | 1734.51 | 1800.08 | 0.4525 |
+| Moderate-dry | 1500 | 1492.85 | 1676.39 | 0.5128 |
+| Humid | 800 | 678.93 | 800.99 | 0.0688 |
+| Cool-dry | 1100 | 1088.50 | — | — |
+
+### Experimental comparisons
+
+Across 17 steady tests from Liu et al. [Liu et al.](https://doi.org/10.1016/j.enbuild.2019.05.038), supply temperature was too low in every case (mean error $-3.2234$ K, RMSE $3.4954$ K). Capacity was too high in 16 cases (mean signed error $+939.83$ W, MAE $946.48$ W, RMSE $1077.28$ W). In 13 cases the absolute error exceeded the reported maximum uncertainty of $6.4%$. This is a descriptive comparison because individual uncertainties were unavailable. Test 11 gave 5264.90 W versus 3173 W reported. Using the observed temperature drop at the modeled airflow gives 3087.35 W and isolates the excessive predicted drop. The corrugated plates, entrance layout and recirculating water differ from the model. We excluded the transient pump-off observation.
+
+The replay uses inlet dry-air density at 101325 Pa and the humid-air heat capacity per kilogram of dry air, $c_{p,a}+\omega_{in}c_{p,v}$. It treats the printed primary flow as inlet volume and the reported working-to-primary volume ratio as a proxy for the dry-air mass split. Liu measured product and exhaust flow at separate nozzles. The available table cannot fix the mass split at those stations. An outlet-volume sensitivity that estimates exhaust density from the model gives a mean signed capacity error of 1271.87 W. This scenario leaves the experimental bias unresolved.
+
+Using the observed temperature drop at the modeled product mass flow, the excess modeled drop contributes an average $+1594.54$ W. The difference between the flow-basis reconstruction and reported duty contributes $-654.71$ W. The latter term includes uncertainty in how duty and flow were reported. On a 180-cell grid, switching to the Clausius–Clapeyron saturation law lowered individual predictions by 1.25–6.65 W relative to the 120-cell Buck baseline. Using the fully developed constant-heat-flux Nusselt limit of 8.235 increased them by 138.37–385.56 W. These perturbations leave the capacity bias and modeled wet-channel supersaturation unresolved.
+
+Two printed velocity endpoints from a flat-plate prototype [Lin et al.](https://doi.org/10.1016/j.applthermaleng.2018.07.092) give an independent check without fitting. At 1.11 and 1.96 m/s, the measured product temperatures were 18.4 and 20.3 degrees Celsius. The model predicted 17.58–18.06 and 19.48–19.91 degrees Celsius at sampled states within the reported inlet ranges. Measured supply-to-product losses were 16.0 and 27.1 Pa and supply-to-working losses were 19.9 and 39.1 Pa. Modeled straight-core losses were 15.36–27.38 Pa for the product path and 20.40–36.32 Pa for the working path. The prototype has wicks, baffles and turns. Exact paired inlet states and pressure losses of those features were unavailable.
+
+A separate flat-plate experiment [Lin et al.](https://doi.org/10.1016/j.apenergy.2018.02.120) provides two sets of paired inlet and product temperatures and four interior temperature readings in the first test. With velocity and working-air split sampled over their reported ranges, product temperature was overpredicted by 0.40–1.09 K and 0.47–1.65 K. Interior temperatures were 0.18–1.36 K too high, and second-test exhaust temperature was 0.61–1.84 K too low. All of these simulations slightly exceeded wet-channel saturation (peak relative humidity 100.43–100.93%). The temperatures provide an external comparison. Paired measured cooling duty remains unavailable for these two tests.
+
+![Paired Liu errors](../figures/liu_capacity_review.png)
 
 ## 5. Performance and scope
 
@@ -124,17 +156,36 @@ $$W_{el}=\frac{W_{hyd}+\dot V_{in}\Delta P_{ext}}{\eta_f\eta_m}+W_{aux},\quad CO
 
 The [ambient inlet reference](https://doi.org/10.1016/j.ijrefrig.2011.02.001) sets the exergy dead state. Core stream exergies include pressure, makeup water and exhaust. Fan electricity enters the system balance once. Compare avoided grid emissions from the difference in annual electricity at equal cooling service. Unit cooling cost divides annualized capital, maintenance, electricity and water costs by delivered cooling energy. An earlier cost ratio of 6.60 relative to compression cooling is scenario-specific. Economic competitiveness requires matched duty and sensitivity to tariffs, lifetime and capital cost.
 
+![Cooling deficits at analytical designs. The orange bar failed the numerical checks.](../figures/capacity.png)
+
+![Fixed designs at equal delivered duty.](../figures/service.png)
+
+At 1500 W of useful cooling, the adjusted moderate-dry design drew 55.55 W, avoided 400.00 kg of grid carbon dioxide per year and cost 0.0788 USD/kWh versus 0.0657 USD/kWh for compression cooling. The assumed capital cost accounts for the cost disadvantage.
+
+## Nonlinear search and sensitivity
+
+Inlet humidity led for most responses in the qualified short-core domain. See the appendix for the search and screening details.
+
+## Conclusions
+
+
+A common inlet mass-flow basis narrows the historical discrepancies in dry climates. With common bounds and load targets, only the direct search found candidates that passed the physical and numerical screens, in three of four climates. A nonlinear load check still changes the sizing decision in the moderate-dry example and detects a larger humid shortfall. The flat-plate comparison and the corrugated-prototype capacity bias limit use for equipment sizing. The matched-duty electricity advantage and cost disadvantage are conditional on the modeled equipment and tariffs.
+
+[Paired experimental results and reproducibility notes](../docs/capacity_review_revision.md)
+
+## Appendix. Numerical and scenario details
+
 For separate fixed nonlinear designs meeting the numerical criteria, annual operation of 2000 h at 0.12 USD/kWh electricity, 1.50 USD per cubic metre of water, a 15-year lifetime and nominal capital assumptions gives split-fan cooling costs of 0.3630, 0.5181 and 0.4810 USD/kWh in moderate-dry, humid and cool-dry conditions. Compression cooling costs 0.0657 USD/kWh. Break-even electricity tariffs are approximately 1.083, 1.668 and 1.500 USD/kWh. All 486 admissible scenarios cost more than compression cooling. The hot-dry design failed the adjusted closure test. These scenario estimates do not establish market prices or a new optimum.
 
 The comparison assumes 80 Pa external pressure, 15 W auxiliary load, fan and motor efficiencies of 0.65 and 0.85, a compression COP of 3 and a grid factor of 0.45 kg per kWh. At the reference tariffs the moderate-dry split design draws 36.73 W and avoids 416.95 kg of grid carbon dioxide annually. A common fan draws 38.05 W. Electricity savings are insufficient to recover the assumed capital premium. The scenario grid combines electricity tariffs of 0.08, 0.12 and 0.25 USD/kWh with water prices of 1.5, 5 and 10 USD per cubic metre, lifetimes of 10, 15 and 20 years and cooler capital factors of 0.5, 1 and 1.5.
+
+The hot–dry candidate also exceeded the local residual threshold of $10^{-8}$ in a 120-cell replay. Its reported capacity is provisional. Of 17 earlier trade-off designs, two failed the same test. Excluding them moved both normalized distance and chord selections from row 14 to row 10 under renormalization. This sensitivity precludes a definitive knee claim.
 
 Omitting one steady test at a time gives a mean absolute error range of 3.0265--3.3680 K. For the 15 retained designs the selection is unchanged when the adjusted entropy replaces the raw objective. The selected candidate has $H=1.8213$ mm, $L=0.70593$ m, $r=0.29303$ and $u_f=0.40893$ m/s. These diagnostics do not imply global optimality.
 
 Functional exergy efficiency divides the positive supply exergy increment by makeup exergy plus electricity. The reference split cases yield 27.56, 17.09 and 23.36 percent, respectively. Exhaust exergy is retained in the balance. We assume an 8 percent discount rate, annual maintenance of 3 percent of investment, and compression equipment at 350 USD per kW. The assumed cooler cost in USD is $(45 A_s+0.8 W_{el}+150)(800/567.5)$ with area in square metres and power in watts. The index ratio and unit costs are illustrative inputs. They require independent quotations before investment decisions.
 
 For the 15 retained moderate-dry candidates we separately rescaled annual accounts to 1.5 kW of useful cooling. Packaged COP ranged from 36.45 to 41.48, functional exergy efficiency from 27.54 to 30.02 percent, avoided emissions from 412.85 to 417.36 kg per year and cooling cost from 0.2824 to 0.4572 USD/kWh. The chord selection cost 0.3029 USD/kWh. The lowest cost occurred at a different geometry. The two thermo-hydraulic objectives therefore do not identify the least-cost design even within this small sample.
-
-![Cooling deficits at analytical designs. The orange bar failed the numerical checks.](../figures/capacity.png)
 
 ![Supply-temperature errors for steady observations from Liu et al.](../figures/liu_errors.png)
 
@@ -143,12 +194,6 @@ For the 15 retained moderate-dry candidates we separately rescaled annual accoun
 ![Raw and corrected entropy closure for the original design set.](../figures/closure.png)
 
 ![Replay of earlier candidates. Orange markers indicate exclusions.](../figures/archive_front.png)
-
-![Fixed designs at equal delivered duty.](../figures/service.png)
-
-## Nonlinear search and sensitivity
-
-The hot--dry linear design also failed both adjusted entropy and exergy tests. The nonlinear search found no accepted solution there, but a separate feasibility check at $H=3$ mm, $L=1$ m, $r=0.3$ and $u_f=0.5$ m/s delivered 3068.50 W. Search failure therefore does not imply infeasibility.
 
 In a separate moderate-dry search at 1500 W, we replayed 16 candidate records on 120 cells, checking both channels at their ends and cell centres for peak Reynolds number. Two records described the same design. One further design reached a dry-side relative humidity of 1.000521 at local pressure, violating the constant humidity assumption. Among the 14 remaining distinct candidates, minimum normalized distance to utopia selected effectiveness 0.9433 and maximum chord distance selected 0.9315. Their respective gaps were 2.316 and 2.351 mm. Cooling costs across the set ranged from 0.3467 to 0.4373 USD/kWh. These selections depend on the sampled range. The search does not certify global optimality.
 
@@ -163,7 +208,3 @@ All 12,288 production evaluations passed on the first attempt, with zero state c
 ![Sobol sensitivity intervals, 512 rows, seed 42](../figures/qualified_sobol.png)
 
 ![Residuals after retry, grouped by seed. Each point shows the maximum of five local residuals or of the two adjusted entropy and exergy residuals, divided by the corresponding limit.](../figures/batch_quality.png)
-
-## Conclusions
-
-The three numerically accepted linear designs all missed their loads under nonlinear evaluation. The reduction can supply starting points, but sizing requires a nonlinear load check. COP and functional exergy efficiency use full output. Only cost and avoided emissions credit the requested duty. The system exergy residual follows algebraically from the core balance and supplies no independent validation. The observed temperature bias and higher cooling cost limit claims of field performance.
